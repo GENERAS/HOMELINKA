@@ -1,0 +1,276 @@
+﻿import { asc, desc, eq, gte, ilike, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { AreaAlertForm } from "@/components/area-alert-form";
+import { HomeSearch } from "@/components/home-search";
+import { HomeSections } from "@/components/home-sections";
+import { ListingCard } from "@/components/listing-card";
+import { PropertyGrid } from "@/components/property-grid";
+import { SearchTracker } from "@/components/search-tracker";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { listings } from "@/db/schema";
+import { findPublicListings } from "@/lib/listing-queries";
+import { AMENITIES, RENT_BANDS, SORT_OPTIONS, type SortOption } from "@/lib/listings";
+import { distanceKm } from "@/lib/recommendations";
+
+import { Filters } from "./filters";
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+type ParsedFilters = {
+  province?: number;
+  district?: number;
+  sector?: string;
+  cell?: number;
+  village?: number;
+  type?: string;
+  band?: (typeof RENT_BANDS)[number];
+  min?: number;
+  max?: number;
+  amenities: string[];
+  sort: SortOption;
+  q?: string;
+  locality?: string;
+  lat?: number;
+  lng?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  furnished?: boolean;
+  verified?: boolean;
+};
+
+const AMENITY_COLUMNS: Record<string, SQL> = {
+  water: eq(listings.hasWater, true),
+  electricity: eq(listings.hasElectricity, true),
+  private_bathroom: eq(listings.privateBathroom, true),
+  private_toilet: eq(listings.privateToilet, true),
+  kitchen: eq(listings.hasKitchen, true),
+  parking: eq(listings.hasParking, true),
+  fenced: eq(listings.fencedCompound, true),
+  furnished: eq(listings.furnished, true),
+  tiled: eq(listings.tiledFloor, true),
+};
+
+type Levels = { district: boolean; sector: boolean; cell: boolean; village: boolean };
+const WIDER: Record<string, string> = { village: "cell", cell: "sector", sector: "district", district: "province" };
+
+function first(param: string | string[] | undefined): string | undefined {
+  return Array.isArray(param) ? param[0] : param;
+}
+function toCode(value: string | undefined): number {
+  return value ? Number(value) : Number.NaN;
+}
+function parseFilters(params: SearchParams): ParsedFilters {
+  const province = toCode(first(params.province));
+  const district = toCode(first(params.district));
+  const cell = toCode(first(params.cell));
+  const village = toCode(first(params.village));
+  const lat = Number(first(params.lat));
+  const lng = Number(first(params.lng));
+  const q = first(params.q)?.trim().slice(0, 80);
+  const minRaw = Number(first(params.min));
+  const maxRaw = Number(first(params.max));
+  const bedrooms = Number(first(params.bedrooms));
+  const bathrooms = Number(first(params.bathrooms));
+  const amenityValues = new Set<string>(AMENITIES.map((a) => a.value));
+  const amenities = (first(params.amenities) ?? "").split(",").map((value) => value.trim()).filter((value) => amenityValues.has(value));
+  const sort = SORT_OPTIONS.find((option) => option.value === first(params.sort))?.value ?? "recommended";
+  const furnishedParam = first(params.furnished);
+  const unfurnishedParam = first(params.unfurnished);
+  const furnished = furnishedParam === "on" || furnishedParam === "1" ? true : unfurnishedParam === "on" || unfurnishedParam === "1" ? false : undefined;
+  const verifiedParam = first(params.verified);
+  return {
+    province: Number.isInteger(province) ? province : undefined,
+    district: Number.isInteger(district) ? district : undefined,
+    sector: first(params.sector) || undefined,
+    cell: Number.isInteger(cell) ? cell : undefined,
+    village: Number.isInteger(village) ? village : undefined,
+    type: first(params.type) || undefined,
+    band: RENT_BANDS.find((b) => b.value === first(params.rent)),
+    min: Number.isFinite(minRaw) && minRaw >= 0 && minRaw <= 5_000_000 ? Math.round(minRaw) : undefined,
+    max: Number.isFinite(maxRaw) && maxRaw >= 0 && maxRaw <= 5_000_000 ? Math.round(maxRaw) : undefined,
+    amenities,
+    sort,
+    q: q || undefined,
+    locality: first(params.locality)?.slice(0, 100) || undefined,
+    lat: Number.isFinite(lat) && lat >= -3.1 && lat <= -0.9 ? lat : undefined,
+    lng: Number.isFinite(lng) && lng >= 28.8 && lng <= 30.9 ? lng : undefined,
+    bedrooms: Number.isInteger(bedrooms) && bedrooms >= 0 ? bedrooms : undefined,
+    bathrooms: Number.isInteger(bathrooms) && bathrooms >= 0 ? bathrooms : undefined,
+    furnished,
+    verified: verifiedParam === "on" || verifiedParam === "1" ? true : undefined,
+  };
+}
+
+function buildConditions(filters: ParsedFilters, levels: Levels): SQL[] {
+  const conditions: SQL[] = [];
+  if (filters.province != null) conditions.push(eq(listings.provinceCode, filters.province));
+  if (filters.district != null && levels.district) conditions.push(eq(listings.districtCode, filters.district));
+  if (filters.sector && levels.sector) conditions.push(eq(listings.sectorCode, filters.sector));
+  if (filters.cell != null && levels.cell) conditions.push(eq(listings.cellCode, filters.cell));
+  if (filters.village != null && levels.village) conditions.push(eq(listings.villageCode, filters.village));
+  if (filters.type) conditions.push(eq(listings.propertyType, filters.type));
+  if (filters.band) {
+    conditions.push(gte(listings.rentRwf, filters.band.min));
+    if (filters.band.max != null) conditions.push(lte(listings.rentRwf, filters.band.max));
+  }
+  if (filters.min != null) conditions.push(gte(listings.rentRwf, filters.min));
+  if (filters.max != null) conditions.push(lte(listings.rentRwf, filters.max));
+  if (filters.bedrooms != null) conditions.push(gte(listings.bedrooms, filters.bedrooms));
+  if (filters.bathrooms != null) conditions.push(gte(listings.bathrooms, filters.bathrooms));
+  if (filters.furnished != null) conditions.push(eq(listings.furnished, filters.furnished));
+  if (filters.verified) conditions.push(isNotNull(listings.lastVerifiedAt));
+  for (const amenity of filters.amenities) {
+    const condition = AMENITY_COLUMNS[amenity];
+    if (condition) conditions.push(condition);
+  }
+  if (filters.q) {
+    const term = `%${filters.q}%`;
+    conditions.push(or(ilike(listings.title, term), ilike(listings.neighborhood, term), ilike(listings.commonArea, term), ilike(listings.landmark, term), ilike(listings.popularArea, term), ilike(listings.sectorName, term), ilike(listings.cellName, term), ilike(listings.villageName, term), ilike(listings.districtName, term), ilike(listings.publicDescription, term))!);
+  }
+  return conditions;
+}
+
+function orderFor(filters: ParsedFilters, distance?: SQL<number>): SQL[] {
+  switch (filters.sort) {
+    case "nearest":
+      return distance ? [distance] : [sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
+    case "price-asc":
+      return [asc(listings.rentRwf), desc(listings.createdAt)];
+    case "price-desc":
+      return [desc(listings.rentRwf), desc(listings.createdAt)];
+    case "newest":
+      return [desc(listings.createdAt)];
+    case "confirmed":
+      return [sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
+    default:
+      return [sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
+  }
+}
+function haversine(lat: number, lng: number): SQL<number> {
+  return sql<number>`(6371 * acos(least(1, greatest(-1, sin(radians(${lat})) * sin(radians(${listings.latitude})) + cos(radians(${lat})) * cos(radians(${listings.latitude})) * cos(radians(${listings.longitude} - ${lng}))))))`;
+}
+
+async function getListings(params: SearchParams) {
+  const filters = parseFilters(params);
+  const levels: Levels = { district: true, sector: true, cell: true, village: true };
+  const near = filters.lat != null && filters.lng != null;
+  if (near) {
+    const lat = filters.lat as number;
+    const lng = filters.lng as number;
+    const distance = haversine(lat, lng);
+    for (const radius of [5, 15, 30]) {
+      const nearResults = await findPublicListings([
+        ...buildConditions(filters, levels),
+        isNotNull(listings.latitude),
+        isNotNull(listings.longitude),
+        sql`abs(${listings.latitude} - ${lat}) <= 0.5`,
+        sql`abs(${listings.longitude} - ${lng}) <= 0.5`,
+        sql`${distance} <= ${radius}`,
+      ], undefined, orderFor(filters, distance));
+      if (nearResults.length > 0) return { results: nearResults, fallback: null as string | null, radiusUsed: radius as number | null, near };
+    }
+  }
+
+  let results = await findPublicListings(buildConditions(filters, levels), undefined, orderFor(filters));
+  let fallback: string | null = null;
+  if (results.length === 0 && filters.village != null) { levels.village = false; results = await findPublicListings(buildConditions(filters, levels), undefined, orderFor(filters)); fallback = "village"; }
+  if (results.length === 0 && filters.cell != null) { levels.cell = false; results = await findPublicListings(buildConditions(filters, levels), undefined, orderFor(filters)); fallback = "cell"; }
+  if (results.length === 0 && filters.sector) { levels.sector = false; results = await findPublicListings(buildConditions(filters, levels), undefined, orderFor(filters)); fallback = "sector"; }
+  if (results.length === 0 && filters.district != null) { levels.district = false; results = await findPublicListings(buildConditions(filters, levels), undefined, orderFor(filters)); fallback = "district"; }
+  return { results, fallback, radiusUsed: null as number | null, near };
+}
+
+async function ListingFeed({ params }: { params: SearchParams }) {
+  const filters = parseFilters(params);
+  const { results, fallback, radiusUsed, near } = await getListings(params);
+  const hasArea = filters.province != null && filters.district != null;
+  const withDistance = results.map((listing) =>
+    near && filters.lat != null && filters.lng != null && listing.latitude != null && listing.longitude != null
+      ? { ...listing, distanceKm: distanceKm(filters.lat, filters.lng, listing.latitude, listing.longitude) }
+      : listing,
+  );
+  const alertArea = hasArea ? { provinceCode: filters.province as number, districtCode: filters.district as number, sectorCode: filters.sector, cellCode: filters.cell, villageCode: filters.village } : null;
+  const tracker = <SearchTracker filters={{ q: filters.q ?? "", province: filters.province ?? null, district: filters.district ?? null, sector: filters.sector ?? null, cell: filters.cell ?? null, village: filters.village ?? null, propertyType: filters.type ?? null, minRent: filters.min ?? null, maxRent: filters.max ?? null }} resultCount={results.length} />;
+
+  if (results.length === 0) {
+    return (
+      <div className="space-y-3">
+        {tracker}
+        {alertArea ? <AreaAlertForm area={alertArea} label="this area" /> : (
+          <div className="rounded-2xl border border-dashed border-border-strong p-8 text-center">
+            <h1 className="text-xl font-bold text-ink">No homes found</h1>
+            <p className="mt-1 text-sm text-muted">{filters.q ? `No rooms match "${filters.q}". Try a different area or landmark.` : "No rooms match these filters yet. Try another district, sector or rent range."}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">Clear filters</Link>
+              <Link href="/areas" className="inline-flex min-h-11 items-center rounded-xl border border-border-strong px-4 text-sm font-semibold text-secondary hover:bg-surface-muted">Browse areas</Link>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {tracker}
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">{near ? "Recommended near you" : "Available rooms"}</h1>
+        <p className="text-xs text-muted">{withDistance.length} {withDistance.length === 1 ? "listing" : "listings"}</p>
+      </div>
+      {near && radiusUsed != null && <div className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">{filters.locality ? `Near ${filters.locality} - within ${radiusUsed} km` : `Within ${radiusUsed} km of your location`}. Distances are approximate.</div>}
+      {near && radiusUsed == null && <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">No rooms with reliable coordinates within 30 km. Showing results from the wider area below.</div>}
+      {fallback && <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">No exact matches in this {fallback}. Showing rooms in the wider {WIDER[fallback]}.</div>}
+      <PropertyGrid>
+        {withDistance.map((listing, index) => <ListingCard key={listing.id} listing={listing} priority={index < 3} />)}
+      </PropertyGrid>
+    </div>
+  );
+}
+
+async function FeedContent({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const initial = {
+    province: first(params.province), district: first(params.district), sector: first(params.sector), cell: first(params.cell), village: first(params.village), type: first(params.type), rent: first(params.rent), min: first(params.min), max: first(params.max), amenities: first(params.amenities), sort: first(params.sort), q: first(params.q), lat: first(params.lat), lng: first(params.lng), locality: first(params.locality), bedrooms: first(params.bedrooms), bathrooms: first(params.bathrooms), furnished: first(params.furnished), unfurnished: first(params.unfurnished), verified: first(params.verified),
+  };
+  const hasFilters = Boolean(initial.province || initial.district || initial.sector || initial.cell || initial.village || initial.type || initial.rent || initial.min || initial.max || initial.amenities || initial.q || (initial.lat && initial.lng) || initial.bedrooms || initial.bathrooms || initial.furnished || initial.unfurnished || initial.verified);
+  const current = { ...initial, sort: initial.sort ?? "recommended" };
+  return (
+    <>
+      <header className="mb-4 sm:mb-5">
+        <h1 className="max-w-3xl text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-4xl xl:text-5xl">
+          Find a place you&apos;ll love to call home.
+        </h1>
+        <p className="mt-2 max-w-xl text-pretty text-sm leading-relaxed text-secondary sm:text-base">
+          Discover rental homes across Rwanda. Connect directly with landlords.
+        </p>
+        <HomeSearch />
+      </header>
+      <section aria-label="Browse available rooms" className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-8">
+        <Filters initial={current} />
+        <div className="mt-4 min-w-0 lg:mt-0">
+          <Suspense fallback={<div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-surface-muted" />)}</div>}>
+            <ListingFeed params={params} />
+          </Suspense>
+        </div>
+      </section>
+      {!hasFilters && <HomeSections />}
+    </>
+  );
+}
+
+export default function Home({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 xl:px-8">
+        <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-surface-muted" />}>
+          <FeedContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

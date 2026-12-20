@@ -1,0 +1,673 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+
+import { LocationPicker } from "@/components/location-picker";
+import { PROPERTY_TYPES } from "@/lib/listings";
+
+type MediaItem = { publicId: string; secureUrl: string };
+
+type Draft = {
+  id: string;
+  step: number;
+  data: Record<string, unknown>;
+};
+
+const FIELD =
+  "min-h-10 w-full rounded-lg border border-[#D7DEDA] px-3 py-2 text-sm outline-none focus:border-[#087E73]";
+const LABEL = "mb-1 block text-xs font-bold text-[#5C6964]";
+const STEPS = [
+  "Location",
+  "Type",
+  "Details",
+  "Rent",
+  "Description",
+  "Photos",
+  "Owner",
+  "Review",
+];
+
+function text(
+  data: Record<string, unknown>,
+  key: string,
+  fallback = "",
+): string {
+  const value = data[key];
+  if (value == null) return fallback;
+  return String(value);
+}
+
+export function PropertyWizard({
+  phone,
+  landlordName,
+  draft,
+  memberships,
+  listingId,
+}: {
+  phone: string;
+  landlordName: string;
+  draft: Draft | null;
+  memberships: {
+    id: string;
+    name: string;
+    role: string;
+    status: string;
+  }[];
+  listingId?: string;
+}) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const data = draft?.data ?? {};
+  const [step, setStep] = useState(
+    Math.min(8, Math.max(1, Number(data.__step) || draft?.step || 1)),
+  );
+  const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
+  const [media, setMedia] = useState<MediaItem[]>(
+    Array.isArray(data.media)
+      ? (data.media as MediaItem[]).filter(
+          (item) =>
+            item &&
+            typeof item.publicId === "string" &&
+            typeof item.secureUrl === "string",
+        )
+      : [],
+  );
+  const [uploading, setUploading] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Record<string, unknown> | null>(null);
+  const activeMemberships = memberships.filter(
+    (membership) => membership.status === "active",
+  );
+
+  function fd() {
+    return new FormData(formRef.current ?? undefined);
+  }
+
+  function gather() {
+    const form = fd();
+    const num = (key: string) => {
+      const value = Number(form.get(key));
+      return Number.isFinite(value) ? value : null;
+    };
+    const bool = (key: string) => form.get(key) === "on";
+    const str = (key: string) =>
+      String(form.get(key) ?? "").trim().slice(0, 2000);
+    return {
+      title: str("title"),
+      propertyType: str("propertyType"),
+      provinceCode: num("provinceCode"),
+      districtCode: num("districtCode"),
+      sectorCode: str("sectorCode"),
+      cellCode: num("cellCode"),
+      villageCode: num("villageCode"),
+      landmark: str("landmark"),
+      popularArea: str("popularArea"),
+      bedrooms: num("bedrooms"),
+      bathrooms: num("bathrooms"),
+      toilets: num("toilets"),
+      propertyCondition: str("propertyCondition"),
+      securityFeatures: str("securityFeatures"),
+      accessibility: str("accessibility"),
+      furnished: bool("furnished"),
+      isShared: bool("isShared"),
+      hasWater: bool("hasWater"),
+      hasElectricity: bool("hasElectricity"),
+      hasInternet: bool("hasInternet"),
+      hasKitchen: bool("hasKitchen"),
+      hasParking: bool("hasParking"),
+      privateBathroom: bool("privateBathroom"),
+      privateToilet: bool("privateToilet"),
+      fencedCompound: bool("fencedCompound"),
+      tiledFloor: bool("tiledFloor"),
+      rentRwf: num("rentRwf"),
+      depositMonths: num("depositMonths"),
+      advancePaymentMonths: num("advancePaymentMonths"),
+      utilityCostRwf: num("utilityCostRwf"),
+      serviceChargeRwf: num("serviceChargeRwf"),
+      otherChargesRwf: num("otherChargesRwf"),
+      chargesDescription: str("chargesDescription"),
+      publicDescription: str("publicDescription"),
+      houseRules: str("houseRules"),
+      hiddenDirections: str("hiddenDirections"),
+      organizationId: str("organizationId") || null,
+      media,
+      __step: step,
+    };
+  }
+
+  function validateStep(target: number): string | null {
+    const form = fd();
+    if (target === 1) {
+      if (
+        !form.get("provinceCode") ||
+        !form.get("districtCode") ||
+        !form.get("sectorCode") ||
+        !form.get("cellCode") ||
+        !form.get("villageCode")
+      ) {
+        return "Select province, district, sector, cell and village.";
+      }
+    }
+    if (target === 2) {
+      if (!String(form.get("propertyType") ?? "")) {
+        return "Choose the property type.";
+      }
+      if (String(form.get("title") ?? "").trim().length < 4) {
+        return "Add a clear property title.";
+      }
+    }
+    if (target === 4) {
+      const rent = Number(form.get("rentRwf"));
+      if (!Number.isInteger(rent) || rent <= 0) {
+        return "Enter the monthly rent in RWF.";
+      }
+      const service = Number(form.get("serviceChargeRwf") ?? 0);
+      const other = Number(form.get("otherChargesRwf") ?? 0);
+      if (
+        (service > 0 || other > 0) &&
+        String(form.get("chargesDescription") ?? "").trim().length < 3
+      ) {
+        return "Describe compulsory service or other charges.";
+      }
+    }
+    if (target === 5) {
+      const description = String(form.get("publicDescription") ?? "").trim();
+      if (description.length < 100) {
+        return "Describe the property in at least 100 characters.";
+      }
+      if (description.length > 2000) {
+        return "Keep the description under 2,000 characters.";
+      }
+    }
+    if (target === 6 && media.length < 5) {
+      return "Upload at least 5 photographs.";
+    }
+    if (target === 7) {
+      for (const key of [
+        "confirmAccurate",
+        "confirmAuthorized",
+        "confirmPhotos",
+        "confirmCosts",
+        "confirmAvailable",
+      ]) {
+        if (form.get(key) !== "on") {
+          return "Confirm all the submission declarations.";
+        }
+      }
+    }
+    return null;
+  }
+
+  function next() {
+    setError(null);
+    const problem = validateStep(step);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    if (step === 7) setPreview(gather());
+    setStep((value) => Math.min(8, value + 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function back() {
+    setError(null);
+    setStep((value) => Math.max(1, value - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveDraft() {
+    setBusy("draft");
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/landlord/drafts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          draftId,
+          step,
+          data: { ...gather(), media },
+        }),
+      });
+      if (!res.ok) {
+        setError("Could not save the draft.");
+        return;
+      }
+      const payload = (await res.json()) as { id?: string };
+      if (payload.id) setDraftId(payload.id);
+      setNotice("Draft saved. You can continue later from your dashboard.");
+    } catch {
+      setError("Network error while saving the draft.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function uploadFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const remaining = 20 - media.length;
+      for (const file of Array.from(files).slice(0, remaining)) {
+        const body = new FormData();
+        body.set("file", file);
+        const res = await fetch("/api/uploads", { method: "POST", body });
+        if (!res.ok) {
+          const payload = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          setError(
+            payload?.error === "upload_not_configured"
+              ? "Photo uploads are not configured yet. Contact support."
+              : "One photograph could not be uploaded.",
+          );
+          break;
+        }
+        const photo = (await res.json()) as MediaItem;
+        setMedia((current) => [...current, photo].slice(0, 20));
+      }
+    } catch {
+      setError("Network error while uploading.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function replacePhoto(index: number, file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const body = new FormData();
+      body.set("file", file);
+      const res = await fetch("/api/uploads", { method: "POST", body });
+      if (!res.ok) {
+        setError("The replacement photograph could not be uploaded.");
+        return;
+      }
+      const photo = (await res.json()) as MediaItem;
+      setMedia((current) =>
+        current.map((item, itemIndex) => (itemIndex === index ? photo : item)),
+      );
+    } catch {
+      setError("Network error while replacing the photograph.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function movePhoto(index: number, direction: -1 | 1) {
+    setMedia((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const copy = [...current];
+      [copy[index], copy[target]] = [copy[target], copy[index]];
+      return copy;
+    });
+  }
+
+  function makeCover(index: number) {
+    setMedia((current) => {
+      if (index <= 0 || index >= current.length) return current;
+      const copy = [...current];
+      const [photo] = copy.splice(index, 1);
+      copy.unshift(photo);
+      return copy;
+    });
+  }
+
+  async function submit() {
+    setError(null);
+    const problem = validateStep(7);
+    if (problem) {
+      setError(problem);
+      setStep(7);
+      return;
+    }
+    setBusy("submit");
+    try {
+      const res = await fetch(
+        listingId
+          ? `/api/landlord/listings/${listingId}`
+          : "/api/landlord/listings",
+        {
+          method: listingId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            draftId,
+            data: { ...gather(), media },
+          }),
+        },
+      );
+      if (!res.ok) {
+        const payload = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        setError(
+          payload?.error === "invalid_input"
+            ? "Check the property details and required fields."
+            : payload?.error === "photos_required"
+              ? "Upload at least 5 photographs."
+              : payload?.error === "forbidden"
+                ? "You do not have permission to create a listing here."
+                : "Could not submit the listing.",
+        );
+        return;
+      }
+      const payload = (await res.json()) as { id?: string };
+      router.replace(payload.id ? `/landlord/properties/${payload.id}` : "/landlord");
+      router.refresh();
+    } catch {
+      setError("Network error while submitting.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-[#26332F]">{listingId ? "Edit property" : "Add a property"}</h1>
+          <p className="mt-0.5 text-xs text-[#78847F]">
+            Step {step} of 8 · {STEPS[step - 1]}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void saveDraft()}
+          disabled={busy === "draft"}
+          className="min-h-10 rounded-lg border border-[#D7DEDA] px-4 text-sm font-semibold text-[#26332F] hover:bg-[#F7F8F7]"
+        >
+          {busy === "draft" ? "Saving…" : "Save draft"}
+        </button>
+      </div>
+
+      <div className="mt-3 flex gap-1">
+        {STEPS.map((label, index) => (
+          <div
+            key={label}
+            title={label}
+            className={`h-1.5 flex-1 rounded-full ${
+              index + 1 <= step ? "bg-[#087E73]" : "bg-[#E5EAE7]"
+            }`}
+          />
+        ))}
+      </div>
+
+      <form ref={formRef} onSubmit={(event) => event.preventDefault()}>
+        <input type="hidden" name="landlordName" value={landlordName || "Landlord"} />
+        <input type="hidden" name="landlordPhone" value={phone} />
+
+        <section className={step === 1 ? "mt-5 space-y-3" : "hidden"}>
+          <LocationPicker fieldClass={FIELD} labelClass={LABEL} defaults={{
+            provinceCode: text(data, "provinceCode"),
+            districtCode: text(data, "districtCode"),
+            sectorCode: text(data, "sectorCode"),
+            cellCode: text(data, "cellCode"),
+            villageCode: text(data, "villageCode"),
+          }} />
+          <label className="block">
+            <span className={LABEL}>Landmark (optional)</span>
+            <input name="landmark" defaultValue={text(data, "landmark")} className={FIELD} />
+          </label>
+          <label className="block">
+            <span className={LABEL}>Popular area (optional)</span>
+            <input name="popularArea" defaultValue={text(data, "popularArea")} className={FIELD} />
+          </label>
+        </section>
+
+        <section className={step === 2 ? "mt-5 space-y-3" : "hidden"}>
+          <label className="block">
+            <span className={LABEL}>Property type</span>
+            <select name="propertyType" defaultValue={text(data, "propertyType")} className={FIELD}>
+              <option value="">Select type</option>
+              {PROPERTY_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className={LABEL}>Property title</span>
+            <input name="title" defaultValue={text(data, "title")} className={FIELD} placeholder="e.g. Quiet self-contained room in Kacyiru" />
+          </label>
+        </section>
+
+        <section className={step === 3 ? "mt-5 space-y-3" : "hidden"}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["bedrooms", "Bedrooms"],
+              ["bathrooms", "Bathrooms"],
+              ["toilets", "Toilets"],
+            ].map(([key, label]) => (
+              <label key={key} className="block">
+                <span className={LABEL}>{label}</span>
+                <input name={key} type="number" min={0} max={30} defaultValue={text(data, key)} className={FIELD} />
+              </label>
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className={LABEL}>Property condition</span>
+              <select name="propertyCondition" defaultValue={text(data, "propertyCondition")} className={FIELD}>
+                <option value="">Select condition</option>
+                <option value="new">New or recently built</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+                <option value="needs_work">Needs repair</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className={LABEL}>Security</span>
+              <input name="securityFeatures" defaultValue={text(data, "securityFeatures")} className={FIELD} placeholder="e.g. gate, guard, fence" />
+            </label>
+          </div>
+          <label className="block">
+            <span className={LABEL}>Accessibility (optional)</span>
+            <input name="accessibility" defaultValue={text(data, "accessibility")} className={FIELD} />
+          </label>
+          <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+            {[
+              ["furnished", "Furnished"],
+              ["isShared", "Shared accommodation"],
+              ["hasWater", "Water"],
+              ["hasElectricity", "Electricity"],
+              ["hasInternet", "Internet"],
+              ["hasKitchen", "Kitchen"],
+              ["hasParking", "Parking"],
+              ["privateBathroom", "Private bathroom"],
+              ["privateToilet", "Private toilet"],
+              ["fencedCompound", "Fenced compound"],
+              ["tiledFloor", "Tiled floor"],
+            ].map(([key, label]) => (
+              <label key={key} className="flex min-h-11 items-center gap-2 rounded-lg border border-[#E5EAE7] px-2">
+                <input type="checkbox" name={key} defaultChecked={Boolean(data[key])} />
+                {label}
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className={step === 4 ? "mt-5 space-y-3" : "hidden"}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              ["rentRwf", "Monthly rent (RWF)", true],
+              ["depositMonths", "Security deposit (months)", false],
+              ["advancePaymentMonths", "Advance payment (months)", false],
+              ["utilityCostRwf", "Utilities (RWF/month, optional)", false],
+              ["serviceChargeRwf", "Service charge (RWF/month, optional)", false],
+              ["otherChargesRwf", "Other compulsory charge (RWF, optional)", false],
+            ].map(([key, label, required]) => (
+              <label key={key as string} className="block">
+                <span className={LABEL}>{label}</span>
+                <input
+                  name={key as string}
+                  type="number"
+                  min={0}
+                  required={Boolean(required)}
+                  defaultValue={text(data, key as string)}
+                  className={FIELD}
+                />
+              </label>
+            ))}
+          </div>
+          <label className="block">
+            <span className={LABEL}>Explain compulsory charges</span>
+            <textarea name="chargesDescription" rows={3} defaultValue={text(data, "chargesDescription")} className={FIELD} />
+          </label>
+        </section>
+
+        <section className={step === 5 ? "mt-5 space-y-3" : "hidden"}>
+          <label className="block">
+            <span className={LABEL}>Property description (100–2,000 characters)</span>
+            <textarea name="publicDescription" rows={8} defaultValue={text(data, "publicDescription")} className={FIELD} />
+          </label>
+          <label className="block">
+            <span className={LABEL}>House rules</span>
+            <textarea name="houseRules" rows={3} defaultValue={text(data, "houseRules")} className={FIELD} />
+          </label>
+          <label className="block">
+            <span className={LABEL}>Private directions (only shown after a paid unlock)</span>
+            <textarea name="hiddenDirections" rows={3} defaultValue={text(data, "hiddenDirections")} className={FIELD} />
+          </label>
+        </section>
+
+        <section className={step === 6 ? "mt-5 space-y-3" : "hidden"}>
+          <p className="mt-0.5 text-xs text-[#78847F]">
+            Upload 5–20 photos. The first photo is the cover. JPEG, PNG or WebP,
+            up to 10 MB each.
+          </p>
+          <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-dashed border-[#D7DEDA] px-3 text-sm font-semibold">
+            {uploading ? "Uploading…" : "Choose photos"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              className="sr-only"
+              onChange={(event) => {
+                void uploadFiles(event.target.files);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {media.map((photo, index) => (
+              <div key={`${photo.publicId}-${index}`} className="overflow-hidden rounded-xl border border-[#E5EAE7] bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.secureUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+                <div className="space-y-1 p-2">
+                  <p className="text-[11px] font-semibold text-[#78847F]">
+                    {index === 0 ? "Cover photo" : `Photo ${index + 1}`}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <button type="button" onClick={() => movePhoto(index, -1)} className="min-h-8 rounded border border-[#E5EAE7] px-1.5 text-xs">↑</button>
+                    <button type="button" onClick={() => movePhoto(index, 1)} className="min-h-8 rounded border border-[#E5EAE7] px-1.5 text-xs">↓</button>
+                    <button type="button" onClick={() => makeCover(index)} className="min-h-8 rounded border border-[#E5EAE7] px-1.5 text-xs">Cover</button>
+                    <label className="inline-flex min-h-8 cursor-pointer items-center rounded border border-[#E5EAE7] px-1.5 text-xs">
+                      Replace
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        onChange={(event) => {
+                          void replacePhoto(index, event.target.files?.[0]);
+                          event.currentTarget.value = "";
+                        }}
+                      />
+                    </label>
+                    <button type="button" onClick={() => setMedia((current) => current.filter((_, i) => i !== index))} className="min-h-8 rounded border border-red-200 px-1.5 text-xs text-red-700">Delete</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={step === 7 ? "mt-5 space-y-3" : "hidden"}>
+          <div className="rounded-xl border border-[#E5EAE7] bg-white p-3 text-sm">
+            <p className="font-semibold text-[#26332F]">Submitting as</p>
+            <p className="text-[#78847F]">{landlordName || "Landlord"} · {phone}</p>
+            {activeMemberships.length > 1 && (
+              <label className="mt-2 block">
+                <span className={LABEL}>Portfolio / organization</span>
+                <select name="organizationId" defaultValue={text(data, "organizationId")} className={FIELD}>
+                  {activeMemberships.map((membership) => (
+                    <option key={membership.id} value={membership.id}>
+                      {membership.name} ({membership.role})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {activeMemberships.length === 1 && (
+              <input type="hidden" name="organizationId" value={activeMemberships[0].id} />
+            )}
+          </div>
+          <div className="space-y-2 rounded-xl border border-[#E5EAE7] bg-white p-3 text-sm">
+            {[
+              ["confirmAccurate", "The information is accurate and the property is genuinely available."],
+              ["confirmAuthorized", "I have permission to advertise this property."],
+              ["confirmPhotos", "I own or have permission to use these photographs."],
+              ["confirmCosts", "All compulsory rental costs are disclosed."],
+              ["confirmAvailable", "I will keep availability up to date."],
+            ].map(([key, label]) => (
+              <label key={key} className="flex items-start gap-2">
+                <input type="checkbox" name={key} defaultChecked={Boolean(data[key])} className="mt-1" />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-[#78847F]">
+            Ownership is not automatically verified by submitting this listing.
+          </p>
+        </section>
+
+        <section className={step === 8 ? "mt-5 space-y-3" : "hidden"}>
+          <div className="rounded-xl border border-[#E5EAE7] bg-white p-4 text-sm">
+            <h2 className="text-base font-bold text-[#26332F]">Review</h2>
+            {preview ? (
+              <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div><dt className="text-xs text-[#78847F]">Title</dt><dd className="font-semibold">{String(preview.title ?? "")}</dd></div>
+                <div><dt className="text-xs text-[#78847F]">Type</dt><dd className="font-semibold">{String(preview.propertyType ?? "")}</dd></div>
+                <div><dt className="text-xs text-[#78847F]">Rent</dt><dd className="font-semibold">{Number(preview.rentRwf ?? 0).toLocaleString("en-US")} RWF</dd></div>
+                <div><dt className="text-xs text-[#78847F]">Photos</dt><dd className="font-semibold">{media.length}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-[#78847F]">Description</dt><dd className="whitespace-pre-wrap">{String(preview.publicDescription ?? "")}</dd></div>
+              </dl>
+            ) : (
+              <p className="mt-2 text-[#78847F]">Review your details before submission.</p>
+            )}
+          </div>
+          <p className="text-xs text-[#78847F]">
+            After submission the listing enters moderation and is not public
+            until approved.
+          </p>
+        </section>
+
+        {error && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {notice && <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
+
+        <div className="mt-4 flex justify-between gap-2">
+          <button type="button" onClick={back} disabled={step === 1} className="min-h-10 rounded-lg border border-[#D7DEDA] px-4 text-sm font-semibold disabled:opacity-40">
+            Back
+          </button>
+          {step < 8 ? (
+            <button type="button" onClick={next} className="min-h-11 rounded-lg bg-[#087E73] px-5 text-sm font-semibold text-white">
+              Continue
+            </button>
+          ) : (
+            <button type="button" onClick={() => void submit()} disabled={busy === "submit"} className="min-h-11 rounded-lg bg-[#087E73] px-5 text-sm font-semibold text-white disabled:opacity-60">
+              {busy === "submit" ? "Submitting…" : "Submit for review"}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}

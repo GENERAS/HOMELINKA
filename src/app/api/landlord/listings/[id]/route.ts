@@ -1,0 +1,245 @@
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+
+import { db } from "@/db";
+import {
+  listingDrafts,
+  listingMedia,
+  listings,
+  moderationCases,
+  notifications,
+} from "@/db/schema";
+import { writeAudit } from "@/lib/audit";
+import {
+  MAX_PROPERTY_DESCRIPTION,
+  MAX_PROPERTY_PHOTOS,
+  MIN_PROPERTY_PHOTOS,
+} from "@/lib/landlord";
+import { authorizeListingAction } from "@/lib/landlord-auth";
+import { resolveLocation } from "@/lib/locations-server";
+import { PROPERTY_TYPES } from "@/lib/listings";
+import { getSeekerPhone } from "@/lib/seeker-session";
+
+const PROPERTY_VALUES: readonly string[] = PROPERTY_TYPES.map((item) => item.value);
+
+function optionalText(value: unknown, max: number): string | null {
+  if (value == null) return null;
+  const result = String(value).trim();
+  return result ? result.slice(0, max) : null;
+}
+
+function optionalInteger(
+  value: unknown,
+  min: number,
+  max: number,
+): number | null {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number >= min && number <= max
+    ? number
+    : null;
+}
+
+function flag(value: unknown): boolean {
+  return value === true || value === "true" || value === "on" || value === 1;
+}
+
+function mediaItems(value: unknown): { publicId: string; secureUrl: string }[] {
+  if (!Array.isArray(value)) return [];
+  const items: { publicId: string; secureUrl: string }[] = [];
+  for (const raw of value) {
+    if (raw == null || typeof raw !== "object") continue;
+    const item = raw as { publicId?: unknown; secureUrl?: unknown };
+    const publicId = String(item.publicId ?? "").trim().slice(0, 200);
+    const secureUrl = String(item.secureUrl ?? "").trim().slice(0, 500);
+    if (
+      publicId &&
+      /^https:\/\/res\.cloudinary\.com\//.test(secureUrl) &&
+      items.length < MAX_PROPERTY_PHOTOS
+    ) {
+      items.push({ publicId, secureUrl });
+    }
+  }
+  return items;
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const phone = await getSeekerPhone();
+  if (!phone) {
+    return NextResponse.json({ error: "phone_unverified" }, { status: 401 });
+  }
+  const { id } = await params;
+  const authorization = await authorizeListingAction(
+    phone,
+    id,
+    "properties.edit",
+  );
+  if (!authorization.allowed || !authorization.listing) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+  const listing = authorization.listing;
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  }
+  const data = body.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  }
+  const input = data as Record<string, unknown>;
+
+  const location = await resolveLocation({
+    provinceCode: input.provinceCode,
+    districtCode: input.districtCode,
+    sectorCode: input.sectorCode,
+    cellCode: input.cellCode,
+    villageCode: input.villageCode,
+  });
+  if (!location) {
+    return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  }
+  const propertyType = String(input.propertyType ?? "");
+  const rentRwf = Number(input.rentRwf);
+  const publicDescription = optionalText(
+    input.publicDescription,
+    MAX_PROPERTY_DESCRIPTION,
+  );
+  if (
+    !PROPERTY_VALUES.includes(propertyType) ||
+    !Number.isInteger(rentRwf) ||
+    rentRwf <= 0 ||
+    rentRwf > 5_000_000 ||
+    !publicDescription ||
+    publicDescription.length < 100
+  ) {
+    return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  }
+  const media = mediaItems(input.media);
+  if (media.length < MIN_PROPERTY_PHOTOS) {
+    return NextResponse.json({ error: "photos_required" }, { status: 400 });
+  }
+
+  const title = String(input.title ?? "").trim().slice(0, 140) ||
+    listing.title;
+  await db
+    .update(listings)
+    .set({
+      title,
+      neighborhood: location.sectorName,
+      provinceCode: location.provinceCode,
+      provinceName: location.provinceName,
+      districtCode: location.districtCode,
+      districtName: location.districtName,
+      sectorCode: location.sectorCode,
+      sectorName: location.sectorName,
+      cellCode: location.cellCode,
+      cellName: location.cellName,
+      villageCode: location.villageCode,
+      villageName: location.villageName,
+      propertyType,
+      rentRwf,
+      depositMonths: optionalInteger(input.depositMonths, 0, 24) ?? 1,
+      advancePaymentMonths:
+        optionalInteger(input.advancePaymentMonths, 0, 12) ?? 0,
+      utilityCostRwf: optionalInteger(input.utilityCostRwf, 0, 2_000_000),
+      serviceChargeRwf: optionalInteger(input.serviceChargeRwf, 0, 2_000_000),
+      otherChargesRwf: optionalInteger(input.otherChargesRwf, 0, 2_000_000),
+      chargesDescription: optionalText(input.chargesDescription, 600),
+      landmark: optionalText(input.landmark, 120),
+      popularArea: optionalText(input.popularArea, 120),
+      houseRules: optionalText(input.houseRules, 1000),
+      publicDescription,
+      hiddenDirections: optionalText(input.hiddenDirections, 1000),
+      bedrooms: optionalInteger(input.bedrooms, 0, 30),
+      bathrooms: optionalInteger(input.bathrooms, 0, 30),
+      toilets: optionalInteger(input.toilets, 0, 30),
+      propertyCondition: optionalText(input.propertyCondition, 40),
+      securityFeatures: optionalText(input.securityFeatures, 300),
+      accessibility: optionalText(input.accessibility, 300),
+      furnished: flag(input.furnished),
+      isShared: flag(input.isShared),
+      hasWater: flag(input.hasWater),
+      hasElectricity: flag(input.hasElectricity),
+      hasInternet: flag(input.hasInternet),
+      hasKitchen: flag(input.hasKitchen),
+      hasParking: flag(input.hasParking),
+      privateBathroom: flag(input.privateBathroom),
+      privateToilet: flag(input.privateToilet),
+      fencedCompound: flag(input.fencedCompound),
+      tiledFloor: flag(input.tiledFloor),
+      status: "pending",
+      moderationNote: null,
+      lastVerifiedAt: new Date(),
+    })
+    .where(eq(listings.id, listing.id));
+
+  await db.delete(listingMedia).where(eq(listingMedia.listingId, listing.id));
+  await db.insert(listingMedia).values(
+    media.map((item, index) => ({
+      listingId: listing.id,
+      cloudinaryPublicId: item.publicId,
+      secureUrl: item.secureUrl,
+      sortOrder: index,
+    })),
+  );
+
+  await Promise.all([
+    db.insert(moderationCases).values({
+      listingId: listing.id,
+      status: "pending",
+      reason:
+        listing.status === "requires_correction"
+          ? "correction_resubmitted"
+          : "listing_edited",
+      previousStatus: listing.status,
+      newStatus: "pending",
+    }),
+    db.insert(notifications).values({
+      userId: listing.landlordUserId,
+      phoneNumber: phone,
+      type: "listing_resubmitted",
+      title: "Updated listing sent for review",
+      body: `${title} was updated and is now awaiting moderation.`,
+    }),
+    typeof body.draftId === "string" && body.draftId
+      ? db
+          .delete(listingDrafts)
+          .where(eq(listingDrafts.id, body.draftId))
+      : Promise.resolve(),
+  ]);
+
+  await writeAudit({
+    actor: phone,
+    actorId: listing.landlordUserId,
+    actorRole: authorization.isOwner ? "owner" : "representative",
+    action: "listing.edited",
+    entityType: "listing",
+    entityId: listing.id,
+    scopeProvince: location.provinceCode,
+    scopeDistrict: location.districtCode,
+    previousValue: {
+      status: listing.status,
+      title: listing.title,
+      rentRwf: listing.rentRwf,
+      neighborhood: listing.neighborhood,
+    },
+    newValue: {
+      status: "pending",
+      title,
+      rentRwf,
+      neighborhood: location.sectorName,
+    },
+    metadata: {
+      photos: media.length,
+      priceChanged: listing.rentRwf !== rentRwf,
+    },
+  });
+
+  return NextResponse.json({ ok: true, id: listing.id, status: "pending" });
+}

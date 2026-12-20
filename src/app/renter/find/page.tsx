@@ -1,0 +1,146 @@
+import { Filters, type CurrentFilters } from "@/app/filters";
+import { ListingCard } from "@/components/listing-card";
+import { SearchTracker } from "@/components/search-tracker";
+import { countPublicListings, findPublicListings } from "@/lib/listing-queries";
+import {
+  buildRenterConditions,
+  firstParam,
+  orderRenterListings,
+  parseRenterFilters,
+  searchFiltersToRecord,
+  type RenterSearchParams,
+} from "@/lib/renter-search";
+import { getSeekerPhone } from "@/lib/seeker-session";
+import { PROPERTY_TYPES } from "@/lib/listings";
+
+import { EmptyState, PageHeader } from "../ui";
+import { SaveSearch } from "./save-search";
+
+export const metadata = { title: "Find properties" };
+
+const RAW_KEYS = [
+  "province",
+  "district",
+  "sector",
+  "cell",
+  "village",
+  "type",
+  "rent",
+  "min",
+  "max",
+  "amenities",
+  "sort",
+  "q",
+  "bedrooms",
+  "bathrooms",
+  "furnished",
+  "unfurnished",
+  "verified",
+] as const;
+
+export default async function FindPropertiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<RenterSearchParams>;
+}) {
+  const [params, phone] = await Promise.all([searchParams, getSeekerPhone()]);
+  if (!phone) return null;
+
+  const filters = parseRenterFilters(params);
+  const conditions = buildRenterConditions(filters);
+  const [listings, total] = await Promise.all([
+    findPublicListings(conditions, 48, orderRenterListings(filters)),
+    countPublicListings(conditions),
+  ]);
+
+  const initial: CurrentFilters = {};
+  for (const key of RAW_KEYS) {
+    const value = firstParam(params[key]);
+    if (value) initial[key] = value;
+  }
+
+  const filterRecord = searchFiltersToRecord(filters);
+  const typeLabel = filters.type
+    ? PROPERTY_TYPES.find((type) => type.value === filters.type)?.label
+    : null;
+  const headingParts = [
+    filters.sector ?? filters.district ? "Selected area" : null,
+    typeLabel,
+    filters.bedrooms ? `${filters.bedrooms}+ bedrooms` : null,
+    filters.max ? `up to ${filters.max.toLocaleString("en-US")} RWF` : null,
+  ].filter(Boolean);
+
+  const searchName =
+    headingParts.length > 0
+      ? headingParts.join(" · ").slice(0, 80)
+      : "All available homes";
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Discover"
+        title="Find properties"
+        description="Search by location, budget and the features that matter to you. Verified and recently confirmed homes appear first."
+        actions={
+          <SaveSearch
+            filters={filterRecord}
+            defaultName={searchName}
+          />
+        }
+      />
+
+      <div className="space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+        <Filters initial={initial} basePath="/renter/find" renterMode />
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-bold text-[#26332F]">
+            {total.toLocaleString("en-US")} {total === 1 ? "home" : "homes"}
+            {headingParts.length > 0 && (
+              <span className="font-medium text-[#78847F]">
+                {" "}
+                · {headingParts.join(" · ")}
+              </span>
+            )}
+          </p>
+          <p className="text-[11px] text-[#9AA5A0]">
+            Showing up to {listings.length} results
+          </p>
+        </div>
+
+        {listings.length === 0 ? (
+          <EmptyState
+            title="No homes match these filters"
+            description="Try widening your budget or removing a feature. New homes are added every day."
+            actionHref="/renter/find"
+            actionLabel="Clear filters"
+          />
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {listings.map((listing, index) => (
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                priority={index < 3}
+              />
+            ))}
+          </div>
+        )}
+
+        <SearchTracker
+          filters={{
+            q: filters.q ?? "",
+            province: filters.province ?? null,
+            district: filters.district ?? null,
+            sector: filters.sector ?? null,
+            cell: filters.cell ?? null,
+            village: filters.village ?? null,
+            propertyType: filters.type ?? null,
+            minRent: filters.min ?? null,
+            maxRent: filters.max ?? null,
+          }}
+          resultCount={total}
+        />
+      </div>
+    </>
+  );
+}

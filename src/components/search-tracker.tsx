@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect } from "react";
+
+export function SearchTracker({
+  filters,
+  resultCount,
+}: {
+  filters: {
+    q: string;
+    province: number | null;
+    district: number | null;
+    sector: string | null;
+    cell: number | null;
+    village: number | null;
+    propertyType: string | null;
+    minRent: number | null;
+    maxRent: number | null;
+    bedrooms?: number | null;
+    bathrooms?: number | null;
+    furnished?: boolean | null;
+    verified?: boolean | null;
+  };
+  resultCount: number;
+}) {
+  const bodyKey = JSON.stringify({
+    q: filters.q,
+    provinceCode: filters.province,
+    districtCode: filters.district,
+    sectorCode: filters.sector,
+    cellCode: filters.cell,
+    villageCode: filters.village,
+    propertyType: filters.propertyType,
+    minRent: filters.minRent,
+    maxRent: filters.maxRent,
+    bedrooms: filters.bedrooms ?? null,
+    bathrooms: filters.bathrooms ?? null,
+    furnished: filters.furnished ?? null,
+    verified: filters.verified ?? null,
+    resultCount,
+  });
+
+  useEffect(() => {
+    const body = JSON.parse(bodyKey) as Record<string, unknown>;
+    const hasSearch = Boolean(
+      body.q ||
+        body.provinceCode != null ||
+        body.districtCode != null ||
+        body.sectorCode ||
+        body.propertyType ||
+        body.minRent != null ||
+        body.maxRent != null ||
+        body.bedrooms != null ||
+        body.bathrooms != null ||
+        body.furnished ||
+        body.verified,
+    );
+    if (!hasSearch) return;
+
+    const timer = window.setTimeout(() => {
+      fetch("/api/search-events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyKey,
+        keepalive: true,
+      }).catch(() => {});
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [bodyKey]);
+
+  return null;
+}

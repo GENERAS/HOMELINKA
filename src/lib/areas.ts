@@ -1,0 +1,260 @@
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+
+import { db } from "@/db";
+import { districts, listings, provinces, sectors } from "@/db/schema";
+import { countPublicListings, findPublicListings, PUBLIC_STATUSES } from "./listing-queries";
+
+export function titleCase(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+export type ProvinceRow = {
+  code: number;
+  name: string;
+  slug: string | null;
+};
+
+export type DistrictRow = {
+  code: number;
+  name: string;
+  slug: string | null;
+};
+
+export type SectorRow = {
+  code: string;
+  name: string;
+  slug: string | null;
+};
+
+const provinceColumns = {
+  code: provinces.code,
+  name: provinces.name,
+  slug: provinces.slug,
+};
+
+const districtColumns = {
+  code: districts.code,
+  name: districts.name,
+  slug: districts.slug,
+};
+
+const sectorColumns = {
+  code: sectors.code,
+  name: sectors.name,
+  slug: sectors.slug,
+};
+
+export async function getProvinceBySlug(slug: string): Promise<ProvinceRow | null> {
+  const [row] = await db
+    .select(provinceColumns)
+    .from(provinces)
+    .where(eq(provinces.slug, slug))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getDistrictBySlugs(
+  provinceSlug: string,
+  districtSlug: string,
+): Promise<{ province: ProvinceRow; district: DistrictRow } | null> {
+  const [row] = await db
+    .select({ province: provinceColumns, district: districtColumns })
+    .from(districts)
+    .innerJoin(provinces, eq(districts.provinceCode, provinces.code))
+    .where(
+      and(
+        eq(provinces.slug, provinceSlug),
+        eq(districts.slug, districtSlug),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getSectorBySlugs(
+  provinceSlug: string,
+  districtSlug: string,
+  sectorSlug: string,
+): Promise<{
+  province: ProvinceRow;
+  district: DistrictRow;
+  sector: SectorRow;
+} | null> {
+  const [row] = await db
+    .select({
+      province: provinceColumns,
+      district: districtColumns,
+      sector: sectorColumns,
+    })
+    .from(sectors)
+    .innerJoin(districts, eq(sectors.districtCode, districts.code))
+    .innerJoin(provinces, eq(districts.provinceCode, provinces.code))
+    .where(
+      and(
+        eq(provinces.slug, provinceSlug),
+        eq(districts.slug, districtSlug),
+        eq(sectors.slug, sectorSlug),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export type AreaStat = {
+  code: number | string;
+  name: string;
+  slug: string | null;
+  listingCount: number;
+};
+
+export async function getProvinceStats(): Promise<AreaStat[]> {
+  return db
+    .select({
+      code: provinces.code,
+      name: provinces.name,
+      slug: provinces.slug,
+      listingCount: sql<number>`count(${listings.id})::int`,
+    })
+    .from(provinces)
+    .leftJoin(
+      listings,
+      and(
+        eq(listings.provinceCode, provinces.code),
+        inArray(listings.status, [...PUBLIC_STATUSES]),
+      ),
+    )
+    .groupBy(provinces.code, provinces.name, provinces.slug)
+    .orderBy(asc(provinces.name));
+}
+
+export type DistrictStat = AreaStat & { provinceCode: number };
+
+export async function getAllDistrictStats(): Promise<DistrictStat[]> {
+  return db
+    .select({
+      provinceCode: districts.provinceCode,
+      code: districts.code,
+      name: districts.name,
+      slug: districts.slug,
+      listingCount: sql<number>`count(${listings.id})::int`,
+    })
+    .from(districts)
+    .leftJoin(
+      listings,
+      and(
+        eq(listings.districtCode, districts.code),
+        inArray(listings.status, [...PUBLIC_STATUSES]),
+      ),
+    )
+    .groupBy(
+      districts.provinceCode,
+      districts.code,
+      districts.name,
+      districts.slug,
+    )
+    .orderBy(asc(districts.name));
+}
+
+export async function getDistrictStats(provinceCode: number): Promise<AreaStat[]> {
+  return db
+    .select({
+      code: districts.code,
+      name: districts.name,
+      slug: districts.slug,
+      listingCount: sql<number>`count(${listings.id})::int`,
+    })
+    .from(districts)
+    .leftJoin(
+      listings,
+      and(
+        eq(listings.districtCode, districts.code),
+        inArray(listings.status, [...PUBLIC_STATUSES]),
+      ),
+    )
+    .where(eq(districts.provinceCode, provinceCode))
+    .groupBy(districts.code, districts.name, districts.slug)
+    .orderBy(asc(districts.name));
+}
+
+export type AreaPreview = {
+  imageUrl: string | null;
+  listingId: string;
+  rentRwf: number;
+};
+
+export type AreaPreviews = {
+  provinces: Record<number, AreaPreview>;
+  districts: Record<number, AreaPreview>;
+};
+
+export async function getAreaPreviews(limit = 400): Promise<AreaPreviews> {
+  const rows = await findPublicListings([], limit, [
+    sql`${listings.isFeatured} desc`,
+    sql`${listings.lastVerifiedAt} desc nulls last`,
+    desc(listings.createdAt),
+  ]);
+
+  const result: AreaPreviews = { provinces: {}, districts: {} };
+  for (const listing of rows) {
+    const preview: AreaPreview = {
+      imageUrl: listing.media[0]?.secureUrl ?? null,
+      listingId: listing.id,
+      rentRwf: listing.rentRwf,
+    };
+    if (listing.provinceCode != null && !result.provinces[listing.provinceCode]) {
+      result.provinces[listing.provinceCode] = preview;
+    }
+    if (
+      listing.districtCode != null &&
+      !result.districts[listing.districtCode]
+    ) {
+      result.districts[listing.districtCode] = preview;
+    }
+  }
+
+  return result;
+}
+
+export async function getSectorStats(districtCode: number): Promise<AreaStat[]> {
+  return db
+    .select({
+      code: sectors.code,
+      name: sectors.name,
+      slug: sectors.slug,
+      listingCount: sql<number>`count(${listings.id})::int`,
+    })
+    .from(sectors)
+    .leftJoin(
+      listings,
+      and(
+        eq(listings.sectorCode, sectors.code),
+        inArray(listings.status, [...PUBLIC_STATUSES]),
+      ),
+    )
+    .where(eq(sectors.districtCode, districtCode))
+    .groupBy(sectors.code, sectors.name, sectors.slug)
+    .orderBy(asc(sectors.name));
+}
+
+export async function getAreaListings(options: {
+  provinceCode: number;
+  districtCode?: number;
+  sectorCode?: string;
+  limit?: number;
+}): Promise<{ items: Awaited<ReturnType<typeof findPublicListings>>; total: number }> {
+  const filters: SQL[] = [eq(listings.provinceCode, options.provinceCode)];
+  if (options.districtCode != null) {
+    filters.push(eq(listings.districtCode, options.districtCode));
+  }
+  if (options.sectorCode != null) {
+    filters.push(eq(listings.sectorCode, options.sectorCode));
+  }
+
+  const [items, total] = await Promise.all([
+    findPublicListings(filters, options.limit ?? 24),
+    countPublicListings(filters),
+  ]);
+  return { items, total };
+}
