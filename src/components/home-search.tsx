@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { NearYouButton } from "@/components/near-you-button";
 import { PROPERTY_TYPES, RENT_BANDS } from "@/lib/listings";
 
 type AreaSuggestion = {
@@ -56,8 +55,6 @@ export function HomeSearch() {
   const [selected, setSelected] = useState<AreaSuggestion | null>(null);
   const [propertyType, setPropertyType] = useState("");
   const [rent, setRent] = useState("");
-  const [min, setMin] = useState("");
-  const [max, setMax] = useState("");
   const [suggestions, setSuggestions] = useState<AreaSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recent, setRecent] = useState<AreaSuggestion[]>([]);
@@ -118,9 +115,7 @@ export function HomeSearch() {
       params.set("q", query.trim());
     }
     if (propertyType) params.set("type", propertyType);
-    if (!min && !max && rent) params.set("rent", rent);
-    if (min) params.set("min", min);
-    if (max) params.set("max", max);
+    if (rent) params.set("rent", rent);
     const search = params.toString();
     router.push(search ? `/?${search}` : "/");
   }
@@ -130,8 +125,6 @@ export function HomeSearch() {
     setSelected(null);
     setPropertyType("");
     setRent("");
-    setMin("");
-    setMax("");
     setSuggestions([]);
     setShowSuggestions(false);
     router.push("/");
@@ -145,10 +138,10 @@ export function HomeSearch() {
   return (
     <form
       onSubmit={submit}
-      className="mt-5 rounded-2xl border border-border bg-white p-3 shadow-card sm:p-4"
+      className="mt-4 rounded-2xl border border-border bg-white p-3 shadow-card sm:p-4"
     >
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_auto] lg:items-end">
-        <div className="relative">
+      <div className="grid gap-3 xs:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+        <div className="relative xs:col-span-2 lg:col-span-1">
           <label htmlFor="home-location" className={labelClass}>
             Where do you want to live?
           </label>
@@ -255,16 +248,7 @@ export function HomeSearch() {
           </select>
         </div>
 
-        <div>
-          <label htmlFor="home-min" className={labelClass}>Min (RWF)</label>
-          <input id="home-min" type="number" min={0} value={min} onChange={(e) => setMin(e.target.value)} placeholder="Min" className={fieldClass} />
-        </div>
-        <div>
-          <label htmlFor="home-max" className={labelClass}>Max (RWF)</label>
-          <input id="home-max" type="number" min={0} value={max} onChange={(e) => setMax(e.target.value)} placeholder="Max" className={fieldClass} />
-        </div>
-
-        <div className="flex gap-2">
+        <div className="flex gap-2 xs:col-span-2 lg:col-span-1">
           <button
             type="submit"
             className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white hover:bg-brand-600"
@@ -277,25 +261,21 @@ export function HomeSearch() {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <NearYouButton appearance="inline" />
-        {recent.length > 0 && (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-semibold text-muted">Recent:</span>
-            {recent.map((item) => (
-              <button
-                key={`${item.districtCode}-${item.sectorCode ?? ""}`}
-                type="button"
-                onClick={() => chooseArea(item)}
-                className="inline-flex min-h-11 items-center rounded-full bg-surface-muted px-3 font-semibold text-secondary hover:bg-brand-50 hover:text-brand-600"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <p className="mt-2 text-xs text-muted">More filters (bedrooms, bathrooms, furnishing, amenities, availability) are available in results.</p>
+      {recent.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="font-semibold text-muted">Recent:</span>
+          {recent.map((item) => (
+            <button
+              key={`${item.districtCode}-${item.sectorCode ?? ""}`}
+              type="button"
+              onClick={() => chooseArea(item)}
+              className="inline-flex min-h-11 items-center rounded-full bg-surface-muted px-3 font-semibold text-secondary hover:bg-brand-50 hover:text-brand-600"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

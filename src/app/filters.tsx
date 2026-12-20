@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { NearYouButton } from "@/components/near-you-button";
 import {
@@ -81,7 +81,7 @@ function Chip({
 }: {
   onClick: () => void;
   active: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <button
@@ -91,7 +91,7 @@ function Chip({
         "inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-sm font-medium transition-colors " +
         (active
           ? "border-brand-500 bg-brand-500 text-white"
-          : "border-border-strong bg-white text-secondary hover:border-brand-500   ")
+          : "border-border-strong bg-white text-secondary hover:border-brand-500")
       }
     >
       {children}
@@ -99,13 +99,7 @@ function Chip({
   );
 }
 
-function FilterRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -113,6 +107,35 @@ function FilterRow({
       </p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
+  );
+}
+
+function FilterGroup({
+  title,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  return (
+    <details open={defaultOpen} className="border-b border-border last:border-b-0">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+        {title}
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          className="h-4 w-4 text-muted"
+          aria-hidden="true"
+        >
+          <path d="m5 7 5 5 5-5" />
+        </svg>
+      </summary>
+      <div className="space-y-4 pb-4">{children}</div>
+    </details>
   );
 }
 
@@ -126,14 +149,24 @@ function buildHref(values: CurrentFilters, basePath: string): string {
   return query ? `${basePath}?${query}` : basePath;
 }
 
+function optionLabel(
+  options: { code: number | string; name: string }[],
+  value: string | undefined,
+): string | undefined {
+  if (!value) return undefined;
+  return options.find((option) => String(option.code) === value)?.name ?? value;
+}
+
 export function Filters({
   initial,
   basePath = "/",
   renterMode = false,
+  showSearch = true,
 }: {
   initial: CurrentFilters;
   basePath?: string;
   renterMode?: boolean;
+  showSearch?: boolean;
 }) {
   const router = useRouter();
   const [filters, setFilters] = useState<CurrentFilters>(initial);
@@ -174,15 +207,6 @@ export function Filters({
     };
   }, []);
 
-  const province = filters.province ?? "";
-  const district = filters.district ?? "";
-  const sector = filters.sector ?? "";
-  const cell = filters.cell ?? "";
-  const village = filters.village ?? "";
-  const selectedAmenities = (filters.amenities ?? "")
-    .split(",")
-    .filter(Boolean);
-
   useEffect(() => {
     let cancelled = false;
     fetch("/api/locations/provinces")
@@ -195,6 +219,14 @@ export function Filters({
       cancelled = true;
     };
   }, []);
+
+  const province = filters.province ?? "";
+  const district = filters.district ?? "";
+  const sector = filters.sector ?? "";
+  const cell = filters.cell ?? "";
+  const selectedAmenities = (filters.amenities ?? "")
+    .split(",")
+    .filter(Boolean);
 
   useEffect(() => {
     if (!province) return;
@@ -298,7 +330,7 @@ export function Filters({
         const data = (await res.json()) as { data?: AreaSuggestion[] };
         setSuggestions(data.data ?? []);
       } catch {
-        // Abort or network failure; keep the previous suggestions.
+        return;
       }
     }, 250);
   }
@@ -327,33 +359,16 @@ export function Filters({
     go({ amenities: next.length > 0 ? next.join(",") : undefined });
   }
 
-  const hasAnyFilter = Boolean(
-    filters.province ||
-      filters.district ||
-      filters.sector ||
-      filters.cell ||
-      filters.village ||
-      filters.type ||
-      filters.rent ||
-      filters.min ||
-      filters.max ||
-      filters.amenities ||
-      filters.q ||
-      filters.lat ||
-      filters.lng ||
-      filters.bedrooms ||
-      filters.bathrooms ||
-      filters.furnished ||
-      filters.unfurnished ||
-      filters.verified ||
-      (filters.sort && filters.sort !== "recommended"),
-  );
-
-  const selectClass =
-    "min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 py-2 text-sm font-medium text-secondary outline-none focus:border-brand-500 disabled:opacity-60   ";
+  function clearAll() {
+    setQuery("");
+    setMinInput("");
+    setMaxInput("");
+    setFilters({});
+    router.push(basePath);
+  }
 
   const activeFilterCount =
-    (province || district || sector || cell || village ? 1 : 0) +
+    (province || district || sector || cell || filters.village ? 1 : 0) +
     (filters.type ? 1 : 0) +
     (filters.rent || filters.min || filters.max ? 1 : 0) +
     selectedAmenities.length +
@@ -362,149 +377,431 @@ export function Filters({
     (filters.bedrooms ? 1 : 0) +
     (filters.bathrooms ? 1 : 0) +
     (filters.furnished || filters.unfurnished ? 1 : 0) +
-    (filters.verified ? 1 : 0) +
-    (filters.sort && filters.sort !== "recommended" ? 1 : 0);
+    (filters.verified ? 1 : 0);
+
+  const areaChips = [
+    optionLabel(provinces, filters.province),
+    optionLabel(districts, filters.district),
+    optionLabel(sectors, filters.sector),
+    optionLabel(cells, filters.cell),
+    filters.village,
+  ].filter(Boolean) as string[];
+
+  const budgetLabel = filters.min || filters.max
+    ? `${filters.min ? Number(filters.min).toLocaleString("en-US") : "0"}-${filters.max ? Number(filters.max).toLocaleString("en-US") : "any"} RWF`
+    : RENT_BANDS.find((band) => band.value === filters.rent)?.label;
+
+  const activeChips: { key: string; label: string; clear: () => void }[] = [];
+  if (areaChips.length > 0) {
+    activeChips.push({
+      key: "area",
+      label: areaChips.join(" › "),
+      clear: () => resetArea({ province: undefined }),
+    });
+  }
+  if (filters.q) {
+    activeChips.push({ key: "q", label: `“${filters.q}”`, clear: () => go({ q: undefined }) });
+  }
+  if (filters.type) {
+    activeChips.push({
+      key: "type",
+      label: PROPERTY_TYPES.find((type) => type.value === filters.type)?.label ?? filters.type,
+      clear: () => go({ type: undefined }),
+    });
+  }
+  if (budgetLabel) {
+    activeChips.push({
+      key: "budget",
+      label: budgetLabel,
+      clear: () => {
+        setMinInput("");
+        setMaxInput("");
+        go({ rent: undefined, min: undefined, max: undefined });
+      },
+    });
+  }
+  for (const amenity of selectedAmenities) {
+    activeChips.push({
+      key: `amenity-${amenity}`,
+      label: AMENITIES.find((item) => item.value === amenity)?.label ?? amenity,
+      clear: () => toggleAmenity(amenity),
+    });
+  }
+  if (filters.bedrooms) {
+    activeChips.push({
+      key: "bedrooms",
+      label: `${filters.bedrooms}+ bedrooms`,
+      clear: () => go({ bedrooms: undefined }),
+    });
+  }
+  if (filters.bathrooms) {
+    activeChips.push({
+      key: "bathrooms",
+      label: `${filters.bathrooms}+ bathrooms`,
+      clear: () => go({ bathrooms: undefined }),
+    });
+  }
+  if (filters.furnished || filters.unfurnished) {
+    activeChips.push({
+      key: "furnishing",
+      label: filters.furnished ? "Furnished" : "Unfurnished",
+      clear: () => go({ furnished: undefined, unfurnished: undefined }),
+    });
+  }
+  if (filters.verified) {
+    activeChips.push({
+      key: "verified",
+      label: "Verified only",
+      clear: () => go({ verified: undefined }),
+    });
+  }
+
+  const selectClass =
+    "min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 py-2 text-sm font-medium text-secondary outline-none focus:border-brand-500 disabled:opacity-60";
+
+  const searchForm = (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setShowSuggestions(false);
+        go({ q: query.trim() || undefined });
+      }}
+      className="relative min-w-0 flex-1"
+    >
+      <input
+        type="search"
+        aria-label="Search by area, landmark or popular area"
+        placeholder="Search area or landmark"
+        value={query}
+        onChange={(event) => scheduleSuggestions(event.target.value)}
+        onFocus={() => setShowSuggestions(true)}
+        onBlur={() => window.setTimeout(() => setShowSuggestions(false), 150)}
+        autoComplete="off"
+        className="min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 text-sm font-medium text-secondary outline-none focus:border-brand-500"
+      />
+      {showSuggestions && suggestions.length > 0 && (
+        <ul className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-border bg-white shadow-lg">
+          {suggestions.map((item) => (
+            <li key={`${item.kind}-${item.districtCode}-${item.sectorCode ?? ""}`}>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => pickSuggestion(item)}
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-secondary hover:bg-brand-50"
+              >
+                <span>{item.label}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                  {item.kind}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
 
   const filterControls = (
-    <div className="space-y-4">
-      <NearYouButton />
-
-      <div>
-        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-          Location
-        </p>
+    <div>
+      <FilterGroup title="Location" defaultOpen>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
           <select
             aria-label="Province"
             value={province}
-            onChange={(e) => {
-              const value = e.target.value;
-              resetArea({ province: value || undefined });
-            }}
+            onChange={(event) => resetArea({ province: event.target.value || undefined })}
             className={selectClass}
           >
             <option value="">All provinces</option>
-            {provinces.map((p) => (
-              <option key={p.code} value={p.code}>
-                {p.name}
+            {provinces.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
-
           <select
             aria-label="District"
             value={district}
-            onChange={(e) => {
-              const value = e.target.value;
+            onChange={(event) =>
               go({
-                district: value || undefined,
+                district: event.target.value || undefined,
                 sector: undefined,
                 cell: undefined,
                 village: undefined,
                 lat: undefined,
                 lng: undefined,
                 locality: undefined,
-              });
-              setSectors([]);
-              setCells([]);
-              setVillages([]);
-            }}
+              })
+            }
             disabled={!province}
             className={selectClass}
           >
             <option value="">All districts</option>
-            {districts.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.name}
+            {districts.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
-
           <select
             aria-label="Sector"
             value={sector}
-            onChange={(e) => {
-              const value = e.target.value;
+            onChange={(event) =>
               go({
-                sector: value || undefined,
+                sector: event.target.value || undefined,
                 cell: undefined,
                 village: undefined,
                 lat: undefined,
                 lng: undefined,
                 locality: undefined,
-              });
-              setCells([]);
-              setVillages([]);
-            }}
+              })
+            }
             disabled={!district}
             className={selectClass}
           >
             <option value="">All sectors</option>
-            {sectors.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
+            {sectors.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
-
           <select
             aria-label="Cell"
             value={cell}
-            onChange={(e) => {
-              const value = e.target.value;
+            onChange={(event) =>
               go({
-                cell: value || undefined,
+                cell: event.target.value || undefined,
                 village: undefined,
                 lat: undefined,
                 lng: undefined,
                 locality: undefined,
-              });
-              setVillages([]);
-            }}
+              })
+            }
             disabled={!sector}
             className={selectClass}
           >
             <option value="">All cells</option>
-            {cells.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
+            {cells.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
-
           <select
             aria-label="Village"
-            value={village}
-            onChange={(e) => {
-              const value = e.target.value;
+            value={filters.village ?? ""}
+            onChange={(event) =>
               go({
-                village: value || undefined,
+                village: event.target.value || undefined,
                 lat: undefined,
                 lng: undefined,
                 locality: undefined,
-              });
-            }}
+              })
+            }
             disabled={!cell}
             className={selectClass}
           >
             <option value="">All villages</option>
-            {villages.map((v) => (
-              <option key={v.code} value={v.code}>
-                {v.name}
+            {villages.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.name}
               </option>
             ))}
           </select>
+        </div>
+      </FilterGroup>
 
+      <FilterGroup title="Monthly budget" defaultOpen>
+        <FilterRow label="Quick ranges">
+          <Chip onClick={() => go({ rent: undefined })} active={!filters.rent && !filters.min && !filters.max}>
+            Any
+          </Chip>
+          {RENT_BANDS.map((band) => (
+            <Chip
+              key={band.value}
+              onClick={() => {
+                setMinInput("");
+                setMaxInput("");
+                go({ rent: band.value, min: undefined, max: undefined });
+              }}
+              active={filters.rent === band.value}
+            >
+              {band.label}
+            </Chip>
+          ))}
+        </FilterRow>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            go({
+              min: minInput.trim() || undefined,
+              max: maxInput.trim() || undefined,
+              rent: undefined,
+            });
+          }}
+          className="grid grid-cols-2 gap-2"
+        >
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              Min rent
+            </label>
+            <input
+              type="number"
+              min={0}
+              placeholder="0"
+              value={minInput}
+              onChange={(event) => setMinInput(event.target.value)}
+              className={selectClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              Max rent
+            </label>
+            <input
+              type="number"
+              min={0}
+              placeholder="Any"
+              value={maxInput}
+              onChange={(event) => setMaxInput(event.target.value)}
+              className={selectClass}
+            />
+          </div>
+          <button
+            type="submit"
+            className="col-span-2 min-h-11 rounded-xl border border-brand-500 px-3 py-2 text-sm font-semibold text-brand-600"
+          >
+            Apply rent range
+          </button>
+        </form>
+      </FilterGroup>
+
+      <FilterGroup title="Property" defaultOpen>
+        <FilterRow label="Type">
+          <Chip onClick={() => go({ type: undefined })} active={!filters.type}>
+            All
+          </Chip>
+          {PROPERTY_TYPES.map((type) => (
+            <Chip
+              key={type.value}
+              onClick={() => go({ type: type.value })}
+              active={filters.type === type.value}
+            >
+              {type.label}
+            </Chip>
+          ))}
+        </FilterRow>
+        {renterMode && (
+          <>
+            <FilterRow label="Bedrooms">
+              <Chip onClick={() => go({ bedrooms: undefined })} active={!filters.bedrooms}>
+                Any
+              </Chip>
+              {[1, 2, 3, 4].map((count) => (
+                <Chip
+                  key={count}
+                  onClick={() => go({ bedrooms: String(count) })}
+                  active={filters.bedrooms === String(count)}
+                >
+                  {count}+
+                </Chip>
+              ))}
+            </FilterRow>
+            <FilterRow label="Bathrooms">
+              <Chip onClick={() => go({ bathrooms: undefined })} active={!filters.bathrooms}>
+                Any
+              </Chip>
+              {[1, 2, 3].map((count) => (
+                <Chip
+                  key={count}
+                  onClick={() => go({ bathrooms: String(count) })}
+                  active={filters.bathrooms === String(count)}
+                >
+                  {count}+
+                </Chip>
+              ))}
+            </FilterRow>
+            <FilterRow label="Furnishing">
+              <Chip
+                onClick={() => go({ furnished: undefined, unfurnished: undefined })}
+                active={!filters.furnished && !filters.unfurnished}
+              >
+                Any
+              </Chip>
+              <Chip
+                onClick={() => go({ furnished: "1", unfurnished: undefined })}
+                active={filters.furnished === "1"}
+              >
+                Furnished
+              </Chip>
+              <Chip
+                onClick={() => go({ unfurnished: "1", furnished: undefined })}
+                active={filters.unfurnished === "1"}
+              >
+                Unfurnished
+              </Chip>
+            </FilterRow>
+          </>
+        )}
+      </FilterGroup>
+
+      <FilterGroup title="Amenities">
+        <FilterRow label="Available features">
+          {AMENITIES.map((amenity) => (
+            <Chip
+              key={amenity.value}
+              onClick={() => toggleAmenity(amenity.value)}
+              active={selectedAmenities.includes(amenity.value)}
+            >
+              {amenity.label}
+            </Chip>
+          ))}
+        </FilterRow>
+      </FilterGroup>
+
+      {renterMode && (
+        <FilterGroup title="Verification">
+          <FilterRow label="Listing confirmation">
+            <Chip onClick={() => go({ verified: undefined })} active={!filters.verified}>
+              All listings
+            </Chip>
+            <Chip onClick={() => go({ verified: "1" })} active={filters.verified === "1"}>
+              Verified only
+            </Chip>
+          </FilterRow>
+        </FilterGroup>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="sticky top-[4.5rem] z-20 -mx-4 mb-4 border-b border-border bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-card">
+      <div className="flex flex-wrap items-center gap-2">
+        {showSearch && searchForm}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex min-h-11 items-center rounded-xl border border-border-strong bg-white px-3 text-sm font-semibold text-secondary"
+        >
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="ml-2 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-white">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+        <NearYouButton appearance="inline" />
+        <label className="ml-auto flex min-h-11 items-center gap-2 text-xs font-semibold text-muted">
+          <span className="hidden sm:inline">Sort</span>
           <select
-            aria-label="Sort"
+            aria-label="Sort results"
             value={filters.sort ?? "recommended"}
-            onChange={(e) =>
+            onChange={(event) =>
               go({
-                sort:
-                  e.target.value === "recommended" ? undefined : e.target.value,
+                sort: event.target.value === "recommended" ? undefined : event.target.value,
               })
             }
-            className={selectClass}
+            className="min-h-11 rounded-xl border border-border-strong bg-white px-3 text-sm font-medium text-secondary outline-none focus:border-brand-500"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -512,267 +809,34 @@ export function Filters({
               </option>
             ))}
           </select>
-        </div>
+        </label>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          go({
-            min: minInput.trim() ? minInput.trim() : undefined,
-            max: maxInput.trim() ? maxInput.trim() : undefined,
-          });
-        }}
-        className="grid grid-cols-2 gap-2"
-      >
-        <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Min rent
-          </label>
-          <input
-            type="number"
-            min={0}
-            placeholder="0"
-            value={minInput}
-            onChange={(e) => setMinInput(e.target.value)}
-            className={selectClass}
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-            Max rent
-          </label>
-          <input
-            type="number"
-            min={0}
-            placeholder="Any"
-            value={maxInput}
-            onChange={(e) => setMaxInput(e.target.value)}
-            className={selectClass}
-          />
-        </div>
-        <button
-          type="submit"
-          className="col-span-2 min-h-11 rounded-xl border border-brand-500 px-3 py-2 text-sm font-semibold text-brand-600 "
-        >
-          Apply rent range
-        </button>
-      </form>
-
-      <FilterRow label="Type">
-        <Chip onClick={() => go({ type: undefined })} active={!filters.type}>
-          All
-        </Chip>
-        {PROPERTY_TYPES.map((t) => (
-          <Chip
-            key={t.value}
-            onClick={() => go({ type: t.value })}
-            active={filters.type === t.value}
-          >
-            {t.label}
-          </Chip>
-        ))}
-      </FilterRow>
-
-      <FilterRow label="Monthly budget">
-        <Chip onClick={() => go({ rent: undefined })} active={!filters.rent}>
-          Any
-        </Chip>
-        {RENT_BANDS.map((b) => (
-          <Chip
-            key={b.value}
-            onClick={() => go({ rent: b.value })}
-            active={filters.rent === b.value}
-          >
-            {b.label}
-          </Chip>
-        ))}
-      </FilterRow>
-
-      {renterMode && (
-        <>
-          <FilterRow label="Bedrooms">
-            <Chip
-              onClick={() => go({ bedrooms: undefined })}
-              active={!filters.bedrooms}
+      {activeChips.length > 0 && (
+        <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.clear}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-700"
             >
-              Any
-            </Chip>
-            {[1, 2, 3, 4].map((count) => (
-              <Chip
-                key={count}
-                onClick={() => go({ bedrooms: String(count) })}
-                active={filters.bedrooms === String(count)}
-              >
-                {count}+
-              </Chip>
-            ))}
-          </FilterRow>
-
-          <FilterRow label="Bathrooms">
-            <Chip
-              onClick={() => go({ bathrooms: undefined })}
-              active={!filters.bathrooms}
-            >
-              Any
-            </Chip>
-            {[1, 2, 3].map((count) => (
-              <Chip
-                key={count}
-                onClick={() => go({ bathrooms: String(count) })}
-                active={filters.bathrooms === String(count)}
-              >
-                {count}+
-              </Chip>
-            ))}
-          </FilterRow>
-
-          <FilterRow label="Furnishing">
-            <Chip
-              onClick={() => go({ furnished: undefined, unfurnished: undefined })}
-              active={!filters.furnished && !filters.unfurnished}
-            >
-              Any
-            </Chip>
-            <Chip
-              onClick={() => go({ furnished: "1", unfurnished: undefined })}
-              active={filters.furnished === "1"}
-            >
-              Furnished
-            </Chip>
-            <Chip
-              onClick={() => go({ unfurnished: "1", furnished: undefined })}
-              active={filters.unfurnished === "1"}
-            >
-              Unfurnished
-            </Chip>
-          </FilterRow>
-
-          <FilterRow label="Verification">
-            <Chip
-              onClick={() => go({ verified: undefined })}
-              active={!filters.verified}
-            >
-              All listings
-            </Chip>
-            <Chip
-              onClick={() => go({ verified: "1" })}
-              active={filters.verified === "1"}
-            >
-              Verified only
-            </Chip>
-          </FilterRow>
-        </>
-      )}
-
-      <FilterRow label="Amenities">
-        {AMENITIES.map((amenity) => (
-          <Chip
-            key={amenity.value}
-            onClick={() => toggleAmenity(amenity.value)}
-            active={selectedAmenities.includes(amenity.value)}
-          >
-            {amenity.label}
-          </Chip>
-        ))}
-      </FilterRow>
-
-      {hasAnyFilter && (
-        <button
-          type="button"
-          onClick={() => router.push(basePath)}
-          className="inline-flex min-h-11 items-center text-xs font-semibold text-muted underline hover:text-brand-600"
-        >
-          Clear all filters
-        </button>
-      )}
-    </div>
-  );
-
-  return (
-    <div>
-      <div className="relative">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setShowSuggestions(false);
-            go({ q: query.trim() || undefined });
-          }}
-          className="flex flex-col gap-2 xs:flex-row md:flex-col"
-        >
-          <input
-            type="search"
-            aria-label="Search by area, landmark or popular area"
-            placeholder="Search area or landmark, e.g. Kimironko"
-            value={query}
-            onChange={(e) => scheduleSuggestions(e.target.value)}
-            onFocus={() => setShowSuggestions(true)}
-            onBlur={() =>
-              window.setTimeout(() => setShowSuggestions(false), 150)
-            }
-            autoComplete="off"
-            className="min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 py-2.5 text-sm font-medium text-secondary outline-none focus:border-brand-500   "
-          />
+              <span className="max-w-[220px] truncate">{chip.label}</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          ))}
           <button
-            type="submit"
-            className="min-h-11 shrink-0 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 md:w-full"
+            type="button"
+            onClick={clearAll}
+            className="inline-flex min-h-9 shrink-0 items-center px-2 text-xs font-semibold text-muted underline"
           >
-            Search
+            Clear all
           </button>
-        </form>
-        {showSuggestions && suggestions.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-border bg-white shadow-lg  ">
-            {suggestions.map((item) => (
-              <li key={`${item.kind}-${item.districtCode}-${item.sectorCode ?? ""}`}>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => pickSuggestion(item)}
-                  className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-secondary hover:bg-brand-50  "
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
-                    {item.kind}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="min-h-11 rounded-xl border border-border-strong bg-white px-3 py-2 text-sm font-semibold text-secondary   "
-        >
-          Filters
-          {activeFilterCount > 0 && (
-            <span className="ml-1 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-white">
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
-        <NearYouButton />
-      </div>
-
-      <div className="mt-4 hidden md:block">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
-            Filters
-          </h2>
-          {activeFilterCount > 0 && (
-            <span className="text-xs font-semibold text-brand-600 ">
-              {activeFilterCount} active
-            </span>
-          )}
         </div>
-        {filterControls}
-      </div>
+      )}
 
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50">
           <button
             type="button"
             aria-label="Close filters"
@@ -783,32 +847,25 @@ export function Filters({
             role="dialog"
             aria-modal="true"
             aria-label="Filters"
-            className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-2xl border border-border bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl  "
+            className="absolute inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-2xl border border-border bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[420px] sm:rounded-none sm:border-y-0 sm:border-r-0"
           >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-ink ">
-                Filters
-              </h2>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-ink">Filters</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-11 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-semibold text-secondary  "
+                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-3 text-sm font-semibold text-secondary"
               >
                 Close
               </button>
             </div>
+            <NearYouButton />
             {filterControls}
-            <div className="sticky bottom-0 -mx-4 mt-4 border-t border-border bg-white px-4 pt-3  ">
+            <div className="sticky bottom-0 -mx-4 mt-4 border-t border-border bg-white px-4 pt-3">
               <button
                 type="button"
-                onClick={() => {
-                  setOpen(false);
-                  go({
-                    min: minInput.trim() ? minInput.trim() : undefined,
-                    max: maxInput.trim() ? maxInput.trim() : undefined,
-                  });
-                }}
-                className="min-h-12 w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-600"
+                onClick={() => setOpen(false)}
+                className="min-h-12 w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white"
               >
                 Show results
               </button>

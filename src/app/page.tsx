@@ -239,22 +239,20 @@ async function FeedContent({ searchParams }: { searchParams: Promise<SearchParam
   const current = { ...initial, sort: initial.sort ?? "recommended" };
   return (
     <>
-      <header className="mb-4 sm:mb-5">
-        <h1 className="max-w-3xl text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-4xl xl:text-5xl">
-          Find a place you&apos;ll love to call home.
-        </h1>
-        <p className="mt-2 max-w-xl text-pretty text-sm leading-relaxed text-secondary sm:text-base">
-          Discover rental homes across Rwanda. Connect directly with landlords.
+      <header className="mb-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
+          Rent in Rwanda
         </p>
+        <h1 className="mt-1 text-balance text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
+          Find a room you can trust, direct from landlords.
+        </h1>
         <HomeSearch />
       </header>
-      <section aria-label="Browse available rooms" className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-8">
-        <Filters initial={current} />
-        <div className="mt-4 min-w-0 lg:mt-0">
-          <Suspense fallback={<div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-surface-muted" />)}</div>}>
-            <ListingFeed params={params} />
-          </Suspense>
-        </div>
+      <Filters initial={current} showSearch={false} />
+      <section aria-label="Browse available rooms" className="min-w-0">
+        <Suspense fallback={<div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-surface-muted" />)}</div>}>
+          <ListingFeed params={params} />
+        </Suspense>
       </section>
       {!hasFilters && <HomeSections />}
     </>

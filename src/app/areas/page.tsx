@@ -1,78 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { AreaGrid } from "@/components/area-grid";
+import { AreaExplorer } from "@/components/area-explorer";
 import { AreaSkeleton } from "@/components/area-skeleton";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
+  getAreaPreviews,
   getAllDistrictStats,
   getProvinceStats,
-  titleCase,
 } from "@/lib/areas";
 
 export const metadata: Metadata = {
   title: "Browse areas across Rwanda",
   description:
-    "Browse available houses and rooms for rent by province, district and sector across Rwanda. Direct landlord contacts, no broker fees.",
+    "Browse available houses and rooms for rent by province and district across Rwanda. Direct landlord contacts, no broker fees.",
   alternates: { canonical: "/areas" },
 };
 
 async function AreasContent() {
-  const [provinces, districts] = await Promise.all([
+  const [provinces, districts, previews] = await Promise.all([
     getProvinceStats(),
     getAllDistrictStats(),
+    getAreaPreviews(),
   ]);
 
   return (
-    <div className="space-y-10">
-      <section>
+    <div className="space-y-5">
+      <section className="space-y-2">
         <Breadcrumbs
           items={[{ label: "Home", href: "/" }, { label: "Areas" }]}
         />
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink ">
-          Browse areas across Rwanda
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          Find a room by area
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-secondary ">
-          Start with a province, then drill down to a district and sector to
-          see available rooms near you.
+        <p className="max-w-2xl text-sm leading-relaxed text-secondary">
+          Pick a province or search a district. See real available rooms and
+          contact landlords directly.
         </p>
       </section>
-
-      {provinces.map((province) => {
-        const provinceDistricts = districts.filter(
-          (district) => district.provinceCode === province.code,
-        );
-        const provinceName = titleCase(province.name);
-
-        return (
-          <section key={province.code}>
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-bold text-ink ">
-                <Link
-                  href={`/${province.slug}`}
-                  className="inline-flex min-h-11 items-center hover:text-brand-600"
-                >
-                  {provinceName}
-                </Link>
-              </h2>
-              <p className="text-xs text-muted">
-                {provinceDistricts.length} districts · {province.listingCount}{" "}
-                {province.listingCount === 1 ? "listing" : "listings"}
-              </p>
-            </div>
-            <AreaGrid
-              items={provinceDistricts.map((district) => ({
-                name: titleCase(district.name),
-                href: `/${province.slug}/${district.slug}`,
-                count: district.listingCount,
-              }))}
-            />
-          </section>
-        );
-      })}
+      <AreaExplorer
+        provinces={provinces}
+        districts={districts}
+        previews={previews}
+      />
     </div>
   );
 }
