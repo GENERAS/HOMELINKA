@@ -239,14 +239,22 @@ async function FeedContent({ searchParams }: { searchParams: Promise<SearchParam
   const current = { ...initial, sort: initial.sort ?? "recommended" };
   return (
     <>
-      <header className="mb-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
-          Rent in Rwanda
-        </p>
-        <h1 className="mt-1 text-balance text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
-          Find a room you can trust, direct from landlords.
-        </h1>
-        <HomeSearch />
+      <header className="relative mb-6 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-white via-surface-muted to-brand-50 px-5 py-9 sm:px-8 sm:py-12">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-400/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-coral-400/10 blur-3xl" />
+        <div className="relative mx-auto max-w-4xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-brand-700 shadow-sm backdrop-blur">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" aria-hidden="true" />
+            Rent in Rwanda
+          </span>
+          <h1 className="mt-4 text-balance font-display text-3xl font-black leading-[1.08] tracking-tight text-ink sm:text-5xl">
+            Find a room you can trust, direct from landlords.
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
+            Browse rental homes across Rwanda, compare the details that matter, and pay only when you are ready to contact a landlord.
+          </p>
+          <HomeSearch />
+        </div>
       </header>
       <Filters initial={current} showSearch={false} />
       <section aria-label="Browse available rooms" className="min-w-0">
@@ -263,7 +271,7 @@ export default function Home({ searchParams }: { searchParams: Promise<SearchPar
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 xl:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-surface-muted" />}>
           <FeedContent searchParams={searchParams} />
         </Suspense>

@@ -22,15 +22,15 @@ function SectionHeading({
   action?: string;
 }) {
   return (
-    <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+        <h2 id={id} className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
           {title}
         </h2>
-        {description && <p className="mt-0.5 max-w-2xl text-xs text-secondary sm:text-sm">{description}</p>}
+        {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-secondary">{description}</p>}
       </div>
       {href && action && (
-        <Link href={href} className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-700 hover:underline sm:text-sm">
+        <Link href={href} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-bold text-brand-700 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50">
           {action}
         </Link>
       )}
@@ -56,14 +56,14 @@ export async function HomeSections() {
   const hasListings = activeProvinces.length > 0;
 
   return (
-    <div className="mt-7 space-y-7">
+    <div className="mt-12 space-y-12">
       {!hasListings && (
-        <section className="rounded-2xl border border-border bg-white p-6 shadow-card">
-          <h2 className="text-lg font-bold text-ink">New rooms are being added across Rwanda</h2>
-          <p className="mt-1 text-sm text-secondary">Browse by area or list a rental so renters can find it as soon as it is available.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/areas" className="inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white">Browse areas</Link>
-            <Link href="/list-property" className="inline-flex min-h-11 items-center rounded-xl border border-border-strong px-4 text-sm font-semibold text-secondary">List your property</Link>
+        <section className="rounded-3xl border border-border bg-white p-6 shadow-card sm:p-8">
+          <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">New rooms are being added across Rwanda</h2>
+          <p className="mt-2 text-sm leading-relaxed text-secondary">Browse by area or list a rental so renters can find it as soon as it is available.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/areas" className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-700 active:scale-[0.98]">Browse areas</Link>
+            <Link href="/list-property" className="inline-flex min-h-11 items-center rounded-xl border border-border-strong bg-white px-5 text-sm font-bold text-ink transition-colors hover:bg-surface-muted">List your property</Link>
           </div>
         </section>
       )}
@@ -76,7 +76,7 @@ export async function HomeSections() {
               <Link
                 key={type.value}
                 href={`/?type=${encodeURIComponent(type.value)}`}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-white px-4 text-xs font-semibold text-secondary hover:border-brand-300 hover:text-brand-700"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-secondary shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
               >
                 {type.label}
                 <span className="ml-2 hidden text-[10px] font-medium text-muted sm:inline">
@@ -96,7 +96,7 @@ export async function HomeSections() {
               <Link
                 key={province.code}
                 href={province.slug ? `/${province.slug}` : "/areas"}
-                className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-border bg-white px-3 py-2 text-sm font-bold text-ink shadow-card hover:border-brand-300"
+                className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-sm font-bold text-ink shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-dropdown"
               >
                 <span className="truncate">{titleCase(province.name)}</span>
                 <span className="shrink-0 text-xs font-semibold text-brand-700">{formatCount(province.listingCount)}</span>
@@ -113,7 +113,7 @@ export async function HomeSections() {
                   <Link
                     key={district.code}
                     href={`/${slug}/${district.slug}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-3 text-xs font-semibold text-secondary hover:border-brand-300 hover:text-brand-700"
+                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-secondary shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
                   >
                     {titleCase(district.name)}
                   </Link>
@@ -124,7 +124,7 @@ export async function HomeSections() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-brand-100 bg-brand-50 p-4 sm:p-6">
+      <section className="rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-card sm:p-8">
         <SectionHeading
           title="How HomeLinka works"
           description="Browse for free. Pay only when you are ready to contact a landlord."
@@ -138,10 +138,10 @@ export async function HomeSections() {
             { title: "Unlock", body: "Pay 500 RWF to reveal the landlord contact." },
             { title: "Visit", body: "Inspect the room and agree directly." },
           ].map((step, index) => (
-            <li key={step.title} className="rounded-xl bg-white p-3">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-brand-700">0{index + 1}</span>
-              <h3 className="mt-0.5 text-sm font-bold text-ink">{step.title}</h3>
-              <p className="mt-0.5 text-xs text-secondary">{step.body}</p>
+            <li key={step.title} className="rounded-2xl border border-border bg-white p-4 shadow-sm">
+              <span className="text-[11px] font-black uppercase tracking-[0.16em] text-brand-700">0{index + 1}</span>
+              <h3 className="mt-1 text-base font-black tracking-tight text-ink">{step.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-secondary">{step.body}</p>
             </li>
           ))}
         </ol>

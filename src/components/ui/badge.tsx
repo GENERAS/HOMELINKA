@@ -10,13 +10,13 @@ export type BadgeTone =
   | "neutral";
 
 const tones: Record<BadgeTone, string> = {
-  brand: "bg-brand-50 text-brand-700",
-  coral: "bg-coral-50 text-coral-700",
-  success: "bg-success-50 text-success",
-  warning: "bg-warning-50 text-warning",
-  error: "bg-error-50 text-error",
-  info: "bg-info-50 text-info",
-  neutral: "bg-surface-muted text-secondary",
+  brand: "border-brand-100 bg-brand-50 text-brand-700",
+  coral: "border-coral-100 bg-coral-50 text-coral-700",
+  success: "border-success-50 bg-success-50 text-success",
+  warning: "border-warning-50 bg-warning-50 text-warning",
+  error: "border-error-50 bg-error-50 text-error",
+  info: "border-info-50 bg-info-50 text-info",
+  neutral: "border-border bg-surface-muted text-secondary",
 };
 
 export function Badge({
@@ -30,7 +30,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]} ${className}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${tones[tone]} ${className}`}
     >
       {children}
     </span>

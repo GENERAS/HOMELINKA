@@ -131,14 +131,14 @@ export function HomeSearch() {
   }
 
   const fieldClass =
-    "min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 py-2.5 text-sm font-medium text-secondary outline-none focus:border-brand-500";
+    "min-h-12 w-full rounded-2xl border border-border bg-white px-3.5 py-3 text-sm font-medium text-ink shadow-sm outline-none transition-colors placeholder:text-muted focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
   const labelClass =
-    "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted";
+    "mb-2 block text-[11px] font-black uppercase tracking-[0.14em] text-muted";
 
   return (
     <form
       onSubmit={submit}
-      className="mt-4 rounded-2xl border border-border bg-white p-3 shadow-card sm:p-4"
+      className="mt-6 rounded-3xl border border-border bg-white/95 p-4 shadow-dropdown backdrop-blur sm:p-5"
     >
       <div className="grid gap-3 xs:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
         <div className="relative xs:col-span-2 lg:col-span-1">
@@ -185,7 +185,7 @@ export function HomeSearch() {
             <ul
               id="home-location-suggestions"
               role="listbox"
-              className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-border bg-white shadow-xl"
+              className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-dropdown"
             >
               {suggestions.map((item) => (
                 <li
@@ -197,7 +197,7 @@ export function HomeSearch() {
                     aria-selected={false}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => chooseArea(item)}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-secondary hover:bg-brand-50"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm text-secondary transition-colors hover:bg-brand-50 hover:text-brand-700"
                   >
                     <span>{item.label}</span>
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
@@ -251,11 +251,11 @@ export function HomeSearch() {
         <div className="flex gap-2 xs:col-span-2 lg:col-span-1">
           <button
             type="submit"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white hover:bg-brand-600"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-card active:translate-y-0 active:scale-[0.98]"
           >
             Search homes
           </button>
-          <button type="button" onClick={clear} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 text-sm font-semibold text-secondary hover:bg-surface-muted">
+          <button type="button" onClick={clear} className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border-strong bg-white px-4 text-sm font-bold text-secondary transition-colors hover:bg-surface-muted">
             Clear
           </button>
         </div>

@@ -45,13 +45,13 @@ const groups = [
 ];
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-sm text-secondary hover:text-brand-600  ";
+  "inline-flex min-h-11 items-center text-sm text-slate-400 transition-colors hover:text-white";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-border bg-white  ">
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 xl:px-8">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,2.4fr)]">
+    <footer className="mt-16 border-t border-white/10 bg-ink text-slate-300">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-14 sm:px-6 lg:px-8 lg:pb-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2.8fr)]">
           <div>
             <Link
               href="/"
@@ -59,28 +59,29 @@ export function SiteFooter() {
               aria-label="HomeLinka home"
             >
               <Image
-                src="/homelinka-logo.png"
+                src="/homelinka-logo-transparent.png"
                 alt="HomeLinka"
                 width={465}
                 height={112}
-                className="h-8 w-auto"
+                className="h-10 w-auto brightness-0 invert"
               />
             </Link>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-secondary ">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
               Find rental homes across Rwanda and contact landlords directly.
             </p>
-            <p className="mt-3 text-xs font-semibold text-muted">
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200">
+              <span className="h-2 w-2 rounded-full bg-brand-400" aria-hidden="true" />
               500 RWF per contact unlock. Browsing is free.
             </p>
           </div>
 
-          <div className="hidden gap-6 md:grid md:grid-cols-4">
+          <div className="hidden grid-cols-2 gap-8 sm:grid sm:grid-cols-4">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="text-xs font-bold uppercase tracking-wide text-ink ">
+                <p className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-white">
                   {group.title}
                 </p>
-                <ul className="mt-1.5 space-y-0.5">
+                <ul className="space-y-2">
                   {group.links.map((link) => (
                     <li key={`${group.title}-${link.label}`}>
                       <Link href={link.href} className={linkClass}>
@@ -93,23 +94,23 @@ export function SiteFooter() {
             ))}
           </div>
 
-          <div className="md:hidden">
+          <div className="sm:hidden">
             {groups.map((group) => (
               <details
                 key={group.title}
-                className="group border-b border-border py-1 "
+                className="group border-b border-white/10 py-1"
               >
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-bold text-ink [&::-webkit-details-marker]:hidden ">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-bold text-white [&::-webkit-details-marker]:hidden">
                   {group.title}
                   <span
                     aria-hidden="true"
-                    className="text-lg font-medium text-muted group-open:hidden"
+                    className="text-lg font-medium text-slate-500 group-open:hidden"
                   >
                     +
                   </span>
                   <span
                     aria-hidden="true"
-                    className="hidden text-lg font-medium text-muted group-open:inline"
+                    className="hidden text-lg font-medium text-slate-500 group-open:inline"
                   >
                     -
                   </span>
@@ -128,7 +129,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted ">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; HomeLinka. All rights reserved.</p>
           <p>Built for renters and landlords in Rwanda.</p>
         </div>
@@ -136,4 +137,3 @@ export function SiteFooter() {
     </footer>
   );
 }
-
