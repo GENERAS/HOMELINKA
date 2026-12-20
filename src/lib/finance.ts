@@ -27,13 +27,13 @@ export function financePermissions(session: StaffSession) {
 export function scopeLabel(session: StaffSession): string {
   if (hasNationalScope(session)) return "National scope";
   const parts = session.scopes.map((scope) =>
-    scope.level === "district" ? District  : Province ,
+    scope.level === "district" ? `District ${scope.districtCode ?? ""}`.trim() : `Province ${scope.provinceCode}`,
   );
   return parts.length > 0 ? parts.join(", ") : "No assigned area";
 }
 
 export function formatRwf(value: number | null | undefined): string {
-  return ${Number(value ?? 0).toLocaleString("en-US")} RWF;
+  return `${Number(value ?? 0).toLocaleString("en-US")} RWF`;
 }
 
 export function formatDate(value: Date | string | null | undefined, withTime = false): string {
@@ -50,11 +50,11 @@ export function formatRelative(value: Date | string | null | undefined): string 
   const diff = Date.now() - date.getTime();
   const minutes = Math.round(diff / 60000);
   if (minutes < 1) return "just now";
-  if (minutes < 60) return ${minutes}m ago;
+  if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return ${hours}h ago;
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.round(hours / 24);
-  if (days < 14) return ${days}d ago;
+  if (days < 14) return `${days}d ago`;
   return formatDate(date);
 }
 
@@ -161,7 +161,7 @@ function financeAuditScopeCondition(session: StaffSession): SQL | undefined {
   if (hasNationalScope(session)) return undefined;
   const provinceCodes = session.scopes.filter((s) => s.level === "province").map((s) => s.provinceCode);
   const districtCodes = session.scopes.filter((s) => s.level === "district" && s.districtCode != null).map((s) => s.districtCode as number);
-  if (provinceCodes.length === 0 && districtCodes.length === 0) return sqlalse;
+  if (provinceCodes.length === 0 && districtCodes.length === 0) return sql`false`;
   return or(
     provinceCodes.length > 0 ? inArray(auditLogs.scopeProvince, provinceCodes) : undefined,
     districtCodes.length > 0 ? inArray(auditLogs.scopeDistrict, districtCodes) : undefined,
@@ -178,12 +178,12 @@ export async function financeSummary(session: StaffSession): Promise<FinanceSumm
     db.select({ n: count() }).from(unlocks).innerJoin(listings, eq(unlocks.listingId, listings.id)).where(and(eq(unlocks.status, "failed"), scope)),
     db.select({ n: count() }).from(unlocks).innerJoin(listings, eq(unlocks.listingId, listings.id)).where(and(eq(unlocks.status, "pending"), scope)),
     db.select({ n: count() }).from(unlocks).innerJoin(listings, eq(unlocks.listingId, listings.id)).where(and(eq(unlocks.status, "completed"), gte(unlocks.paidAt, today), scope)),
-    db.select({ total: sql<number>coalesce(sum(), 0)::int }).from(unlocks).innerJoin(listings, eq(unlocks.listingId, listings.id)).where(and(eq(unlocks.status, "completed"), gte(unlocks.paidAt, today), scope)),
+    db.select({ total: sql<number>`coalesce(sum(${unlocks.amountRwf}), 0)::int` }).from(unlocks).innerJoin(listings, eq(unlocks.listingId, listings.id)).where(and(eq(unlocks.status, "completed"), gte(unlocks.paidAt, today), scope)),
     hasNationalScope(session)
       ? db.select({ n: count() }).from(billingTransactions).where(and(eq(billingTransactions.status, "completed"), gte(billingTransactions.paidAt, today)))
       : Promise.resolve([{ n: 0 }]),
     hasNationalScope(session)
-      ? db.select({ total: sql<number>coalesce(sum(), 0)::int }).from(billingTransactions).where(and(eq(billingTransactions.status, "completed"), gte(billingTransactions.paidAt, today)))
+      ? db.select({ total: sql<number>`coalesce(sum(${billingTransactions.amountRwf}), 0)::int` }).from(billingTransactions).where(and(eq(billingTransactions.status, "completed"), gte(billingTransactions.paidAt, today)))
       : Promise.resolve([{ total: 0 }]),
     db.select({ n: count() }).from(refundRequests).leftJoin(listings, eq(refundRequests.listingId, listings.id)).where(and(assignedCondition, eq(refundRequests.status, "pending"), scope)),
   ]);
@@ -207,7 +207,7 @@ export async function loadPayments(session: StaffSession, options?: { status?: s
   if (options?.status && options.status !== "all") conditions.push(eq(unlocks.status, options.status as "pending" | "completed" | "failed"));
   const q = options?.search?.trim();
   if (q) {
-    const like = %%;
+    const like = `%${q}%`;
     conditions.push(or(ilike(unlocks.seekerPhone, like), ilike(listings.title, like), ilike(unlocks.gatewayReference, like))!);
   }
   return db
@@ -238,7 +238,7 @@ export async function loadBillingTransactions(session: StaffSession, options?: {
   if (options?.status && options.status !== "all") conditions.push(eq(billingTransactions.status, options.status));
   const q = options?.search?.trim();
   if (q) {
-    const like = %%;
+    const like = `%${q}%`;
     conditions.push(or(ilike(billingTransactions.reference, like), ilike(billingTransactions.seekerPhone, like), ilike(billingTransactions.productKey, like), ilike(billingTransactions.purpose, like))!);
   }
   return db
@@ -272,7 +272,7 @@ export async function loadRefunds(session: StaffSession, options?: { status?: st
   }
   const q = options?.search?.trim();
   if (q) {
-    const like = %%;
+    const like = `%${q}%`;
     conditions.push(or(ilike(refundRequests.requesterPhone, like), ilike(listings.title, like), ilike(refundRequests.reason, like))!);
   }
 
