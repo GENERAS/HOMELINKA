@@ -12,6 +12,10 @@ import {
 } from "@/lib/renter-search";
 import { getSeekerPhone } from "@/lib/seeker-session";
 import { PROPERTY_TYPES } from "@/lib/listings";
+import { getBrowsingMode } from "@/lib/market";
+import { browsingLabel } from "@/lib/short-stay";
+
+import { MarketSwitcher } from "@/components/market-switcher";
 
 import { EmptyState, PageHeader } from "../ui";
 import { SaveSearch } from "./save-search";
@@ -36,6 +40,7 @@ const RAW_KEYS = [
   "furnished",
   "unfurnished",
   "verified",
+  "mode",
 ] as const;
 
 export default async function FindPropertiesPage({
@@ -46,7 +51,8 @@ export default async function FindPropertiesPage({
   const [params, phone] = await Promise.all([searchParams, getSeekerPhone()]);
   if (!phone) return null;
 
-  const filters = parseRenterFilters(params);
+  const mode = await getBrowsingMode(firstParam(params.mode));
+  const filters = parseRenterFilters(params, mode);
   const conditions = buildRenterConditions(filters);
   const [listings, total] = await Promise.all([
     findPublicListings(conditions, 48, orderRenterListings(filters)),
@@ -79,22 +85,25 @@ export default async function FindPropertiesPage({
     <>
       <PageHeader
         eyebrow="Discover"
-        title="Find properties"
+        title={`Find ${browsingLabel(mode).toLowerCase()}`}
         description="Search by location, budget and the features that matter to you. Verified and recently confirmed homes appear first."
         actions={
+          <>
+          <MarketSwitcher initialMode={mode} compact />
           <SaveSearch
             filters={filterRecord}
             defaultName={searchName}
           />
+          </>
         }
       />
 
       <div className="space-y-5 px-4 py-5 sm:px-6 lg:px-8">
-        <Filters initial={initial} basePath="/renter/find" renterMode />
+        <Filters initial={initial} basePath="/renter/find" renterMode mode={mode} />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-bold text-[#26332F]">
-            {total.toLocaleString("en-US")} {total === 1 ? "home" : "homes"}
+            {total.toLocaleString("en-US")} {total === 1 ? (mode === "short_stay" ? "stay" : "home") : (mode === "short_stay" ? "stays" : "homes")}
             {headingParts.length > 0 && (
               <span className="font-medium text-[#78847F]">
                 {" "}
@@ -102,15 +111,15 @@ export default async function FindPropertiesPage({
               </span>
             )}
           </p>
-          <p className="text-[11px] text-[#9AA5A0]">
+          <p className="text-xs text-[#9AA5A0]">
             Showing up to {listings.length} results
           </p>
         </div>
 
         {listings.length === 0 ? (
           <EmptyState
-            title="No homes match these filters"
-            description="Try widening your budget or removing a feature. New homes are added every day."
+            title={`No ${browsingLabel(mode).toLowerCase()} match these filters`}
+            description="Try widening your budget or removing a feature. New places are added every day."
             actionHref="/renter/find"
             actionLabel="Clear filters"
           />
@@ -120,6 +129,7 @@ export default async function FindPropertiesPage({
               <ListingCard
                 key={listing.id}
                 listing={listing}
+                mode={mode}
                 priority={index < 3}
               />
             ))}

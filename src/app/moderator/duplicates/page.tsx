@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
+
 import {
   ageInHours,
   formatRwf,
@@ -41,7 +43,7 @@ function CandidateCard({
             className="h-20 w-20 shrink-0 rounded-lg border border-[#E5EAE7] object-cover"
           />
         ) : (
-          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-[9px] font-bold text-[#9AA5A0]">
+          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-xs font-bold text-[#9AA5A0]">
             No photo
           </div>
         )}
@@ -60,7 +62,7 @@ function CandidateCard({
           >
             {listing.title}
           </Link>
-          <p className="truncate text-[10px] text-[#78847F]">
+          <p className="truncate text-xs text-[#78847F]">
             {[
               listing.neighborhood,
               listing.sectorName,
@@ -69,11 +71,11 @@ function CandidateCard({
               .filter(Boolean)
               .join(", ") || "Location not recorded"}
           </p>
-          <p className="mt-0.5 text-[10px] text-[#78847F]">
+          <p className="mt-0.5 text-xs text-[#78847F]">
             <span className="font-bold text-[#26332F]">
               {formatRwf(listing.rentRwf)}
             </span>{" "}
-            · {listing.landlordName} · {listing.landlordPhone}
+            <AccommodationBadge mode={listing.accommodationMode} /> · {listing.landlordName} · {listing.landlordPhone}
           </p>
         </div>
       </div>
@@ -87,7 +89,7 @@ function CandidateCard({
         />
         <Link
           href={`/moderator/listings/${listing.id}`}
-          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73]"
+          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73]"
         >
           Open
         </Link>
@@ -116,7 +118,7 @@ async function DuplicateResults() {
         <p className="text-xs font-bold text-amber-900">
           Similarity is a review signal, not an automatic rejection.
         </p>
-        <p className="mt-1 text-[11px] leading-5 text-amber-800">
+        <p className="mt-1 text-xs leading-5 text-amber-800">
           Matches use landlord phone, location, title and rent because no image
           fingerprint model is connected yet. Check both listings and any renter
           reports before marking one as a duplicate.
@@ -139,14 +141,14 @@ async function DuplicateResults() {
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                     Match score {pair.score}% · rent difference{" "}
                     {formatRwf(pair.rentDifference)}
                   </p>
                   <p className="mt-0.5 text-xs font-bold text-[#26332F]">
                     {pair.reasons.join(" · ")}
                   </p>
-                  <p className="text-[10px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     Oldest listing {ageInHours(pair.left.createdAt)}h since
                     submission
                   </p>
@@ -170,7 +172,7 @@ async function DuplicateResults() {
                   canReject={permissions.canReject}
                 />
               </div>
-              <p className="mt-2 text-[10px] text-[#9AA5A0]">
+              <p className="mt-2 text-xs text-[#9AA5A0]">
                 {listingReference(pair.left.id)} compared with{" "}
                 {listingReference(pair.right.id)}
               </p>

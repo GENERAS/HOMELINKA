@@ -13,6 +13,7 @@ import {
   unlocks,
 } from "@/db/schema";
 import { findPublicListings } from "@/lib/listing-queries";
+import { getBrowsingMode, marketFilter } from "@/lib/market";
 import {
   activityStageLabel,
   formatDate,
@@ -82,7 +83,7 @@ export default async function RenterOverviewPage() {
         orderBy: [desc(renterListingViews.viewedAt)],
         limit: 3,
       }),
-      findPublicListings([], 3),
+      findPublicListings([marketFilter(await getBrowsingMode())], 3),
     ]);
 
   const upcoming = activities.filter(
@@ -195,11 +196,11 @@ export default async function RenterOverviewPage() {
                           {activityStageLabel(activity.stage)}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#78847F]">
+                      <p className="mt-1 text-xs text-[#78847F]">
                         Updated {formatRelative(activity.updatedAt)}
                       </p>
                       {activity.viewingAt && (
-                        <p className="mt-0.5 text-[11px] font-semibold text-[#26332F]">
+                        <p className="mt-0.5 text-xs font-semibold text-[#26332F]">
                           Viewing {formatDate(activity.viewingAt)}
                         </p>
                       )}
@@ -273,12 +274,12 @@ export default async function RenterOverviewPage() {
                       >
                         {item.titleSnapshot}
                       </Link>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {item.areaSnapshot ?? "Area not recorded"} ·{" "}
                         {formatRwf(item.rentSnapshot)}
                       </p>
                     </div>
-                    <span className="text-[10px] text-[#9AA5A0]">
+                    <span className="text-xs text-[#9AA5A0]">
                       {formatRelative(item.createdAt)}
                     </span>
                   </li>
@@ -314,12 +315,12 @@ export default async function RenterOverviewPage() {
                       >
                         {view.titleSnapshot}
                       </Link>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {view.areaSnapshot ?? "Area not recorded"} ·{" "}
                         {formatRwf(view.rentSnapshot)}
                       </p>
                     </div>
-                    <span className="text-[10px] text-[#9AA5A0]">
+                    <span className="text-xs text-[#9AA5A0]">
                       {formatRelative(view.viewedAt)}
                     </span>
                   </li>

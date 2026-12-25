@@ -3,12 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { ListingsMap } from "@/components/listings-map";
+import { MarketSwitcher } from "@/components/market-switcher";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { db } from "@/db";
 import { listings } from "@/db/schema";
 import { propertyTypeLabel } from "@/lib/listings";
+import { getBrowsingMode, marketFilter } from "@/lib/market";
+import { browsingLabel, displayPrice } from "@/lib/short-stay";
 
 export const metadata: Metadata = {
   title: "Map of available rooms",
@@ -19,11 +23,15 @@ export const metadata: Metadata = {
 const rentFormat = new Intl.NumberFormat("en-RW");
 
 async function MapContent() {
+  const mode = await getBrowsingMode();
   const rows = await db
     .select({
       id: listings.id,
       title: listings.title,
       rentRwf: listings.rentRwf,
+      nightlyRateRwf: listings.nightlyRateRwf,
+      weeklyRateRwf: listings.weeklyRateRwf,
+      accommodationMode: listings.accommodationMode,
       latitude: listings.latitude,
       longitude: listings.longitude,
       sectorName: listings.sectorName,
@@ -34,6 +42,7 @@ async function MapContent() {
     .where(
       and(
         eq(listings.status, "available"),
+        marketFilter(mode),
         isNotNull(listings.latitude),
         isNotNull(listings.longitude),
       ),
@@ -77,7 +86,7 @@ async function MapContent() {
 
   return (
     <div className="space-y-4">
-      <ListingsMap listings={items} />
+      <ListingsMap listings={items} mode={mode} />
       <p className="rounded-xl bg-surface-muted p-3 text-xs text-secondary  ">
         Map pins show an approximate area (about 100 m) so landlord addresses
         stay private. Unlock a room to get the exact directions.
@@ -97,9 +106,10 @@ async function MapContent() {
                   {propertyTypeLabel(item.propertyType)} · {item.sectorName},{" "}
                   {item.districtName}
                 </span>
+                <span className="mt-1 inline-block"><AccommodationBadge mode={item.accommodationMode} /></span>
               </span>
               <span className="shrink-0 text-sm font-bold text-brand-600 ">
-                {rentFormat.format(item.rentRwf)} RWF
+                {rentFormat.format(displayPrice(item, mode).amount)} RWF / {displayPrice(item, mode).unit}
               </span>
             </Link>
           </li>
@@ -120,9 +130,10 @@ export default function MapPage() {
               Map view
             </h1>
             <p className="text-sm text-muted">
-              Explore available rooms across Rwanda by area.
+              Explore available {browsingLabel("long_term").toLowerCase()} and short stays across Rwanda by area.
             </p>
           </div>
+          <MarketSwitcher compact />
           <Link
             href="/"
             className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-600 hover:underline "

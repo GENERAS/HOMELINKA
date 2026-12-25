@@ -37,12 +37,12 @@ export default async function RenterProfilePage() {
             <p className="truncate text-sm font-black text-[#26332F]">
               {seeker?.fullName ?? "Renter"}
             </p>
-            <p className="text-[11px] text-[#78847F]">
+            <p className="text-xs text-[#78847F]">
               {phone} · Joined{" "}
               {seeker?.createdAt ? formatDate(seeker.createdAt) : "recently"}
             </p>
           </div>
-          <span className="ml-auto rounded-full bg-[#F1F4F2] px-3 py-1 text-[10px] font-bold text-[#5C6964]">
+          <span className="ml-auto rounded-full bg-[#F1F4F2] px-3 py-1 text-xs font-bold text-[#5C6964]">
             {seeker?.freeUnlockCredits ?? 0} free unlock credits
           </span>
         </div>

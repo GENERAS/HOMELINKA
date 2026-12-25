@@ -39,7 +39,7 @@ export function LandlordListingActions({
   }
 
   const secondary =
-    "inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-[11px] font-semibold text-[#26332F] hover:bg-[#F7F8F7] disabled:opacity-60";
+    "inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-xs font-semibold text-[#26332F] hover:bg-[#F7F8F7] disabled:opacity-60";
 
   return (
     <div className="space-y-1 pt-1">
@@ -51,7 +51,7 @@ export function LandlordListingActions({
             type="button"
             onClick={() => void act("confirm")}
             disabled={busy != null}
-            className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-2.5 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+            className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-2.5 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
           >
             {busy === "confirm" ? "Saving…" : "Confirm available"}
           </button>
@@ -79,7 +79,7 @@ export function LandlordListingActions({
         {(status === "pending" ||
           status === "requires_correction" ||
           status === "under_review") && (
-          <span className="text-[11px] text-[#78847F]">
+          <span className="text-xs text-[#78847F]">
             {status === "requires_correction"
               ? "Open the property to correct and resubmit."
               : "Awaiting platform review."}
@@ -96,7 +96,7 @@ export function LandlordListingActions({
           </button>
         )}
       </div>
-      {error && <p className="text-[11px] text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
 }

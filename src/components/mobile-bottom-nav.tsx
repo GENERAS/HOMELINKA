@@ -8,16 +8,38 @@ type NavItem = {
   label: string;
   active: (pathname: string) => boolean;
   icon: React.ReactNode;
+  elevated?: boolean;
 };
 
 const iconClass = "h-5 w-5";
 
 const items: NavItem[] = [
   {
-    href: "/",
-    label: "Home",
+    href: "/areas",
+    label: "Explore",
     active: (pathname) =>
-      pathname === "/" || pathname.startsWith("/listings/"),
+      pathname.startsWith("/areas") ||
+      pathname.startsWith("/property-types") ||
+      pathname.startsWith("/map") ||
+      pathname.startsWith("/locations"),
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        className={iconClass}
+        aria-hidden="true"
+      >
+        <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/?mode=long_term",
+    label: "Rent",
+    active: (pathname) => pathname === "/" || pathname.startsWith("/listings/"),
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -33,22 +55,22 @@ const items: NavItem[] = [
     ),
   },
   {
-    href: "/areas",
-    label: "Areas",
-    active: (pathname) => pathname.startsWith("/areas"),
+    href: "/list-property",
+    label: "List",
+    active: (pathname) => pathname.startsWith("/list-property"),
     icon: (
       <svg
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="2"
         className={iconClass}
         aria-hidden="true"
       >
-        <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" />
-        <circle cx="12" cy="10" r="2.5" />
+        <path d="M12 5v14M5 12h14" />
       </svg>
     ),
+    elevated: true,
   },
   {
     href: "/saved",
@@ -68,28 +90,13 @@ const items: NavItem[] = [
     ),
   },
   {
-    href: "/how-it-works",
-    label: "How it works",
-    active: (pathname) => pathname.startsWith("/how-it-works"),
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className={iconClass}
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9a2.7 2.7 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 4.1" />
-        <circle cx="12" cy="16.8" r="0.8" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
     href: "/account",
     label: "Account",
-    active: (pathname) => pathname.startsWith("/account"),
+    active: (pathname) =>
+      pathname.startsWith("/account") ||
+      pathname.startsWith("/auth") ||
+      pathname.startsWith("/restore") ||
+      pathname.startsWith("/unlocks"),
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -121,18 +128,34 @@ export function MobileBottomNav() {
       />
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur   sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {items.map((item) => {
             const current = item.active(pathname);
+            if (item.elevated) {
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={current ? "page" : undefined}
+                    className="mx-0.5 my-1 flex min-h-[calc(var(--bottom-nav-height)-0.5rem)] flex-col items-center justify-center gap-0.5 px-1 text-xs font-semibold text-muted"
+                  >
+                    <span className="-mt-4 flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white shadow-lg">
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            }
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={current ? "page" : undefined}
                   className={
-                    "mx-0.5 my-1 flex min-h-[calc(var(--bottom-nav-height)-0.5rem)] flex-col items-center justify-center gap-1 rounded-lg px-1 text-[10px] font-semibold " +
+                    "mx-0.5 my-1 flex min-h-[calc(var(--bottom-nav-height)-0.5rem)] flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold " +
                     (current
                       ? "bg-brand-50 text-brand-700  "
                       : "text-muted ")

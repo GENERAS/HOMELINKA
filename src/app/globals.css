@@ -80,6 +80,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  font-size: 106.25%;
+}
+
+@media (min-width: 90rem) {
+  html {
+    font-size: 112.5%;
+  }
 }
 
 body {
@@ -89,7 +96,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), Inter, Arial, Helvetica, sans-serif;
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.65;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }

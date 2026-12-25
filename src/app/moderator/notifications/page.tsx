@@ -61,7 +61,7 @@ async function WorkAlerts() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-black text-[#26332F]">Work alerts</h2>
-            <p className="text-[11px] text-[#78847F]">
+            <p className="text-xs text-[#78847F]">
               Derived from your active assignments, open reports and listing
               flags. {total} item{total === 1 ? "" : "s"} need attention.
             </p>
@@ -94,20 +94,20 @@ async function WorkAlerts() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Badge tone="teal">Assignment</Badge>
-                      <span className="text-[10px] text-[#9AA5A0]">
+                      <span className="text-xs text-[#9AA5A0]">
                         {formatRelative(item.updatedAt)}
                       </span>
                     </div>
                     <p className="mt-1 truncate text-xs font-bold text-[#26332F]">
                       Continue reviewing {item.listingTitle}
                     </p>
-                    <p className="truncate text-[11px] text-[#78847F]">
+                    <p className="truncate text-xs text-[#78847F]">
                       {item.neighborhood}
                       {item.districtName ? `, ${item.districtName}` : ""} ·{" "}
                       {item.landlordName}
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#087E73]">
+                  <span className="text-xs font-bold text-[#087E73]">
                     Continue
                   </span>
                 </Link>
@@ -123,7 +123,7 @@ async function WorkAlerts() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Badge tone="amber">Renter report</Badge>
-                      <span className="text-[10px] text-[#9AA5A0]">
+                      <span className="text-xs text-[#9AA5A0]">
                         {formatRelative(report.createdAt)}
                       </span>
                     </div>
@@ -131,11 +131,11 @@ async function WorkAlerts() {
                       {reportCategoryLabel(report.category)} ·{" "}
                       {report.listingTitle}
                     </p>
-                    <p className="truncate text-[11px] text-[#78847F]">
+                    <p className="truncate text-xs text-[#78847F]">
                       {report.details || report.seekerPhone}
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#087E73]">
+                  <span className="text-xs font-bold text-[#087E73]">
                     Review
                   </span>
                 </Link>
@@ -151,19 +151,19 @@ async function WorkAlerts() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Badge tone="coral">Flagged listing</Badge>
-                      <span className="text-[10px] text-[#9AA5A0]">
+                      <span className="text-xs text-[#9AA5A0]">
                         {formatRelative(listing.createdAt)}
                       </span>
                     </div>
                     <p className="mt-1 truncate text-xs font-bold text-[#26332F]">
                       {listing.title}
                     </p>
-                    <p className="truncate text-[11px] text-[#78847F]">
+                    <p className="truncate text-xs text-[#78847F]">
                       {listing.flagReason?.replaceAll("_", " ") ??
                         "System flagged this listing"}
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#087E73]">
+                  <span className="text-xs font-bold text-[#087E73]">
                     Check
                   </span>
                 </Link>
@@ -177,14 +177,14 @@ async function WorkAlerts() {
         <h2 className="text-sm font-black text-[#26332F]">
           Alert preferences
         </h2>
-        <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+        <p className="mt-1 text-xs leading-5 text-[#78847F]">
           In-app moderation alerts are enabled for assigned reviews, open renter
           reports, flags and correction queues. Email or desktop delivery is not
           configured for staff accounts yet.
         </p>
         <Link
           href="/moderator/preferences"
-          className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+          className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
         >
           View preferences
         </Link>

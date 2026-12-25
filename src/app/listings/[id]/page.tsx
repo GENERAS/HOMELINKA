@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { ListingGallery } from "@/components/listing-gallery";
 import { SaveButton } from "@/components/save-button";
 import { ShareButtons } from "@/components/share-buttons";
@@ -13,7 +14,16 @@ import { db } from "@/db";
 import { listingMedia, listings } from "@/db/schema";
 import { UNLOCK_PRICE_RWF } from "@/lib/constants";
 import { amenityLabel } from "@/lib/listings";
+import { getBrowsingMode } from "@/lib/market";
 import { getNearbyListings } from "@/lib/recommendations";
+import {
+  displayPrice,
+  isLongTermMode,
+  isShortStayMode,
+  shortStayAmenityLabel,
+  shortStayLabel,
+  type BrowsingMode,
+} from "@/lib/short-stay";
 
 import { TrackActivityButton } from "./track-activity";
 import { UnlockPanel } from "./unlock-panel";
@@ -57,6 +67,8 @@ export async function generateMetadata({
     columns: {
       title: true,
       rentRwf: true,
+      nightlyRateRwf: true,
+      accommodationMode: true,
       sectorName: true,
       districtName: true,
       provinceName: true,
@@ -76,10 +88,14 @@ export async function generateMetadata({
   const place = [listing.sectorName, listing.districtName, listing.provinceName]
     .filter(Boolean)
     .join(", ");
-  const title = `${listing.title} — ${formatRwf(listing.rentRwf)}/month`;
+  const shortStayOnly = listing.accommodationMode === "short_stay";
+  const price = shortStayOnly
+    ? { amount: listing.nightlyRateRwf ?? listing.rentRwf, unit: "night" }
+    : { amount: listing.rentRwf, unit: "month" };
+  const title = `${listing.title} — ${formatRwf(price.amount)}/${price.unit}`;
   const description =
     listing.publicDescription?.slice(0, 150) ||
-    `Room for rent in ${place}, Rwanda. Contact the landlord directly with no broker fee.`;
+    `${shortStayOnly ? "Short stay" : "Room for rent"} in ${place}, Rwanda. Contact the landlord directly with no broker fee.`;
   const image = listing.media[0]?.secureUrl;
 
   return {
@@ -124,6 +140,15 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
   if (!listing || listing.status !== "available") notFound();
 
+  const browsingMode = await getBrowsingMode();
+  const viewMode: BrowsingMode =
+    isShortStayMode(listing.accommodationMode) &&
+    (browsingMode === "short_stay" || !isLongTermMode(listing.accommodationMode))
+      ? "short_stay"
+      : "long_term";
+  const price = displayPrice(listing, viewMode);
+  const shortStay = viewMode === "short_stay";
+
   const locationParts = [
     listing.villageName,
     listing.cellName,
@@ -141,8 +166,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
     sectorCode: listing.sectorCode,
     cellCode: listing.cellCode,
     villageCode: listing.villageCode,
-    rentRwf: listing.rentRwf,
-  });
+    rentRwf: price.amount,
+  }, 4, viewMode);
 
   const specs: [string, string][] = [
     ["Location", locationLabel],
@@ -157,6 +182,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (listing.commonArea) specs.push(["Common area", listing.commonArea]);
   if (listing.landmark) specs.push(["Landmark", listing.landmark]);
   if (listing.popularArea) specs.push(["Popular area", listing.popularArea]);
+  specs.unshift(["Listing type", shortStayLabel(listing.accommodationMode)]);
+  if (shortStay) {
+    if (listing.maxGuests != null) specs.push(["Max guests", String(listing.maxGuests)]);
+    if (listing.beds != null) specs.push(["Beds", String(listing.beds)]);
+    if (listing.checkInTime) specs.push(["Check-in", listing.checkInTime]);
+    if (listing.checkOutTime) specs.push(["Check-out", listing.checkOutTime]);
+  }
 
   const amenities = [
     listing.hasWater || listing.waterType ? "water" : null,
@@ -208,6 +240,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           id: listing.id,
           title: listing.title,
           rentRwf: listing.rentRwf,
+          nightlyRateRwf: listing.nightlyRateRwf,
+          accommodationMode: listing.accommodationMode,
           area: locationLabel,
           image: listing.media[0]?.secureUrl,
           viewedAt: 0,
@@ -227,20 +261,25 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-brand-600">
               {freshness(listing.lastVerifiedAt)}
             </span>
+            <div className="absolute bottom-3 left-3">
+              <AccommodationBadge mode={listing.accommodationMode} />
+            </div>
           </div>
 
           <div className="flex flex-col gap-2 xs:flex-row xs:items-start xs:justify-between">
             <div className="min-w-0">
+              <div className="mb-1"><AccommodationBadge mode={listing.accommodationMode} /></div>
               <h1 className="text-xl font-bold leading-tight text-ink ">
                 {listing.title}
               </h1>
               <p className="text-sm text-muted">{locationLabel}</p>
             </div>
             <p className="whitespace-nowrap text-lg font-bold text-brand-600 xs:text-right ">
-              {formatRwf(listing.rentRwf)}
+              {formatRwf(price.amount)}
               <span className="block text-xs font-normal text-muted">
-                / month
+                / {price.unit}
               </span>
+              {price.weekly ? <span className="block text-xs font-medium text-brand-700">{formatRwf(price.weekly)} / week</span> : null}
             </p>
           </div>
 
@@ -250,6 +289,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 id: listing.id,
                 title: listing.title,
                 rentRwf: listing.rentRwf,
+                nightlyRateRwf: listing.nightlyRateRwf,
+                weeklyRateRwf: listing.weeklyRateRwf,
+                accommodationMode: listing.accommodationMode,
                 area: locationLabel,
                 image: listing.media[0]?.secureUrl,
                 depositMonths: listing.depositMonths,
@@ -272,7 +314,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <aside className="space-y-3 md:sticky md:top-20 md:self-start">
           <div className="rounded-2xl border border-border bg-white p-3  ">
             <h2 className="text-sm font-bold text-ink ">
-              Contact this landlord
+              Contact this {shortStay ? "host" : "landlord"}
             </h2>
             <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
               <span
@@ -313,7 +355,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 landlordFirstName={landlordFirstName}
               />
             </div>
-            <p className="mt-2 text-[11px] text-muted">
+            <p className="mt-2 text-xs text-muted">
               The landlord phone and exact directions stay hidden until your
               unlock is complete.
             </p>
@@ -327,7 +369,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 key={label}
                 className="rounded-xl border border-border bg-white p-3  "
               >
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
                   {label}
                 </dt>
                 <dd className="text-sm font-medium text-ink ">
@@ -339,7 +381,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
           {amenities.length > 0 && (
             <section className="rounded-xl border border-border bg-white p-3  ">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Amenities
               </h2>
               <ul className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
@@ -355,8 +397,65 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             </section>
           )}
 
+          {shortStay && Array.isArray(listing.shortStayAmenities) && listing.shortStayAmenities.length > 0 && (
+            <section className="rounded-xl border border-border bg-white p-3  ">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Short-stay amenities
+              </h2>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+                {listing.shortStayAmenities.map((amenity) => (
+                  <li
+                    key={amenity}
+                    className="rounded-full bg-amber-50 px-2.5 py-1 font-medium text-amber-800  "
+                  >
+                    {shortStayAmenityLabel(amenity)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {shortStay ? (
+            <section className="rounded-xl border border-border bg-white p-3  ">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Short-stay pricing &amp; rules
+              </h2>
+              <dl className="mt-1.5 space-y-1 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Nightly rate</dt>
+                  <dd className="font-semibold text-ink ">{formatRwf(price.amount)}</dd>
+                </div>
+                {price.weekly ? (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Weekly rate</dt>
+                    <dd className="font-semibold text-ink ">{formatRwf(price.weekly)}</dd>
+                  </div>
+                ) : null}
+                {listing.cleaningFeeRwf != null && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Cleaning fee</dt>
+                    <dd className="font-medium text-ink ">{formatRwf(listing.cleaningFeeRwf)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Minimum stay</dt>
+                  <dd className="font-medium text-ink ">{listing.minStayNights ?? 1} night{(listing.minStayNights ?? 1) === 1 ? "" : "s"}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Booking mode</dt>
+                  <dd className="font-medium text-ink ">{listing.shortStayBookingMode === "instant" ? "Instant" : "Request to book"}</dd>
+                </div>
+              </dl>
+              {listing.shortStayCancellationPolicy && (
+                <p className="mt-2 text-xs text-secondary">Cancellation policy: {listing.shortStayCancellationPolicy}</p>
+              )}
+              <p className="mt-2 text-xs text-muted">
+                Excludes the one-time {formatRwf(UNLOCK_PRICE_RWF)} contact unlock.
+              </p>
+            </section>
+          ) : (
           <section className="rounded-xl border border-border bg-white p-3  ">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
               Move-in costs
             </h2>
             <dl className="mt-1.5 space-y-1 text-sm">
@@ -409,14 +508,15 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                 </dd>
               </div>
             </dl>
-            <p className="mt-1 text-[11px] text-muted">
+            <p className="mt-1 text-xs text-muted">
               Excludes the one-time {formatRwf(UNLOCK_PRICE_RWF)} contact unlock.
             </p>
           </section>
+          )}
 
           {listing.houseRules && (
             <section className="rounded-xl border border-border bg-white p-3  ">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 House rules
               </h2>
               <p className="mt-1 text-sm text-secondary ">
@@ -446,7 +546,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               >
                 Open larger map
               </a>
-              <p className="text-[11px] text-muted">
+              <p className="text-xs text-muted">
                 Pin is rounded to protect the exact address.
               </p>
             </section>
@@ -490,8 +590,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                             .filter(Boolean)
                             .join(", ")}
                         </p>
-                        <p className="mt-0.5 text-sm font-bold text-brand-600 ">
-                          {formatRwf(item.rentRwf)}
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm font-bold text-brand-600 ">
+                          {formatRwf(displayPrice(item, viewMode).amount)}
+                          <span className="text-xs font-normal text-muted">/ {displayPrice(item, viewMode).unit}</span>
+                          <AccommodationBadge mode={item.accommodationMode} />
                         </p>
                       </div>
                     </Link>

@@ -46,7 +46,7 @@ async function SecurityPage() {
   return (
     <main className="mx-auto w-full max-w-[900px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Account
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -82,7 +82,7 @@ async function SecurityPage() {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-[11px] text-[#9AA5A0]">
+          <p className="mt-2 text-xs text-[#9AA5A0]">
             Signing out ends the session on this browser only. If you use a
             shared device, sign out before leaving.
           </p>
@@ -109,7 +109,7 @@ async function SecurityPage() {
               representative stops working with you.
             </li>
           </ul>
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-[#087E73]">
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-[#087E73]">
             <Link href="/landlord/verification">Verification</Link>
             <Link href="/landlord/team">My team</Link>
             <Link href="/landlord/support">Contact support</Link>
@@ -137,11 +137,11 @@ async function SecurityPage() {
                     {ACTIVITY_LABELS[entry.action] ??
                       entry.action.replaceAll(/[._]/g, " ")}
                   </p>
-                  <p className="text-[10px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     {entry.actorRole ?? "member"}
                   </p>
                 </div>
-                <time className="shrink-0 text-[10px] text-[#9AA5A0]">
+                <time className="shrink-0 text-xs text-[#9AA5A0]">
                   {formatDate(entry.createdAt, true)}
                 </time>
               </li>

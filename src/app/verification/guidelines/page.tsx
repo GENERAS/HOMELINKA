@@ -33,7 +33,7 @@ export default function VerificationGuidelinesPage() {
         actions={
           <Link
             href="/verification/queue"
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
           >
             Back to queue
           </Link>
@@ -46,7 +46,7 @@ export default function VerificationGuidelinesPage() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Identity checks</p>
-              <ul className="mt-1.5 space-y-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <ul className="mt-1.5 space-y-1.5 text-xs leading-5 text-[#5C6964]">
                 <li>Full name matches the national ID and account profile.</li>
                 <li>Phone number is verified and belongs to the applicant.</li>
                 <li>Photo and ID details are legible and unaltered.</li>
@@ -55,7 +55,7 @@ export default function VerificationGuidelinesPage() {
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Property checks</p>
-              <ul className="mt-1.5 space-y-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <ul className="mt-1.5 space-y-1.5 text-xs leading-5 text-[#5C6964]">
                 <li>Address, sector, district, and province match the listing.</li>
                 <li>Ownership or authorization document names the landlord.</li>
                 <li>Photos are recent, show the property, and are not duplicated.</li>
@@ -64,7 +64,7 @@ export default function VerificationGuidelinesPage() {
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Organization checks</p>
-              <ul className="mt-1.5 space-y-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <ul className="mt-1.5 space-y-1.5 text-xs leading-5 text-[#5C6964]">
                 <li>Organization name and registration details match the record.</li>
                 <li>The staff member is authorized to act for the organization.</li>
                 <li>Listings attached to the organization use the same identity.</li>
@@ -72,7 +72,7 @@ export default function VerificationGuidelinesPage() {
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Evidence quality</p>
-              <ul className="mt-1.5 space-y-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <ul className="mt-1.5 space-y-1.5 text-xs leading-5 text-[#5C6964]">
                 <li>Documents are readable, complete, and not expired.</li>
                 <li>Dates and reference numbers are consistent across evidence.</li>
                 <li>Notes describe what you checked, not personal opinions.</li>
@@ -89,7 +89,7 @@ export default function VerificationGuidelinesPage() {
                 <Badge tone={decision.tone}>{decision.badge}</Badge>
                 <p className="text-sm font-bold text-[#26332F]">{decision.title}</p>
               </div>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
                 {decision.body}
               </p>
             </Card>
@@ -98,7 +98,7 @@ export default function VerificationGuidelinesPage() {
 
         <Card>
           <h2 className="text-sm font-black text-[#26332F]">Privacy and audit</h2>
-          <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+          <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
             Verification evidence can include identity documents and personal
             contact details. Access only what you need for the case in front of
             you, do not copy evidence into personal channels, and record clear
@@ -109,7 +109,7 @@ export default function VerificationGuidelinesPage() {
 
         <Card>
           <h2 className="text-sm font-black text-[#26332F]">Escalation</h2>
-          <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+          <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
             Escalate suspected fraud, duplicate accounts, or conflicting
             ownership claims to the operations manager or national
             administrator. Do not approve a case while an ownership dispute is

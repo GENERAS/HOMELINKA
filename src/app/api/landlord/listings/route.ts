@@ -28,6 +28,13 @@ import {
 } from "@/lib/landlord-auth";
 import { resolveLocation } from "@/lib/locations-server";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/listings";
+import {
+  isLongTermMode,
+  isShortStayMode,
+  normalizeAccommodationMode,
+  normalizeBookingMode,
+  normalizeShortStayAmenities,
+} from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
 const PROPERTY_VALUES: readonly string[] = PROPERTY_TYPES.map((item) => item.value);
@@ -148,9 +155,34 @@ export async function POST(req: Request) {
   if (!PROPERTY_VALUES.includes(propertyType)) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
-  const rentRwf = Number(input.rentRwf);
-  if (!Number.isInteger(rentRwf) || rentRwf <= 0 || rentRwf > 5_000_000) {
+  const accommodationMode = normalizeAccommodationMode(input.accommodationMode);
+  const shortStay = isShortStayMode(accommodationMode);
+  const longTerm = isLongTermMode(accommodationMode);
+  const rentRwf = longTerm ? Number(input.rentRwf) : 0;
+  if (longTerm && (!Number.isInteger(rentRwf) || rentRwf <= 0 || rentRwf > 5_000_000)) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  }
+  const nightlyRateRwf = optionalInteger(input.nightlyRateRwf, 0, 5_000_000);
+  const weeklyRateRwf = optionalInteger(input.weeklyRateRwf, 0, 50_000_000);
+  const cleaningFeeRwf = optionalInteger(input.cleaningFeeRwf, 0, 5_000_000);
+  const maxGuests = optionalInteger(input.maxGuests, 1, 100);
+  const beds = optionalInteger(input.beds, 0, 100);
+  const minStayNights = optionalInteger(input.minStayNights, 1, 365) ?? 1;
+  const checkInTime = optionalText(input.checkInTime, 20);
+  const checkOutTime = optionalText(input.checkOutTime, 20);
+  const shortStayBookingMode = normalizeBookingMode(input.shortStayBookingMode);
+  const shortStayCancellationPolicy = optionalText(input.shortStayCancellationPolicy, 500);
+  const shortStayAmenities = shortStay
+    ? normalizeShortStayAmenities(input.shortStayAmenities)
+    : [];
+  if (
+    shortStay &&
+    (!nightlyRateRwf ||
+      nightlyRateRwf <= 0 ||
+      !maxGuests ||
+      shortStayAmenities.length === 0)
+  ) {
+    return NextResponse.json({ error: "short_stay_details_required" }, { status: 400 });
   }
   const publicDescription = optionalText(
     input.publicDescription,
@@ -175,15 +207,17 @@ export async function POST(req: Request) {
   }
   const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-  const possibleDuplicate = await db.query.listings.findFirst({
-    where: and(
-      eq(listings.organizationId, organization.organizationId),
-      eq(listings.sectorCode, location.sectorCode),
-      eq(listings.rentRwf, rentRwf),
-      gte(listings.createdAt, monthAgo),
-    ),
-    columns: { id: true },
-  });
+  const possibleDuplicate = longTerm
+    ? await db.query.listings.findFirst({
+        where: and(
+          eq(listings.organizationId, organization.organizationId),
+          eq(listings.sectorCode, location.sectorCode),
+          eq(listings.rentRwf, rentRwf),
+          gte(listings.createdAt, monthAgo),
+        ),
+        columns: { id: true },
+      })
+    : undefined;
 
   const title = String(input.title ?? "").trim().slice(0, 140) ||
     `${propertyTypeLabel(propertyType)} in ${location.sectorName}`;
@@ -242,6 +276,19 @@ export async function POST(req: Request) {
       lastVerifiedAt: new Date(),
       flagged: Boolean(possibleDuplicate),
       flagReason: possibleDuplicate ? "possible_duplicate" : null,
+      accommodationMode,
+      nightlyRateRwf: shortStay ? nightlyRateRwf : null,
+      weeklyRateRwf: shortStay ? weeklyRateRwf : null,
+      cleaningFeeRwf: shortStay ? cleaningFeeRwf : null,
+      maxGuests: shortStay ? maxGuests : null,
+      beds: shortStay ? beds : null,
+      checkInTime: shortStay ? checkInTime : null,
+      checkOutTime: shortStay ? checkOutTime : null,
+      minStayNights: shortStay ? minStayNights : 1,
+      shortStayBookingMode: shortStay ? shortStayBookingMode : "request",
+      shortStayCancellationPolicy: shortStay ? shortStayCancellationPolicy : null,
+      shortStayAmenities,
+      shortStayEnabled: shortStay,
       status: "pending",
     })
     .returning({ id: listings.id, manageToken: listings.manageToken });

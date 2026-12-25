@@ -55,7 +55,7 @@ export function statusTone(status: string): string {
 export function Badge({ label, tone }: { label: string; tone?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${tone ?? statusTone(label)}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold capitalize ${tone ?? statusTone(label)}`}
     >
       {label.replaceAll("_", " ")}
     </span>
@@ -78,14 +78,14 @@ export function StatStrip({
           key={item.label}
           className="rounded-xl border border-[#E5EAE7] bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(38,51,47,0.04)]"
         >
-          <p className="text-[11px] font-semibold text-[#78847F]">
+          <p className="text-xs font-semibold text-[#78847F]">
             {item.label}
           </p>
           <p className="mt-0.5 text-xl font-black tabular-nums text-[#26332F]">
             {item.value}
           </p>
           {item.hint && (
-            <p className="text-[10px] text-[#9AA5A0]">{item.hint}</p>
+            <p className="text-xs text-[#9AA5A0]">{item.hint}</p>
           )}
         </div>
       ))}
@@ -150,7 +150,7 @@ export function SectionLink({
   return (
     <a
       href={href}
-      className="text-[11px] font-bold text-[#087E73] hover:text-[#05584F]"
+      className="text-xs font-bold text-[#087E73] hover:text-[#05584F]"
     >
       {children}
     </a>

@@ -53,7 +53,7 @@ async function Profile() {
           </div>
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-[#F1F4F2] p-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 Email
               </dt>
               <dd className="mt-0.5 text-xs font-semibold text-[#26332F]">
@@ -61,7 +61,7 @@ async function Profile() {
               </dd>
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 Geographic scope
               </dt>
               <dd className="mt-0.5 text-xs font-semibold text-[#26332F]">
@@ -69,7 +69,7 @@ async function Profile() {
               </dd>
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 MFA
               </dt>
               <dd className="mt-0.5 text-xs font-semibold text-[#26332F]">
@@ -81,7 +81,7 @@ async function Profile() {
               </dd>
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 Staff ID
               </dt>
               <dd className="mt-0.5 truncate text-xs font-semibold text-[#26332F]">
@@ -110,14 +110,14 @@ async function Profile() {
 
         <Card>
           <h2 className="text-sm font-black text-[#26332F]">Need a change?</h2>
-          <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+          <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
             Ask a superadmin or national administrator to update your role or
             geographic scope. Verification officers should only review cases
             inside their assigned province or district.
           </p>
           <Link
             href="/verification/guidelines"
-            className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+            className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
           >
             Read verification guidelines
           </Link>

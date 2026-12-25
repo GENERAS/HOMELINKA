@@ -15,9 +15,9 @@ import { listings } from "@/db/schema";
 import {
   AMENITIES,
   PROPERTY_TYPES,
-  RENT_BANDS,
   type SortOption,
 } from "@/lib/listings";
+import { bandsForMode, bandForMode, marketFilter, priceColumn, type BrowsingMode } from "@/lib/market";
 
 export type RenterSearchFilters = {
   q?: string;
@@ -27,7 +27,7 @@ export type RenterSearchFilters = {
   cell?: number;
   village?: number;
   type?: string;
-  band?: (typeof RENT_BANDS)[number];
+  band?: ReturnType<typeof bandsForMode>[number];
   min?: number;
   max?: number;
   bedrooms?: number;
@@ -37,6 +37,7 @@ export type RenterSearchFilters = {
   verified: boolean;
   amenities: string[];
   sort: SortOption;
+  mode: BrowsingMode;
 };
 
 export type RenterSearchParams = Record<string, string | string[] | undefined>;
@@ -61,6 +62,7 @@ function positiveInt(value: string | undefined): number | undefined {
 
 export function parseRenterFilters(
   params: RenterSearchParams,
+  mode: BrowsingMode = "long_term",
 ): RenterSearchFilters {
   const amenityValues = new Set<string>(AMENITIES.map((a) => a.value));
   const types = new Set<string>(PROPERTY_TYPES.map((t) => t.value));
@@ -88,7 +90,7 @@ export function parseRenterFilters(
     cell: code(firstParam(params.cell)),
     village: code(firstParam(params.village)),
     type: type && types.has(type) ? type : undefined,
-    band: RENT_BANDS.find((band) => band.value === firstParam(params.rent)),
+    band: bandForMode(mode, firstParam(params.rent)),
     min:
       Number.isFinite(minRaw) && minRaw >= 0 && minRaw <= 5_000_000
         ? Math.round(minRaw)
@@ -107,6 +109,7 @@ export function parseRenterFilters(
       .map((value) => value.trim())
       .filter((value) => amenityValues.has(value)),
     sort,
+    mode,
   };
 }
 
@@ -123,7 +126,8 @@ const AMENITY_COLUMNS: Record<string, SQL> = {
 };
 
 export function buildRenterConditions(filters: RenterSearchFilters): SQL[] {
-  const conditions: SQL[] = [];
+  const price = priceColumn(filters.mode);
+  const conditions: SQL[] = [marketFilter(filters.mode)];
   if (filters.province != null) {
     conditions.push(eq(listings.provinceCode, filters.province));
   }
@@ -137,13 +141,13 @@ export function buildRenterConditions(filters: RenterSearchFilters): SQL[] {
   }
   if (filters.type) conditions.push(eq(listings.propertyType, filters.type));
   if (filters.band) {
-    conditions.push(gte(listings.rentRwf, filters.band.min));
+    conditions.push(gte(price, filters.band.min));
     if (filters.band.max != null) {
-      conditions.push(lte(listings.rentRwf, filters.band.max));
+      conditions.push(lte(price, filters.band.max));
     }
   }
-  if (filters.min != null) conditions.push(gte(listings.rentRwf, filters.min));
-  if (filters.max != null) conditions.push(lte(listings.rentRwf, filters.max));
+  if (filters.min != null) conditions.push(gte(price, filters.min));
+  if (filters.max != null) conditions.push(lte(price, filters.max));
   if (filters.bedrooms != null) {
     conditions.push(gte(listings.bedrooms, filters.bedrooms));
   }
@@ -187,9 +191,9 @@ export function buildRenterConditions(filters: RenterSearchFilters): SQL[] {
 export function orderRenterListings(filters: RenterSearchFilters): SQL[] {
   switch (filters.sort) {
     case "price-asc":
-      return [asc(listings.rentRwf), desc(listings.createdAt)];
+      return [asc(priceColumn(filters.mode)), desc(listings.createdAt)];
     case "price-desc":
-      return [desc(listings.rentRwf), desc(listings.createdAt)];
+      return [desc(priceColumn(filters.mode)), desc(listings.createdAt)];
     case "newest":
       return [desc(listings.createdAt)];
     case "confirmed":
@@ -228,5 +232,6 @@ export function searchFiltersToRecord(
     record.amenities = filters.amenities.join(",");
   }
   if (filters.sort !== "recommended") record.sort = filters.sort;
+  if (filters.mode === "short_stay") record.mode = "short_stay";
   return record;
 }

@@ -151,7 +151,7 @@ export function ReportForm({
       >
         {busy ? "Submitting…" : "Submit report"}
       </button>
-      <p className="text-[11px] text-[#9AA5A0]">
+      <p className="text-xs text-[#9AA5A0]">
         Reports are private. False reports may affect your account.
       </p>
     </form>

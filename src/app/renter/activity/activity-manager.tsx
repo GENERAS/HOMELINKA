@@ -187,7 +187,7 @@ export function ActivityManager({
           </button>
         </div>
         {available.length === 0 && (
-          <p className="mt-2 text-[11px] text-[#9AA5A0]">
+          <p className="mt-2 text-xs text-[#9AA5A0]">
             Save or unlock a home first, then track it here.{" "}
             <Link href="/renter/find" className="font-bold text-[#087E73]">
               Find properties
@@ -230,7 +230,7 @@ export function ActivityManager({
                         {item.title}
                       </p>
                     )}
-                    <p className="text-[11px] text-[#78847F]">
+                    <p className="text-xs text-[#78847F]">
                       Updated {formatDate(item.updatedAt)}
                     </p>
                   </div>
@@ -239,7 +239,7 @@ export function ActivityManager({
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block">
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       Stage
                     </span>
                     <select
@@ -257,7 +257,7 @@ export function ActivityManager({
                     </select>
                   </label>
                   <label className="block">
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       Viewing date
                     </span>
                     <input
@@ -270,7 +270,7 @@ export function ActivityManager({
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       Reminder
                     </span>
                     <input
@@ -283,7 +283,7 @@ export function ActivityManager({
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       Private note
                     </span>
                     <input
@@ -319,12 +319,12 @@ export function ActivityManager({
 
                 {item.events.length > 0 && (
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-[11px] font-bold text-[#78847F]">
+                    <summary className="cursor-pointer text-xs font-bold text-[#78847F]">
                       History ({item.events.length})
                     </summary>
                     <ul className="mt-2 space-y-1.5 border-l-2 border-[#E8F5F2] pl-3">
                       {item.events.map((event) => (
-                        <li key={event.id} className="text-[11px] text-[#5C6964]">
+                        <li key={event.id} className="text-xs text-[#5C6964]">
                           <span className="font-bold text-[#26332F]">
                             {activityStageLabel(event.stage)}
                           </span>{" "}

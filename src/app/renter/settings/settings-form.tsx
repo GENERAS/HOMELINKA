@@ -98,7 +98,7 @@ export function SettingsForm({
           <li key={item.key} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#26332F]">{item.label}</p>
-              <p className="text-[11px] text-[#78847F]">{item.hint}</p>
+              <p className="text-xs text-[#78847F]">{item.hint}</p>
             </div>
             <button
               type="button"
@@ -237,7 +237,7 @@ export function AccountActions({
       {requests.length > 0 && (
         <ul className="mt-3 space-y-1 border-t border-[#F1F4F2] pt-2">
           {requests.map((item) => (
-            <li key={item.id} className="text-[11px] text-[#78847F]">
+            <li key={item.id} className="text-xs text-[#78847F]">
               <span className="font-bold text-[#26332F]">
                 {item.type.replaceAll("_", " ")}
               </span>{" "}

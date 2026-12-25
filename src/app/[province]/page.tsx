@@ -9,6 +9,9 @@ import { AreaSkeleton } from "@/components/area-skeleton";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { MarketSwitcher } from "@/components/market-switcher";
+import { getBrowsingMode } from "@/lib/market";
+import { browsingLabel } from "@/lib/short-stay";
 import {
   getAreaListings,
   getDistrictStats,
@@ -45,9 +48,10 @@ async function ProvinceContent({ params }: { params: Promise<Params> }) {
   if (!province || !province.slug) notFound();
 
   const name = titleCase(province.name);
+  const mode = await getBrowsingMode();
   const [districts, area] = await Promise.all([
-    getDistrictStats(province.code),
-    getAreaListings({ provinceCode: province.code }),
+    getDistrictStats(province.code, mode),
+    getAreaListings({ provinceCode: province.code, mode }),
   ]);
 
   return (
@@ -60,14 +64,17 @@ async function ProvinceContent({ params }: { params: Promise<Params> }) {
             { label: name },
           ]}
         />
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink ">
-          Houses &amp; rooms for rent in {name}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink ">
+            {mode === "short_stay" ? "Short stays" : "Houses & rooms for rent"} in {name}
+          </h1>
+          <MarketSwitcher initialMode={mode} compact />
+        </div>
         <p className="mt-2 text-sm leading-relaxed text-secondary ">
           Browse {area.total} available{" "}
           {area.total === 1 ? "listing" : "listings"} across{" "}
           {districts.length} {districts.length === 1 ? "district" : "districts"} in{" "}
-          {name}. Contact the landlord directly - no broker fees.
+          {name}. {browsingLabel(mode)} shown. Contact the landlord directly - no broker fees.
         </p>
       </section>
 
@@ -87,10 +94,10 @@ async function ProvinceContent({ params }: { params: Promise<Params> }) {
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-ink ">
-            Rooms for rent in {name}
+            {browsingLabel(mode)} in {name}
           </h2>
           <Link
-            href={`/?province=${province.code}`}
+            href={`/?province=${province.code}${mode === "short_stay" ? "&mode=short_stay" : ""}`}
             className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-600 hover:underline"
           >
             Open filters
@@ -101,6 +108,7 @@ async function ProvinceContent({ params }: { params: Promise<Params> }) {
           total={area.total}
           areaLabel={name}
           feedHref={`/?province=${province.code}`}
+          mode={mode}
         />
       </section>
     </div>

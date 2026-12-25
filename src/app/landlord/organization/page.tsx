@@ -58,7 +58,7 @@ async function OrganizationProfile() {
   return (
     <main className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Account
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -107,7 +107,7 @@ async function OrganizationProfile() {
           </dl>
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span
-              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${statusTone(
+              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold capitalize ${statusTone(
                 organizationRow?.status ?? "active",
               )}`}
             >
@@ -116,7 +116,7 @@ async function OrganizationProfile() {
             {context.roles.map((role) => (
               <span
                 key={role}
-                className="inline-flex items-center rounded-full border border-[#E5EAE7] bg-[#F7F8F7] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#5C6964]"
+                className="inline-flex items-center rounded-full border border-[#E5EAE7] bg-[#F7F8F7] px-2 py-0.5 text-xs font-semibold capitalize text-[#5C6964]"
               >
                 {role}
               </span>
@@ -173,7 +173,7 @@ async function OrganizationProfile() {
               className="rounded-lg border border-[#E5EAE7] p-3 hover:border-[#A9DCD3] hover:bg-[#FAFBFA]"
             >
               <p className="text-xs font-black text-[#26332F]">{item.title}</p>
-              <p className="mt-0.5 text-[11px] text-[#78847F]">{item.body}</p>
+              <p className="mt-0.5 text-xs text-[#78847F]">{item.body}</p>
             </Link>
           ))}
         </div>

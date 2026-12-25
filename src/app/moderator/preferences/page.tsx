@@ -68,7 +68,7 @@ export default async function ModeratorPreferencesPage() {
           <h2 className="text-sm font-black text-[#26332F]">
             Notification preferences
           </h2>
-          <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-1 text-xs leading-5 text-[#78847F]">
             These preferences describe the alerts currently available in the
             moderator dashboard. Changes to delivery channels require an
             administrator because staff notifications are tied to workspace
@@ -84,7 +84,7 @@ export default async function ModeratorPreferencesPage() {
                   <p className="text-xs font-bold text-[#26332F]">
                     {item.label}
                   </p>
-                  <p className="mt-0.5 max-w-xl text-[11px] leading-5 text-[#78847F]">
+                  <p className="mt-0.5 max-w-xl text-xs leading-5 text-[#78847F]">
                     {item.description}
                   </p>
                 </div>
@@ -157,7 +157,7 @@ export default async function ModeratorPreferencesPage() {
             </dl>
             <Link
               href="/moderator/profile"
-              className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+              className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
             >
               View profile and access
             </Link>

@@ -142,7 +142,7 @@ export function ProfileForm({
               Phone number
             </span>
             <input value={phone} readOnly disabled className={inputClass} />
-            <span className="mt-1 block text-[11px] text-[#9AA5A0]">
+            <span className="mt-1 block text-xs text-[#9AA5A0]">
               Your phone is your sign-in identity and cannot be changed here.
             </span>
           </label>

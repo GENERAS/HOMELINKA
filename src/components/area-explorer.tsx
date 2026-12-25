@@ -62,7 +62,7 @@ function AreaCard({
               </svg>
             </div>
           )}
-          <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-700 shadow-sm">
+          <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-700 shadow-sm">
             {countLabel(count)}
           </span>
         </div>

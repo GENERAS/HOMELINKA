@@ -9,6 +9,9 @@ import { AreaSkeleton } from "@/components/area-skeleton";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { MarketSwitcher } from "@/components/market-switcher";
+import { getBrowsingMode } from "@/lib/market";
+import { browsingLabel } from "@/lib/short-stay";
 import {
   getAreaListings,
   getSectorBySlugs,
@@ -59,12 +62,14 @@ async function SectorContent({ params }: { params: Promise<Params> }) {
   const districtName = titleCase(match.district.name);
   const sectorName = titleCase(match.sector.name);
   const base = `/${match.province.slug}/${match.district.slug}`;
+  const mode = await getBrowsingMode();
   const [allSectors, area] = await Promise.all([
-    getSectorStats(match.district.code),
+    getSectorStats(match.district.code, mode),
     getAreaListings({
       provinceCode: match.province.code,
       districtCode: match.district.code,
       sectorCode: match.sector.code,
+      mode,
     }),
   ]);
   const siblings = allSectors.filter(
@@ -83,13 +88,16 @@ async function SectorContent({ params }: { params: Promise<Params> }) {
             { label: sectorName },
           ]}
         />
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink ">
-          Houses &amp; rooms for rent in {sectorName}, {districtName}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink ">
+            {mode === "short_stay" ? "Short stays" : "Houses & rooms for rent"} in {sectorName}, {districtName}
+          </h1>
+          <MarketSwitcher initialMode={mode} compact />
+        </div>
         <p className="mt-2 text-sm leading-relaxed text-secondary ">
           Browse {area.total} available{" "}
           {area.total === 1 ? "listing" : "listings"} in {sectorName},{" "}
-          {districtName} ({provinceName}). Contact the landlord directly — no
+          {districtName} ({provinceName}). {browsingLabel(mode)} shown. Contact the landlord directly — no
           broker fees.
         </p>
       </section>
@@ -97,10 +105,10 @@ async function SectorContent({ params }: { params: Promise<Params> }) {
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-ink ">
-            Rooms for rent in {sectorName}
+            {browsingLabel(mode)} in {sectorName}
           </h2>
           <Link
-            href={`/?province=${match.province.code}&district=${match.district.code}&sector=${match.sector.code}`}
+            href={`/?province=${match.province.code}&district=${match.district.code}&sector=${match.sector.code}${mode === "short_stay" ? "&mode=short_stay" : ""}`}
             className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-600 hover:underline"
           >
             Open filters
@@ -111,6 +119,7 @@ async function SectorContent({ params }: { params: Promise<Params> }) {
           total={area.total}
           areaLabel={sectorName}
           feedHref={`/?province=${match.province.code}&district=${match.district.code}&sector=${match.sector.code}`}
+          mode={mode}
           alertArea={{
             provinceCode: match.province.code,
             districtCode: match.district.code,

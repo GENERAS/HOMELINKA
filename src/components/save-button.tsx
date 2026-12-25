@@ -13,6 +13,9 @@ export type SavedListing = {
   depositMonths?: number;
   advancePaymentMonths?: number;
   propertyType?: string;
+  accommodationMode?: string;
+  nightlyRateRwf?: number | null;
+  weeklyRateRwf?: number | null;
   status?: string;
 };
 

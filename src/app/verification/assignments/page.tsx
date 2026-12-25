@@ -24,7 +24,7 @@ async function Assignments() {
         actions={
           <Link
             href="/verification/queue"
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
           >
             Claim more cases
           </Link>
@@ -38,7 +38,7 @@ async function Assignments() {
             : "Cases are assigned to you when you start review. Keep evidence checks and notes factual — every action is audited."}
         </BoxedNotice>
 
-        <p className="text-[11px] text-[#78847F]">
+        <p className="text-xs text-[#78847F]">
           {rows.length} active case{rows.length === 1 ? "" : "s"}
         </p>
 

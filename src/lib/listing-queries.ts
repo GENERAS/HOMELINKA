@@ -1,9 +1,12 @@
-import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { listingMedia, listings } from "@/db/schema";
+import type { BrowsingMode } from "@/lib/short-stay";
 
 export const PUBLIC_STATUSES = ["available"] as const;
+export const LONG_TERM_PUBLIC_FILTER = ne(listings.accommodationMode, "short_stay");
+export const SHORT_STAY_PUBLIC_FILTER = ne(listings.accommodationMode, "long_term");
 
 export async function findPublicListings(
   filters: SQL[] = [],
@@ -38,13 +41,13 @@ export async function countPublicListings(filters: SQL[] = []) {
   return row?.n ?? 0;
 }
 
-export async function getPropertyTypeCounts() {
+export async function getPropertyTypeCounts(mode: BrowsingMode = "long_term") {
   return db
     .select({
       propertyType: listings.propertyType,
       listingCount: sql<number>`count(*)::int`,
     })
     .from(listings)
-    .where(eq(listings.status, "available"))
+    .where(and(eq(listings.status, "available"), mode === "short_stay" ? SHORT_STAY_PUBLIC_FILTER : LONG_TERM_PUBLIC_FILTER))
     .groupBy(listings.propertyType);
 }

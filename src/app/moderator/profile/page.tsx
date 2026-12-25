@@ -32,7 +32,7 @@ export default async function ModeratorProfilePage() {
             {canOpenAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Admin console
               </Link>
@@ -40,7 +40,7 @@ export default async function ModeratorProfilePage() {
             <form action="/api/admin/logout" method="post">
               <button
                 type="submit"
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#B83824] hover:border-red-300 hover:bg-red-50"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#B83824] hover:border-red-300 hover:bg-red-50"
               >
                 Sign out
               </button>
@@ -63,7 +63,7 @@ export default async function ModeratorProfilePage() {
               <p className="truncate text-sm font-black text-[#26332F]">
                 {session.name}
               </p>
-              <p className="truncate text-[11px] text-[#78847F]">
+              <p className="truncate text-xs text-[#78847F]">
                 {session.email ?? "No email on record"}
               </p>
             </div>
@@ -99,7 +99,7 @@ export default async function ModeratorProfilePage() {
             </div>
           </dl>
           {session.isBootstrap && (
-            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
               You are signed in with the platform owner bootstrap session. It
               has full permissions and no staff record, so assignments claimed
               in this mode are stored as unassigned reviews.
@@ -115,7 +115,7 @@ export default async function ModeratorProfilePage() {
             <Badge tone="teal">{scopeLabel(session)}</Badge>
             {session.isBootstrap && <Badge tone="amber">Owner access</Badge>}
           </div>
-          <p className="mt-3 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-3 text-xs leading-5 text-[#78847F]">
             You can only see and act on listings and reports inside this area.
             Contact an administrator if a district or province is missing.
           </p>
@@ -124,7 +124,7 @@ export default async function ModeratorProfilePage() {
               {session.scopes.map((scope) => (
                 <li
                   key={`${scope.level}-${scope.provinceCode}-${scope.districtCode ?? "all"}`}
-                  className="rounded-lg border border-[#E5EAE7] bg-[#F7F8F7] px-3 py-2 text-[11px] font-semibold text-[#5C6964]"
+                  className="rounded-lg border border-[#E5EAE7] bg-[#F7F8F7] px-3 py-2 text-xs font-semibold text-[#5C6964]"
                 >
                   {scope.level === "district"
                     ? `District ${scope.districtCode}`
@@ -139,7 +139,7 @@ export default async function ModeratorProfilePage() {
           <h2 className="text-sm font-black text-[#26332F]">
             What you can do
           </h2>
-          <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-1 text-xs leading-5 text-[#78847F]">
             Permissions are assigned by an administrator and apply to this
             dashboard.
           </p>
@@ -147,13 +147,13 @@ export default async function ModeratorProfilePage() {
             {permissionLabels.map((item) => (
               <span
                 key={item.value}
-                className="rounded-full bg-[#F1F4F2] px-2 py-1 text-[10px] font-bold text-[#5C6964]"
+                className="rounded-full bg-[#F1F4F2] px-2 py-1 text-xs font-bold text-[#5C6964]"
               >
                 {item.label}
               </span>
             ))}
           </div>
-          <p className="mt-3 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-3 text-xs leading-5 text-[#78847F]">
             Refunds, user changes and platform settings are outside this role.
           </p>
         </Card>

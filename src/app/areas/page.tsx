@@ -6,6 +6,9 @@ import { AreaSkeleton } from "@/components/area-skeleton";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { MarketSwitcher } from "@/components/market-switcher";
+import { getBrowsingMode } from "@/lib/market";
+import { browsingLabel } from "@/lib/short-stay";
 import {
   getAreaPreviews,
   getAllDistrictStats,
@@ -20,10 +23,11 @@ export const metadata: Metadata = {
 };
 
 async function AreasContent() {
+  const mode = await getBrowsingMode();
   const [provinces, districts, previews] = await Promise.all([
-    getProvinceStats(),
-    getAllDistrictStats(),
-    getAreaPreviews(),
+    getProvinceStats(mode),
+    getAllDistrictStats(mode),
+    getAreaPreviews(400, mode),
   ]);
 
   return (
@@ -32,11 +36,14 @@ async function AreasContent() {
         <Breadcrumbs
           items={[{ label: "Home", href: "/" }, { label: "Areas" }]}
         />
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Find a room by area
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            Find {browsingLabel(mode).toLowerCase()} by area
+          </h1>
+          <MarketSwitcher initialMode={mode} compact />
+        </div>
         <p className="max-w-2xl text-sm leading-relaxed text-secondary">
-          Pick a province or search a district. See real available rooms and
+          Pick a province or search a district. See real available {mode === "short_stay" ? "short stays" : "rooms"} and
           contact landlords directly.
         </p>
       </section>

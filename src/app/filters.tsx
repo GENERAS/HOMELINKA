@@ -7,9 +7,9 @@ import { NearYouButton } from "@/components/near-you-button";
 import {
   AMENITIES,
   PROPERTY_TYPES,
-  RENT_BANDS,
   SORT_OPTIONS,
 } from "@/lib/listings";
+import { bandsForMode, bandForMode, type BrowsingMode } from "@/lib/short-stay";
 import type {
   CellOption,
   DistrictOption,
@@ -41,6 +41,7 @@ export type CurrentFilters = {
   amenities?: string;
   sort?: string;
   q?: string;
+  landmark?: string;
   lat?: string;
   lng?: string;
   locality?: string;
@@ -49,6 +50,7 @@ export type CurrentFilters = {
   furnished?: string;
   unfurnished?: string;
   verified?: string;
+  mode?: string;
 };
 
 const KEYS = [
@@ -64,6 +66,7 @@ const KEYS = [
   "amenities",
   "sort",
   "q",
+  "landmark",
   "lat",
   "lng",
   "locality",
@@ -72,6 +75,7 @@ const KEYS = [
   "furnished",
   "unfurnished",
   "verified",
+  "mode",
 ] as const;
 
 function Chip({
@@ -139,12 +143,18 @@ function FilterGroup({
   );
 }
 
-function buildHref(values: CurrentFilters, basePath: string): string {
+function buildHref(
+  values: CurrentFilters,
+  basePath: string,
+  mode: BrowsingMode,
+): string {
   const params = new URLSearchParams();
   for (const key of KEYS) {
     const value = values[key];
     if (value) params.set(key, value);
   }
+  if (mode === "short_stay") params.set("mode", "short_stay");
+  else params.delete("mode");
   const query = params.toString();
   return query ? `${basePath}?${query}` : basePath;
 }
@@ -162,13 +172,16 @@ export function Filters({
   basePath = "/",
   renterMode = false,
   showSearch = true,
+  mode = "long_term",
 }: {
   initial: CurrentFilters;
   basePath?: string;
   renterMode?: boolean;
   showSearch?: boolean;
+  mode?: BrowsingMode;
 }) {
   const router = useRouter();
+  const bands = bandsForMode(mode);
   const [filters, setFilters] = useState<CurrentFilters>(initial);
   const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
   const [districts, setDistricts] = useState<DistrictOption[]>([]);
@@ -178,6 +191,7 @@ export function Filters({
   const [query, setQuery] = useState(initial.q ?? "");
   const [minInput, setMinInput] = useState(initial.min ?? "");
   const [maxInput, setMaxInput] = useState(initial.max ?? "");
+  const [landmarkInput, setLandmarkInput] = useState(initial.landmark ?? "");
   const [suggestions, setSuggestions] = useState<AreaSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [open, setOpen] = useState(false);
@@ -186,16 +200,11 @@ export function Filters({
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKeyDown);
-    };
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
   useEffect(() => {
@@ -287,7 +296,7 @@ export function Filters({
   function go(next: Partial<CurrentFilters>) {
     const values = { ...filters, ...next };
     setFilters(values);
-    router.push(buildHref(values, basePath));
+    router.push(buildHref(values, basePath, mode));
   }
 
   function resetArea(next: Partial<CurrentFilters>) {
@@ -297,10 +306,12 @@ export function Filters({
       sector: undefined,
       cell: undefined,
       village: undefined,
+      landmark: undefined,
       lat: undefined,
       lng: undefined,
       locality: undefined,
     });
+    setLandmarkInput("");
     setDistricts([]);
     setSectors([]);
     setCells([]);
@@ -345,6 +356,7 @@ export function Filters({
       sector: item.sectorCode ?? undefined,
       cell: undefined,
       village: undefined,
+      landmark: undefined,
       lat: undefined,
       lng: undefined,
       locality: undefined,
@@ -363,12 +375,13 @@ export function Filters({
     setQuery("");
     setMinInput("");
     setMaxInput("");
+    setLandmarkInput("");
     setFilters({});
-    router.push(basePath);
+    router.push(buildHref({}, basePath, mode));
   }
 
   const activeFilterCount =
-    (province || district || sector || cell || filters.village ? 1 : 0) +
+    (province || district || sector || cell || filters.village || filters.landmark ? 1 : 0) +
     (filters.type ? 1 : 0) +
     (filters.rent || filters.min || filters.max ? 1 : 0) +
     selectedAmenities.length +
@@ -385,18 +398,22 @@ export function Filters({
     optionLabel(sectors, filters.sector),
     optionLabel(cells, filters.cell),
     filters.village,
+    filters.landmark,
   ].filter(Boolean) as string[];
 
   const budgetLabel = filters.min || filters.max
     ? `${filters.min ? Number(filters.min).toLocaleString("en-US") : "0"}-${filters.max ? Number(filters.max).toLocaleString("en-US") : "any"} RWF`
-    : RENT_BANDS.find((band) => band.value === filters.rent)?.label;
+    : bandForMode(mode, filters.rent)?.label;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
   if (areaChips.length > 0) {
     activeChips.push({
       key: "area",
       label: areaChips.join(" › "),
-      clear: () => resetArea({ province: undefined }),
+      clear: () => {
+        setLandmarkInput("");
+        resetArea({ province: undefined });
+      },
     });
   }
   if (filters.q) {
@@ -490,7 +507,7 @@ export function Filters({
                 className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-secondary hover:bg-brand-50"
               >
                 <span>{item.label}</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">
                   {item.kind}
                 </span>
               </button>
@@ -608,15 +625,42 @@ export function Filters({
               </option>
             ))}
           </select>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              go({ landmark: landmarkInput.trim() || undefined });
+            }}
+            className="col-span-2 md:col-span-1"
+          >
+            <label htmlFor="filter-landmark" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              Landmark
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="filter-landmark"
+                type="search"
+                placeholder="e.g. KCC, Remera"
+                value={landmarkInput}
+                onChange={(event) => setLandmarkInput(event.target.value)}
+                className={selectClass}
+              />
+              <button
+                type="submit"
+                className="min-h-11 shrink-0 rounded-xl border border-brand-500 px-3 text-xs font-bold text-brand-600 hover:bg-brand-50"
+              >
+                Apply
+              </button>
+            </div>
+          </form>
         </div>
       </FilterGroup>
 
-      <FilterGroup title="Monthly budget" defaultOpen>
+      <FilterGroup title={mode === "short_stay" ? "Nightly budget" : "Monthly budget"} defaultOpen>
         <FilterRow label="Quick ranges">
           <Chip onClick={() => go({ rent: undefined })} active={!filters.rent && !filters.min && !filters.max}>
             Any
           </Chip>
-          {RENT_BANDS.map((band) => (
+          {bands.map((band) => (
             <Chip
               key={band.value}
               onClick={() => {
@@ -643,7 +687,7 @@ export function Filters({
         >
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-              Min rent
+              {mode === "short_stay" ? "Min per night" : "Min rent"}
             </label>
             <input
               type="number"
@@ -656,7 +700,7 @@ export function Filters({
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-              Max rent
+              {mode === "short_stay" ? "Max per night" : "Max rent"}
             </label>
             <input
               type="number"
@@ -671,7 +715,7 @@ export function Filters({
             type="submit"
             className="col-span-2 min-h-11 rounded-xl border border-brand-500 px-3 py-2 text-sm font-semibold text-brand-600"
           >
-            Apply rent range
+            {mode === "short_stay" ? "Apply nightly range" : "Apply rent range"}
           </button>
         </form>
       </FilterGroup>
@@ -775,7 +819,7 @@ export function Filters({
   );
 
   return (
-    <div className="sticky top-[4.5rem] z-20 -mx-4 mb-4 border-b border-border bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-card">
+    <div className="sticky top-[4.5rem] z-10 -mx-4 mb-4 border-b border-border bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         {showSearch && searchForm}
         <button
@@ -785,7 +829,7 @@ export function Filters({
         >
           Filters
           {activeFilterCount > 0 && (
-            <span className="ml-2 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="ml-2 rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-white">
               {activeFilterCount}
             </span>
           )}
@@ -836,7 +880,7 @@ export function Filters({
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed inset-x-0 bottom-0 top-[4.5rem] z-20">
           <button
             type="button"
             aria-label="Close filters"
@@ -845,9 +889,8 @@ export function Filters({
           />
           <div
             role="dialog"
-            aria-modal="true"
             aria-label="Filters"
-            className="absolute inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-2xl border border-border bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[420px] sm:rounded-none sm:border-y-0 sm:border-r-0"
+            className="absolute inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto rounded-t-2xl border border-border bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:left-auto sm:right-0 sm:max-h-none sm:w-[420px] sm:rounded-none sm:border-y-0 sm:border-r-0"
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold text-ink">Filters</h2>

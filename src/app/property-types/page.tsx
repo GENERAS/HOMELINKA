@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { MarketSwitcher } from "@/components/market-switcher";
 import { PublicPage } from "@/components/public-page";
 import { getPropertyTypeCounts } from "@/lib/listing-queries";
+import { getBrowsingMode } from "@/lib/market";
 import {
   PROPERTY_TYPES,
   PROPERTY_TYPE_DESCRIPTIONS,
@@ -16,7 +18,9 @@ export const metadata: Metadata = {
 };
 
 async function PropertyTypeCards() {
-  const counts = await getPropertyTypeCounts();
+  const mode = await getBrowsingMode();
+  const counts = await getPropertyTypeCounts(mode);
+  const modeSuffix = mode === "short_stay" ? "&mode=short_stay" : "";
   const countByType = new Map(
     counts
       .filter(
@@ -43,7 +47,7 @@ async function PropertyTypeCards() {
       {activeTypes.map((type) => (
         <Link
           key={type.value}
-          href={`/?type=${encodeURIComponent(type.value)}`}
+          href={`/?type=${encodeURIComponent(type.value)}${modeSuffix}`}
           className="flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-white p-4 hover:border-brand-500"
         >
           <span>
@@ -66,9 +70,12 @@ async function PropertyTypeCards() {
 export default function PropertyTypesPage() {
   return (
     <PublicPage className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-bold text-ink">Property types</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-ink">Property types</h1>
+        <MarketSwitcher compact />
+      </div>
       <p className="mt-1 text-sm text-muted">
-        Every category below has currently available homes. Counts come from
+        Every category below has currently available places. Counts come from
         live listings.
       </p>
       <Suspense

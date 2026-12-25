@@ -147,7 +147,7 @@ export function SearchesManager({
                       <p className="truncate text-sm font-black text-[#26332F]">
                         {item.name}
                       </p>
-                      <p className="text-[11px] text-[#78847F]">
+                      <p className="text-xs text-[#78847F]">
                         Saved {formatDate(item.createdAt)}
                       </p>
                     </div>
@@ -176,7 +176,7 @@ export function SearchesManager({
                       onChange={(event) =>
                         changeFrequency(item, event.target.value)
                       }
-                      className={inputClass + " max-w-32 min-h-9 text-[11px]"}
+                      className={inputClass + " max-w-32 min-h-9 text-xs"}
                       aria-label="Alert frequency"
                     >
                       <option value="instant">Instant</option>
@@ -192,7 +192,7 @@ export function SearchesManager({
                       Delete
                     </button>
                   </div>
-                  <p className="mt-2 text-[10px] text-[#9AA5A0]">
+                  <p className="mt-2 text-xs text-[#9AA5A0]">
                     {item.lastNotifiedAt
                       ? `Last alert ${formatRelative(item.lastNotifiedAt)}`
                       : "No alerts sent yet"}
@@ -227,14 +227,14 @@ export function SearchesManager({
                     >
                       {item.label}
                     </Link>
-                    <p className="text-[10px] text-[#9AA5A0]">
+                    <p className="text-xs text-[#9AA5A0]">
                       {item.resultCount} result{item.resultCount === 1 ? "" : "s"} ·{" "}
                       {formatRelative(item.createdAt)}
                     </p>
                   </div>
                   <Link
                     href={item.query ? `/renter/find?${item.query}` : "/renter/find"}
-                    className="rounded-lg border border-[#D9E2DD] px-2.5 py-1.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                    className="rounded-lg border border-[#D9E2DD] px-2.5 py-1.5 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
                   >
                     Run again
                   </Link>

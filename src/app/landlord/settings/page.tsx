@@ -25,7 +25,7 @@ async function SettingsPage() {
   return (
     <main className="mx-auto w-full max-w-[900px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Account
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -70,7 +70,7 @@ async function SettingsPage() {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-[11px] text-[#9AA5A0]">
+          <p className="mt-2 text-xs text-[#9AA5A0]">
             Your phone number is used for sign-in and renter contact. Contact
             support to change it.
           </p>
@@ -81,7 +81,7 @@ async function SettingsPage() {
             Listing reviews, availability reminders, and team changes appear in
             your notifications inbox.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-[#087E73]">
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-[#087E73]">
             <Link href="/landlord/notifications">Open notifications</Link>
             <Link href="/landlord/support">Contact support</Link>
           </div>

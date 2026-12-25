@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -52,7 +52,7 @@ async function PricingContent() {
             const featured = index === 1;
             return (
               <div key={p.key} className={`group relative flex flex-col rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-card ${featured ? "border-brand-500 bg-gradient-to-b from-brand-50 to-white shadow-card" : "border-border bg-white"}`}>
-                {featured ? <span className="absolute -top-3 left-6 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-sm">Popular</span> : null}
+                {featured ? <span className="absolute -top-3 left-6 rounded-full bg-brand-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-sm">Popular</span> : null}
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-brand-700">{p.name}</p>
                 <p className="mt-4 text-4xl font-black leading-none tracking-tight text-ink">
                   {p.currentPriceRwf === 0 ? "Free" : money(p.currentPriceRwf)}
@@ -136,11 +136,11 @@ async function PricingContent() {
       <section className="mt-14 rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-6 shadow-card sm:p-8" aria-labelledby="important-notes-heading">
         <h2 id="important-notes-heading" className="text-2xl font-black tracking-tight text-ink sm:text-3xl">Important notes</h2>
         <ul className="mt-5 grid gap-3 text-sm leading-relaxed text-secondary md:grid-cols-2">
-          <li>• Paid landlord plans are charged for active listings; archived/rented properties are not the same as active published inventory.</li>
-          <li>• Subscription expiry preserves property data and history; restrictions apply to new listings/premium features per plan rules.</li>
-          <li>• Verification services are paid for work performed, never for guaranteed approval.</li>
-          <li>• Pending payments do not unlock contacts or activate paid entitlements.</li>
-          <li>• Refunds, cancellations, and service scope follow the published terms and service agreement.</li>
+          <li> Paid landlord plans are charged for active listings; archived/rented properties are not the same as active published inventory.</li>
+          <li> Subscription expiry preserves property data and history; restrictions apply to new listings/premium features per plan rules.</li>
+          <li> Verification services are paid for work performed, never for guaranteed approval.</li>
+          <li> Pending payments do not unlock contacts or activate paid entitlements.</li>
+          <li> Refunds, cancellations, and service scope follow the published terms and service agreement.</li>
         </ul>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/list-property" className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-700 active:scale-[0.98]">Start free</Link>

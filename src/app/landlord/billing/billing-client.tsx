@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -40,7 +40,7 @@ export function LandlordBillingClient({ organizationId, plan, activeCount, produ
   return (
     <main className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">Workspace</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">Workspace</p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F]">Plans & Services</h1>
         <p className="mt-1 text-sm text-[#78847F]">Manage your plan, buy services, and track payments. Real charges only happen through confirmed payment.</p>
       </div>
@@ -49,9 +49,9 @@ export function LandlordBillingClient({ organizationId, plan, activeCount, produ
       <section className="rounded-2xl border border-[#E5EAE7] bg-white p-4">
         <h2 className="text-sm font-bold text-[#26332F]">Current plan</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-[11px] text-[#78847F]">Plan</p><p className="mt-1 text-lg font-black text-[#26332F]">{plan.planName}</p><p className="text-xs text-[#78847F] capitalize">{plan.status}</p></div>
-          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-[11px] text-[#78847F]">Active listings used</p><p className="mt-1 text-lg font-black text-[#26332F]">{activeCount}{plan.activeListingLimit != null ? ` / ${plan.activeListingLimit}` : " / Custom"}</p></div>
-          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-[11px] text-[#78847F]">Renews / ends</p><p className="mt-1 text-sm font-bold text-[#26332F]">{plan.expiresAt ? new Date(plan.expiresAt).toLocaleDateString() : "No expiry (free)"}</p></div>
+          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-xs text-[#78847F]">Plan</p><p className="mt-1 text-lg font-black text-[#26332F]">{plan.planName}</p><p className="text-xs text-[#78847F] capitalize">{plan.status}</p></div>
+          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-xs text-[#78847F]">Active listings used</p><p className="mt-1 text-lg font-black text-[#26332F]">{activeCount}{plan.activeListingLimit != null ? ` / ${plan.activeListingLimit}` : " / Custom"}</p></div>
+          <div className="rounded-xl bg-[#F7F8F7] p-3"><p className="text-xs text-[#78847F]">Renews / ends</p><p className="mt-1 text-sm font-bold text-[#26332F]">{plan.expiresAt ? new Date(plan.expiresAt).toLocaleDateString() : "No expiry (free)"}</p></div>
         </div>
       </section>
 
@@ -113,11 +113,11 @@ export function LandlordBillingClient({ organizationId, plan, activeCount, produ
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#E5EAE7] bg-white p-4">
           <h2 className="text-sm font-bold text-[#26332F]">Promotion campaigns</h2>
-          <div className="mt-3 space-y-2 text-xs">{campaigns.length === 0 ? <p className="text-[#78847F]">No promotion campaigns yet.</p> : campaigns.map((c) => <div key={c.id} className="flex items-center justify-between gap-3 border-b border-[#F1F4F2] pb-2"><div><p className="font-semibold text-[#26332F]">{c.productKey}</p><p className="text-[#78847F]">{c.listingTitle} • {c.status}{c.endsAt ? ` • ends ${new Date(c.endsAt).toLocaleDateString()}` : ""}</p></div><p className="font-semibold text-[#26332F]">{money(c.amountRwf)}</p></div>)}</div>
+          <div className="mt-3 space-y-2 text-xs">{campaigns.length === 0 ? <p className="text-[#78847F]">No promotion campaigns yet.</p> : campaigns.map((c) => <div key={c.id} className="flex items-center justify-between gap-3 border-b border-[#F1F4F2] pb-2"><div><p className="font-semibold text-[#26332F]">{c.productKey}</p><p className="text-[#78847F]">{c.listingTitle}  {c.status}{c.endsAt ? `  ends ${new Date(c.endsAt).toLocaleDateString()}` : ""}</p></div><p className="font-semibold text-[#26332F]">{money(c.amountRwf)}</p></div>)}</div>
         </div>
         <div className="rounded-2xl border border-[#E5EAE7] bg-white p-4">
           <h2 className="text-sm font-bold text-[#26332F]">Recent payments</h2>
-          <div className="mt-3 space-y-2 text-xs">{transactions.length === 0 ? <p className="text-[#78847F]">No payments yet.</p> : transactions.map((t) => <div key={t.id} className="flex items-center justify-between gap-3 border-b border-[#F1F4F2] pb-2"><div><p className="font-semibold text-[#26332F]">{t.productKey ?? t.purpose}</p><p className="text-[#78847F]">{t.status} • <Link href={`/billing/receipt/${t.reference}`} className="underline">{t.reference}</Link></p></div><p className="font-semibold text-[#26332F]">{money(t.amountRwf)}</p></div>)}</div>
+          <div className="mt-3 space-y-2 text-xs">{transactions.length === 0 ? <p className="text-[#78847F]">No payments yet.</p> : transactions.map((t) => <div key={t.id} className="flex items-center justify-between gap-3 border-b border-[#F1F4F2] pb-2"><div><p className="font-semibold text-[#26332F]">{t.productKey ?? t.purpose}</p><p className="text-[#78847F]">{t.status}  <Link href={`/billing/receipt/${t.reference}`} className="underline">{t.reference}</Link></p></div><p className="font-semibold text-[#26332F]">{money(t.amountRwf)}</p></div>)}</div>
         </div>
       </section>
 

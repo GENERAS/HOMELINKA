@@ -50,10 +50,10 @@ function EvidenceItem({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] py-2 last:border-0">
-      <span className="text-[11px] text-[#78847F]">{label}</span>
+      <span className="text-xs text-[#78847F]">{label}</span>
       <span
         className={
-          "text-right text-[11px] font-semibold " +
+          "text-right text-xs font-semibold " +
           (ok === true
             ? "text-[#087E73]"
             : ok === false
@@ -117,14 +117,14 @@ async function CaseDetail({
             {row.listingId && (
               <Link
                 href={`/listings/${row.listingId}`}
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Open listing
               </Link>
             )}
             <Link
               href="/verification/queue"
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
             >
               Back to queue
             </Link>
@@ -255,7 +255,7 @@ async function CaseDetail({
                 <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-[#5C6964]">
                   {row.decisionReason ?? "No decision note recorded."}
                 </p>
-                <p className="mt-2 text-[11px] text-[#9AA5A0]">
+                <p className="mt-2 text-xs text-[#9AA5A0]">
                   {row.decidedByName ?? "Staff"}
                   {row.decidedAt ? ` · ${formatDate(row.decidedAt, true)}` : ""}
                 </p>
@@ -265,7 +265,7 @@ async function CaseDetail({
             <Card>
               <h2 className="text-sm font-black text-[#26332F]">Case activity</h2>
               {audit.length === 0 ? (
-                <p className="mt-2 text-[11px] text-[#78847F]">
+                <p className="mt-2 text-xs text-[#78847F]">
                   No audit entries recorded for this case yet.
                 </p>
               ) : (
@@ -276,15 +276,15 @@ async function CaseDetail({
                       <li key={entry.id} className="flex gap-2.5">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#087E73]" />
                         <div className="min-w-0">
-                          <p className="text-[11px] font-bold text-[#26332F]">
+                          <p className="text-xs font-bold text-[#26332F]">
                             {verificationActionLabel(entry.action)}
                             {decision ? ` · ${decision.replaceAll("_", " ")}` : ""}
                           </p>
-                          <p className="text-[10px] text-[#9AA5A0]">
+                          <p className="text-xs text-[#9AA5A0]">
                             {entry.actor} · {formatDate(entry.createdAt, true)}
                           </p>
                           {entry.reason && (
-                            <p className="mt-0.5 text-[11px] leading-5 text-[#5C6964]">
+                            <p className="mt-0.5 text-xs leading-5 text-[#5C6964]">
                               {entry.reason}
                             </p>
                           )}
@@ -300,7 +300,7 @@ async function CaseDetail({
           <aside className="space-y-4">
             <Card className="lg:sticky lg:top-4">
               <h2 className="text-sm font-black text-[#26332F]">Review decision</h2>
-              <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+              <p className="mt-1 text-xs leading-5 text-[#78847F]">
                 {final
                   ? `This case is closed as ${verificationStatusLabel(row.status).toLowerCase()}.`
                   : assignedToOther
@@ -326,7 +326,7 @@ async function CaseDetail({
                   <Badge tone={verificationStatusTone(row.status)}>
                     {verificationStatusLabel(row.status)}
                   </Badge>
-                  <p className="mt-2 text-[11px] leading-5 text-[#5C6964]">
+                  <p className="mt-2 text-xs leading-5 text-[#5C6964]">
                     {row.decisionReason ?? "No decision note recorded."}
                   </p>
                 </div>
@@ -355,14 +355,14 @@ async function CaseDetail({
 
             <Card>
               <h2 className="text-sm font-black text-[#26332F]">Reminder</h2>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
                 Request more information when the issue can be corrected.
                 Approving stamps the verification timestamp on the linked
                 listing or all of the landlord&apos;s listings.
               </p>
               <Link
                 href="/verification/guidelines"
-                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Review guidelines
               </Link>

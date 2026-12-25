@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -18,6 +19,7 @@ import {
   listingCompleteness,
   listingReference,
 } from "@/lib/landlord";
+import { shortStayAmenityLabel, shortStayLabel } from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
 import {
@@ -131,7 +133,7 @@ async function PropertyDetail({
     <main className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             {listingReference(listing.id)}
           </p>
           <h1 className="mt-0.5 flex flex-wrap items-center gap-2 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -140,6 +142,7 @@ async function PropertyDetail({
               label={landlordStatusLabel(listing.status)}
               tone={statusTone(listing.status)}
             />
+            <AccommodationBadge mode={listing.accommodationMode} />
           </h1>
           <p className="mt-0.5 text-xs text-[#78847F]">
             {area || "Location not set"}
@@ -220,6 +223,19 @@ async function PropertyDetail({
         <Panel title="Property details">
           <dl className="space-y-1.5 text-xs">
             {[
+              ["Accommodation type", shortStayLabel(listing.accommodationMode)],
+              ...(listing.nightlyRateRwf != null
+                ? [["Nightly rate", formatRwf(listing.nightlyRateRwf)]]
+                : []),
+              ...(listing.weeklyRateRwf != null
+                ? [["Weekly rate", formatRwf(listing.weeklyRateRwf)]]
+                : []),
+              ...(listing.maxGuests != null
+                ? [["Max guests", String(listing.maxGuests)]]
+                : []),
+              ...(listing.shortStayAmenities.length > 0
+                ? [["Short-stay amenities", listing.shortStayAmenities.map(shortStayAmenityLabel).join(", ")]]
+                : []),
               ["Rent", formatRwf(listing.rentRwf)],
               ["Deposit", `${listing.depositMonths} month(s)`],
               ["Advance", `${listing.advancePaymentMonths} month(s)`],
@@ -255,7 +271,7 @@ async function PropertyDetail({
               </span>
             </p>
             <div className="pt-1">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#78847F]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#78847F]">
                 <span>Listing completeness</span>
                 <span>{completeness.score}%</span>
               </div>
@@ -266,13 +282,13 @@ async function PropertyDetail({
                 />
               </div>
               {completeness.score < 100 && (
-                <p className="mt-1 text-[10px] text-[#9AA5A0]">
+                <p className="mt-1 text-xs text-[#9AA5A0]">
                   Missing {completeness.missing.join(", ")}
                 </p>
               )}
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-[#9AA5A0]">
+          <p className="mt-2 text-xs text-[#9AA5A0]">
             Ownership is not verified automatically. A separate verification
             review may be required.
           </p>
@@ -283,7 +299,7 @@ async function PropertyDetail({
             />
             <Link
               href={`/landlord/support?listing=${listing.id}&category=listing`}
-              className="mt-3 inline-flex text-[11px] font-bold text-[#087E73]"
+              className="mt-3 inline-flex text-xs font-bold text-[#087E73]"
             >
               Get help with this listing
             </Link>
@@ -320,7 +336,7 @@ async function PropertyDetail({
                 <span className="capitalize text-[#26332F]">
                   {event.event.replaceAll("_", " ")}
                 </span>
-                <span className="text-[10px] text-[#9AA5A0]">
+                <span className="text-xs text-[#9AA5A0]">
                   {formatDate(event.createdAt)}
                 </span>
               </li>
@@ -354,14 +370,14 @@ async function PropertyDetail({
                       {ACTION_LABELS[change.action] ??
                         change.action.replaceAll(/[._]/g, " ")}
                     </p>
-                    <p className="text-[10px] text-[#78847F]">
+                    <p className="text-xs text-[#78847F]">
                       {change.actorRole === "representative"
                         ? "Representative"
                         : "Owner"}
                       {detail ? ` · ${detail}` : ""}
                     </p>
                   </div>
-                  <time className="shrink-0 text-[10px] text-[#9AA5A0]">
+                  <time className="shrink-0 text-xs text-[#9AA5A0]">
                     {formatDate(change.createdAt, true)}
                   </time>
                 </li>

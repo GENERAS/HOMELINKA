@@ -44,7 +44,7 @@ export function TrackActivityButton({ listingId }: { listingId: string }) {
       >
         {busy ? "Adding…" : "Track in my journey"}
       </button>
-      {message && <span className="text-[10px] text-red-600">{message}</span>}
+      {message && <span className="text-xs text-red-600">{message}</span>}
     </div>
   );
 }

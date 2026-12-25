@@ -94,7 +94,7 @@ async function SupportPage({
   return (
     <main className="mx-auto w-full max-w-[1200px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Support
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -128,7 +128,7 @@ async function SupportPage({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-[#9AA5A0]">
+                      <p className="text-xs font-semibold text-[#9AA5A0]">
                         {ticket.ticketNumber}
                       </p>
                       <h3 className="mt-0.5 text-sm font-black text-[#26332F]">
@@ -136,12 +136,12 @@ async function SupportPage({
                       </h3>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${statusClass(ticket.status)}`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${statusClass(ticket.status)}`}
                     >
                       {STATUS_LABELS[ticket.status] ?? ticket.status}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-[#78847F]">
+                  <p className="mt-1.5 text-xs text-[#78847F]">
                     {CATEGORY_LABELS[ticket.category] ?? ticket.category}
                     {ticket.listingId && listingTitles.get(ticket.listingId)
                       ? ` · ${listingTitles.get(ticket.listingId)}`

@@ -64,7 +64,7 @@ async function History() {
                       </Badge>
                       {internal === "true" && <Badge tone="amber">Internal</Badge>}
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-[#78847F]">
+                    <p className="mt-0.5 truncate text-xs text-[#78847F]">
                       {entry.actor}
                       {entry.actorRole ? ` · ${entry.actorRole}` : ""}
                       {entry.entityId ? ` · Ticket ${entry.entityId.slice(0, 8)}` : ""}
@@ -72,16 +72,16 @@ async function History() {
                       {priority ? ` · ${priority}` : ""}
                     </p>
                     {entry.reason && (
-                      <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+                      <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                         {entry.reason}
                       </p>
                     )}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[10px] text-[#9AA5A0]">
+                    <p className="text-xs text-[#9AA5A0]">
                       {formatRelative(entry.createdAt)}
                     </p>
-                    <p className="text-[10px] text-[#9AA5A0]">
+                    <p className="text-xs text-[#9AA5A0]">
                       {formatDate(entry.createdAt)}
                     </p>
                   </div>

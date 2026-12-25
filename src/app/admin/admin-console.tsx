@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { LocationPicker } from "@/components/location-picker";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/listings";
 
@@ -25,6 +26,8 @@ type Pending = {
   neighborhood: string;
   propertyType: string;
   rentRwf: number;
+  accommodationMode?: string;
+  nightlyRateRwf?: number | null;
   landlordName: string;
   landlordPhone: string;
   flagged: boolean;
@@ -357,7 +360,7 @@ export function AdminConsole({
               key={item.label}
               className="rounded-xl border border-border bg-white p-3  "
             >
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {item.label}
               </p>
               <p className="text-lg font-bold text-ink ">
@@ -414,7 +417,7 @@ export function AdminConsole({
           <div key={pickerKey}>
             <LocationPicker
               fieldClass={field}
-              labelClass="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted"
+              labelClass="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
             />
           </div>
           <select name="propertyType" required className={field}>
@@ -491,13 +494,17 @@ export function AdminConsole({
               <p className="font-semibold text-ink ">
                 {p.title}
               </p>
-              <p className="text-xs text-muted">
-                {p.neighborhood}  -  {propertyTypeLabel(p.propertyType)}  -{" "}
-                {p.rentRwf.toLocaleString("en-US")} RWF  -  {p.landlordName} (
-                {p.landlordPhone})
+              <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                <span>{p.neighborhood}  -  {propertyTypeLabel(p.propertyType)}  -{" "}
+                {(p.accommodationMode === "short_stay" && p.nightlyRateRwf != null
+                  ? p.nightlyRateRwf
+                  : p.rentRwf).toLocaleString("en-US")} RWF{" "}
+                / {p.accommodationMode === "short_stay" ? "night" : "month"}  -  {p.landlordName} (
+                {p.landlordPhone})</span>
+                <AccommodationBadge mode={p.accommodationMode} />
               </p>
               {p.flagged && (
-                <p className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800  ">
+                <p className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800  ">
                   Flagged: {p.flagReason ?? "review carefully"}
                 </p>
               )}
@@ -545,17 +552,17 @@ export function AdminConsole({
                     {l.neighborhood} - {l.status}
                     {l.isFeatured ? " - featured" : ""} - {l.viewCount} views
                   </p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     Identity {l.identityVerifiedAt ? "checked" : "not checked"} /
                     property {l.propertyVerifiedAt ? "checked" : "not checked"}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-secondary  ">
+                <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-secondary  ">
                   {l.status}
                 </span>
               </div>
               {l.moderationNote && (
-                <p className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-800  ">
+                <p className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800  ">
                   Correction note: {l.moderationNote}
                 </p>
               )}
@@ -721,7 +728,7 @@ export function AdminConsole({
                 <p className="font-semibold text-ink ">
                   {row.action}
                 </p>
-                <p className="text-[11px] text-muted">
+                <p className="text-xs text-muted">
                   {new Date(row.createdAt).toLocaleString("en-GB")}
                 </p>
               </div>
@@ -730,7 +737,7 @@ export function AdminConsole({
                 {row.entityId ? ` / ${row.entityId}` : ""}
               </p>
               {row.metadata && (
-                <p className="mt-1 break-all rounded bg-surface-muted p-1.5 font-mono text-[10px] text-muted ">
+                <p className="mt-1 break-all rounded bg-surface-muted p-1.5 font-mono text-xs text-muted ">
                   {row.metadata}
                 </p>
               )}
@@ -815,7 +822,7 @@ export function AdminConsole({
                 className={field}
               />
             </div>
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               An invitation link is generated and shown once. Province/district
               scopes require the official numeric codes. Only a SuperAdmin can
               create administrators.
@@ -1094,14 +1101,14 @@ function RejectControl({
           type="button"
           onClick={() => onReject(note.trim())}
           disabled={busy || note.trim().length < 3}
-          className="inline-flex min-h-11 items-center rounded-md bg-amber-700 px-2.5 text-[11px] font-semibold text-white disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-md bg-amber-700 px-2.5 text-xs font-semibold text-white disabled:opacity-60"
         >
           {busy ? "Saving..." : "Send correction request"}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="inline-flex min-h-11 items-center rounded-md border border-amber-300 px-2.5 text-[11px] font-semibold text-amber-800  "
+          className="inline-flex min-h-11 items-center rounded-md border border-amber-300 px-2.5 text-xs font-semibold text-amber-800  "
         >
           Cancel
         </button>

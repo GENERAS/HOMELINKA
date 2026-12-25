@@ -18,6 +18,13 @@ import {
 import { authorizeListingAction } from "@/lib/landlord-auth";
 import { resolveLocation } from "@/lib/locations-server";
 import { PROPERTY_TYPES } from "@/lib/listings";
+import {
+  isLongTermMode,
+  isShortStayMode,
+  normalizeAccommodationMode,
+  normalizeBookingMode,
+  normalizeShortStayAmenities,
+} from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
 const PROPERTY_VALUES: readonly string[] = PROPERTY_TYPES.map((item) => item.value);
@@ -105,16 +112,36 @@ export async function PATCH(
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
   const propertyType = String(input.propertyType ?? "");
-  const rentRwf = Number(input.rentRwf);
+  const accommodationMode = normalizeAccommodationMode(input.accommodationMode);
+  const shortStay = isShortStayMode(accommodationMode);
+  const longTerm = isLongTermMode(accommodationMode);
+  const rentRwf = longTerm ? Number(input.rentRwf) : 0;
+  const nightlyRateRwf = optionalInteger(input.nightlyRateRwf, 0, 5_000_000);
+  const weeklyRateRwf = optionalInteger(input.weeklyRateRwf, 0, 50_000_000);
+  const cleaningFeeRwf = optionalInteger(input.cleaningFeeRwf, 0, 5_000_000);
+  const maxGuests = optionalInteger(input.maxGuests, 1, 100);
+  const beds = optionalInteger(input.beds, 0, 100);
+  const minStayNights = optionalInteger(input.minStayNights, 1, 365) ?? 1;
+  const checkInTime = optionalText(input.checkInTime, 20);
+  const checkOutTime = optionalText(input.checkOutTime, 20);
+  const shortStayBookingMode = normalizeBookingMode(input.shortStayBookingMode);
+  const shortStayCancellationPolicy = optionalText(input.shortStayCancellationPolicy, 500);
+  const shortStayAmenities = shortStay
+    ? normalizeShortStayAmenities(input.shortStayAmenities)
+    : [];
   const publicDescription = optionalText(
     input.publicDescription,
     MAX_PROPERTY_DESCRIPTION,
   );
   if (
     !PROPERTY_VALUES.includes(propertyType) ||
-    !Number.isInteger(rentRwf) ||
-    rentRwf <= 0 ||
-    rentRwf > 5_000_000 ||
+    (longTerm &&
+      (!Number.isInteger(rentRwf) || rentRwf <= 0 || rentRwf > 5_000_000)) ||
+    (shortStay &&
+      (!nightlyRateRwf ||
+        nightlyRateRwf <= 0 ||
+        !maxGuests ||
+        shortStayAmenities.length === 0)) ||
     !publicDescription ||
     publicDescription.length < 100
   ) {
@@ -173,6 +200,19 @@ export async function PATCH(
       privateToilet: flag(input.privateToilet),
       fencedCompound: flag(input.fencedCompound),
       tiledFloor: flag(input.tiledFloor),
+      accommodationMode,
+      nightlyRateRwf: shortStay ? nightlyRateRwf : null,
+      weeklyRateRwf: shortStay ? weeklyRateRwf : null,
+      cleaningFeeRwf: shortStay ? cleaningFeeRwf : null,
+      maxGuests: shortStay ? maxGuests : null,
+      beds: shortStay ? beds : null,
+      checkInTime: shortStay ? checkInTime : null,
+      checkOutTime: shortStay ? checkOutTime : null,
+      minStayNights: shortStay ? minStayNights : 1,
+      shortStayBookingMode: shortStay ? shortStayBookingMode : "request",
+      shortStayCancellationPolicy: shortStay ? shortStayCancellationPolicy : null,
+      shortStayAmenities,
+      shortStayEnabled: shortStay,
       status: "pending",
       moderationNote: null,
       lastVerifiedAt: new Date(),

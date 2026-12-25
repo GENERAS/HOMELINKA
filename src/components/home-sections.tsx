@@ -1,11 +1,13 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import { getAllDistrictStats, getProvinceStats, titleCase } from "@/lib/areas";
 import { getPropertyTypeCounts } from "@/lib/listing-queries";
 import { PROPERTY_TYPES, PROPERTY_TYPE_DESCRIPTIONS, type PropertyType } from "@/lib/listings";
+import { type BrowsingMode } from "@/lib/short-stay";
 
-function formatCount(count: number) {
-  return count === 1 ? "1 home" : `${count} homes`;
+function formatCount(count: number, mode: BrowsingMode) {
+  const noun = mode === "short_stay" ? "stay" : "home";
+  return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
 }
 
 function SectionHeading({
@@ -38,11 +40,11 @@ function SectionHeading({
   );
 }
 
-export async function HomeSections() {
+export async function HomeSections({ mode = "long_term" }: { mode?: BrowsingMode }) {
   const [provinces, districts, typeCounts] = await Promise.all([
-    getProvinceStats(),
-    getAllDistrictStats(),
-    getPropertyTypeCounts(),
+    getProvinceStats(mode),
+    getAllDistrictStats(mode),
+    getPropertyTypeCounts(mode),
   ]);
 
   const activeProvinces = provinces.filter((province) => province.listingCount > 0);
@@ -75,11 +77,11 @@ export async function HomeSections() {
             {activeTypes.map((type) => (
               <Link
                 key={type.value}
-                href={`/?type=${encodeURIComponent(type.value)}`}
+                 href={`/?type=${encodeURIComponent(type.value)}${mode === "short_stay" ? "&mode=short_stay" : ""}`}
                 className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-secondary shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
               >
                 {type.label}
-                <span className="ml-2 hidden text-[10px] font-medium text-muted sm:inline">
+                <span className="ml-2 hidden text-xs font-medium text-muted sm:inline">
                   {PROPERTY_TYPE_DESCRIPTIONS[type.value as PropertyType]}
                 </span>
               </Link>
@@ -99,7 +101,7 @@ export async function HomeSections() {
                 className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-sm font-bold text-ink shadow-card transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-dropdown"
               >
                 <span className="truncate">{titleCase(province.name)}</span>
-                <span className="shrink-0 text-xs font-semibold text-brand-700">{formatCount(province.listingCount)}</span>
+                <span className="shrink-0 text-xs font-semibold text-brand-700">{formatCount(province.listingCount, mode)}</span>
               </Link>
             ))}
           </div>
@@ -139,7 +141,7 @@ export async function HomeSections() {
             { title: "Visit", body: "Inspect the room and agree directly." },
           ].map((step, index) => (
             <li key={step.title} className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-              <span className="text-[11px] font-black uppercase tracking-[0.16em] text-brand-700">0{index + 1}</span>
+              <span className="text-xs font-black uppercase tracking-[0.16em] text-brand-700">0{index + 1}</span>
               <h3 className="mt-1 text-base font-black tracking-tight text-ink">{step.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-secondary">{step.body}</p>
             </li>

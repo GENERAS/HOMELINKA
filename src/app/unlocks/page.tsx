@@ -1,4 +1,4 @@
-﻿import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -220,12 +220,12 @@ async function UnlocksContent() {
                             <td className="py-2 pr-3 text-secondary">{formatDate(tx.createdAt)}</td>
                             <td className="py-2 pr-3 text-ink">
                               <p className="font-medium">{BILLING_PURPOSE_LABELS[tx.purpose] ?? tx.purpose}</p>
-                              <p className="text-[11px] text-muted">{tx.productKey ?? "—"}</p>
+                              <p className="text-xs text-muted">{tx.productKey ?? ""}</p>
                             </td>
                             <td className="py-2 pr-3 text-ink">{tx.amountRwf.toLocaleString("en-US")} RWF</td>
                             <td className="py-2 pr-3 text-secondary">
                               <p>{BILLING_STATUS_LABELS[tx.status] ?? tx.status}</p>
-                              <p className="text-[11px] text-muted">{tx.paymentMethod ? (PAYMENT_LABELS[tx.paymentMethod] ?? tx.paymentMethod) : "—"}</p>
+                              <p className="text-xs text-muted">{tx.paymentMethod ? (PAYMENT_LABELS[tx.paymentMethod] ?? tx.paymentMethod) : ""}</p>
                             </td>
                             <td className="py-2">
                               {tx.reference ? (
@@ -233,7 +233,7 @@ async function UnlocksContent() {
                                   View
                                 </Link>
                               ) : (
-                                <span className="text-muted">—</span>
+                                <span className="text-muted"></span>
                               )}
                             </td>
                           </tr>
@@ -256,7 +256,7 @@ async function UnlocksContent() {
                           <p className="text-muted">{formatDate(entry.createdAt)}</p>
                         </div>
                         <p className="mt-1 text-secondary">{entry.reason.replaceAll("_", " ")}</p>
-                        <p className="mt-1 text-muted">Balance after: {entry.balanceAfter ?? "—"}</p>
+                        <p className="mt-1 text-muted">Balance after: {entry.balanceAfter ?? ""}</p>
                       </li>
                     ))}
                   </ul>
@@ -315,7 +315,7 @@ async function UnlocksContent() {
                     </div>
                     <span
                       className={
-                        "rounded-full px-2.5 py-1 text-[11px] font-semibold " +
+                        "rounded-full px-2.5 py-1 text-xs font-semibold " +
                         (unavailable
                           ? "bg-amber-50 text-amber-700  "
                           : "bg-brand-50 text-brand-600  ")

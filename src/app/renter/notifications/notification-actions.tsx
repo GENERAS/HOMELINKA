@@ -23,7 +23,7 @@ export function MarkAllRead() {
           setBusy(false);
         }
       }}
-      className="min-h-9 rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+      className="min-h-9 rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
     >
       {busy ? "Marking…" : "Mark all read"}
     </button>

@@ -109,7 +109,7 @@ export function PropertyPhotoCarousel({
               >
                 <span
                   className={
-                    "block h-1.5 w-1.5 rounded-full shadow-sm " +
+                    "block h-2 w-2 rounded-full shadow-sm " +
                     (photoIndex === index ? "bg-white" : "bg-white/60")
                   }
                 />

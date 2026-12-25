@@ -13,7 +13,7 @@ function SignedOut() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#F7F8F7] px-4">
       <div className="w-full max-w-md rounded-2xl border border-[#E5EAE7] bg-white p-6 shadow-sm">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Renter dashboard
         </p>
         <h1 className="mt-2 text-2xl font-black text-[#26332F]">

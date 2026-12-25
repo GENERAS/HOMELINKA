@@ -64,6 +64,8 @@ export async function GET(req: Request) {
       savedAt: savedProperties.createdAt,
       currentTitle: listings.title,
       currentRent: listings.rentRwf,
+      currentNightlyRate: listings.nightlyRateRwf,
+      currentAccommodationMode: listings.accommodationMode,
       currentStatus: listings.status,
       currentVillage: listings.villageName,
       currentSector: listings.sectorName,

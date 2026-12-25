@@ -56,7 +56,7 @@ async function Queue({
         actions={
           <Link
             href="/verification/assignments"
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
           >
             My assignments
           </Link>
@@ -94,7 +94,7 @@ async function Queue({
           </form>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#78847F]">
+        <div className="flex items-center justify-between text-xs text-[#78847F]">
           <p>
             {rows.length === 0
               ? "No cases match this view."

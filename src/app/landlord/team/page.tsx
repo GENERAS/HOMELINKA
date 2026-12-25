@@ -131,7 +131,7 @@ async function TeamPage() {
   return (
     <main className="mx-auto w-full max-w-[1200px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Management
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -194,13 +194,13 @@ async function TeamPage() {
                     {ACTIVITY_LABELS[entry.action] ??
                       entry.action.replaceAll(/[._]/g, " ")}
                   </p>
-                  <p className="text-[10px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     {entry.actorId
                       ? (nameById.get(entry.actorId) ?? "Team member")
                       : "System"}
                   </p>
                 </div>
-                <time className="shrink-0 text-[10px] text-[#9AA5A0]">
+                <time className="shrink-0 text-xs text-[#9AA5A0]">
                   {formatDate(entry.createdAt, true)}
                 </time>
               </li>

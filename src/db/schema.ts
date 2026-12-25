@@ -4,6 +4,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -25,6 +26,41 @@ export const listingStatusEnum = pgEnum("listing_status", [
   "confirmation_required",
   "rented",
   "expired",
+]);
+
+export const accommodationModeEnum = pgEnum("accommodation_mode", [
+  "long_term",
+  "short_stay",
+  "both",
+]);
+
+export const shortStayBookingModeEnum = pgEnum("short_stay_booking_mode", [
+  "request",
+  "instant",
+]);
+
+export const shortStayBookingStatusEnum = pgEnum("short_stay_booking_status", [
+  "pending_host_approval",
+  "awaiting_payment",
+  "payment_pending",
+  "confirmed",
+  "checked_in",
+  "completed",
+  "rejected",
+  "expired",
+  "cancelled",
+  "refund_pending",
+  "refunded",
+  "disputed",
+]);
+
+export const shortStayPaymentStatusEnum = pgEnum("short_stay_payment_status", [
+  "not_required",
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+  "partially_refunded",
 ]);
 
 export const paymentMethodEnum = pgEnum("payment_method", [
@@ -354,6 +390,25 @@ export const listings = pgTable("listings", {
   }),
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   rentedAt: timestamp("rented_at", { withTimezone: true }),
+  accommodationMode: accommodationModeEnum("accommodation_mode")
+    .notNull()
+    .default("long_term"),
+  nightlyRateRwf: integer("nightly_rate_rwf"),
+  weeklyRateRwf: integer("weekly_rate_rwf"),
+  cleaningFeeRwf: integer("cleaning_fee_rwf"),
+  maxGuests: integer("max_guests"),
+  beds: integer("beds"),
+  checkInTime: text("check_in_time"),
+  checkOutTime: text("check_out_time"),
+  minStayNights: integer("min_stay_nights").default(1),
+  shortStayBookingMode: shortStayBookingModeEnum("short_stay_booking_mode")
+    .default("request"),
+  shortStayCancellationPolicy: text("short_stay_cancellation_policy"),
+  shortStayAmenities: jsonb("short_stay_amenities")
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  shortStayEnabled: boolean("short_stay_enabled").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -372,6 +427,7 @@ export const listings = pgTable("listings", {
       table.createdAt,
     ),
     index("listings_rent_idx").on(table.rentRwf),
+    index("listings_mode_idx").on(table.accommodationMode, table.status),
     index("listings_landlord_phone_idx").on(table.landlordPhone),
     index("listings_landlord_user_idx").on(table.landlordUserId),
     index("listings_organization_idx").on(table.organizationId),

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -147,7 +147,7 @@ export default function LandlordOnboardingPage() {
                 </select>
               </label>
             </div>
-            <label className="flex items-start gap-2 rounded-lg border border-[#E5EAE7] bg-[#FAFBFA] p-3 text-[11px] text-[#5C6964]">
+            <label className="flex items-start gap-2 rounded-lg border border-[#E5EAE7] bg-[#FAFBFA] p-3 text-xs text-[#5C6964]">
               <input name="termsAccepted" type="checkbox" required className="mt-0.5" />
               <span>
                 I accept the landlord terms, listing rules and privacy notice. I
@@ -173,7 +173,7 @@ export default function LandlordOnboardingPage() {
             </button>
           </form>
         </div>
-        <p className="mt-3 text-center text-[11px] text-[#9AA5A0]">
+        <p className="mt-3 text-center text-xs text-[#9AA5A0]">
           You can update these details later from your account.
         </p>
       </div>

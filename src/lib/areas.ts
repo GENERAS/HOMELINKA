@@ -2,7 +2,12 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { districts, listings, provinces, sectors } from "@/db/schema";
+import { marketFilter, type BrowsingMode } from "./market";
 import { countPublicListings, findPublicListings, PUBLIC_STATUSES } from "./listing-queries";
+
+function publicJoin(mode: BrowsingMode, base: SQL): SQL {
+  return and(base, inArray(listings.status, [...PUBLIC_STATUSES]), marketFilter(mode))!;
+}
 
 export function titleCase(value: string): string {
   return value
@@ -109,7 +114,7 @@ export type AreaStat = {
   listingCount: number;
 };
 
-export async function getProvinceStats(): Promise<AreaStat[]> {
+export async function getProvinceStats(mode: BrowsingMode = "long_term"): Promise<AreaStat[]> {
   return db
     .select({
       code: provinces.code,
@@ -120,10 +125,7 @@ export async function getProvinceStats(): Promise<AreaStat[]> {
     .from(provinces)
     .leftJoin(
       listings,
-      and(
-        eq(listings.provinceCode, provinces.code),
-        inArray(listings.status, [...PUBLIC_STATUSES]),
-      ),
+      publicJoin(mode, eq(listings.provinceCode, provinces.code)),
     )
     .groupBy(provinces.code, provinces.name, provinces.slug)
     .orderBy(asc(provinces.name));
@@ -131,7 +133,7 @@ export async function getProvinceStats(): Promise<AreaStat[]> {
 
 export type DistrictStat = AreaStat & { provinceCode: number };
 
-export async function getAllDistrictStats(): Promise<DistrictStat[]> {
+export async function getAllDistrictStats(mode: BrowsingMode = "long_term"): Promise<DistrictStat[]> {
   return db
     .select({
       provinceCode: districts.provinceCode,
@@ -143,10 +145,7 @@ export async function getAllDistrictStats(): Promise<DistrictStat[]> {
     .from(districts)
     .leftJoin(
       listings,
-      and(
-        eq(listings.districtCode, districts.code),
-        inArray(listings.status, [...PUBLIC_STATUSES]),
-      ),
+      publicJoin(mode, eq(listings.districtCode, districts.code)),
     )
     .groupBy(
       districts.provinceCode,
@@ -157,7 +156,7 @@ export async function getAllDistrictStats(): Promise<DistrictStat[]> {
     .orderBy(asc(districts.name));
 }
 
-export async function getDistrictStats(provinceCode: number): Promise<AreaStat[]> {
+export async function getDistrictStats(provinceCode: number, mode: BrowsingMode = "long_term"): Promise<AreaStat[]> {
   return db
     .select({
       code: districts.code,
@@ -168,10 +167,7 @@ export async function getDistrictStats(provinceCode: number): Promise<AreaStat[]
     .from(districts)
     .leftJoin(
       listings,
-      and(
-        eq(listings.districtCode, districts.code),
-        inArray(listings.status, [...PUBLIC_STATUSES]),
-      ),
+      publicJoin(mode, eq(listings.districtCode, districts.code)),
     )
     .where(eq(districts.provinceCode, provinceCode))
     .groupBy(districts.code, districts.name, districts.slug)
@@ -189,8 +185,8 @@ export type AreaPreviews = {
   districts: Record<number, AreaPreview>;
 };
 
-export async function getAreaPreviews(limit = 400): Promise<AreaPreviews> {
-  const rows = await findPublicListings([], limit, [
+export async function getAreaPreviews(limit = 400, mode: BrowsingMode = "long_term"): Promise<AreaPreviews> {
+  const rows = await findPublicListings([marketFilter(mode)], limit, [
     sql`${listings.isFeatured} desc`,
     sql`${listings.lastVerifiedAt} desc nulls last`,
     desc(listings.createdAt),
@@ -201,7 +197,7 @@ export async function getAreaPreviews(limit = 400): Promise<AreaPreviews> {
     const preview: AreaPreview = {
       imageUrl: listing.media[0]?.secureUrl ?? null,
       listingId: listing.id,
-      rentRwf: listing.rentRwf,
+      rentRwf: mode === "short_stay" ? (listing.nightlyRateRwf ?? listing.rentRwf) : listing.rentRwf,
     };
     if (listing.provinceCode != null && !result.provinces[listing.provinceCode]) {
       result.provinces[listing.provinceCode] = preview;
@@ -217,7 +213,7 @@ export async function getAreaPreviews(limit = 400): Promise<AreaPreviews> {
   return result;
 }
 
-export async function getSectorStats(districtCode: number): Promise<AreaStat[]> {
+export async function getSectorStats(districtCode: number, mode: BrowsingMode = "long_term"): Promise<AreaStat[]> {
   return db
     .select({
       code: sectors.code,
@@ -228,10 +224,7 @@ export async function getSectorStats(districtCode: number): Promise<AreaStat[]> 
     .from(sectors)
     .leftJoin(
       listings,
-      and(
-        eq(listings.sectorCode, sectors.code),
-        inArray(listings.status, [...PUBLIC_STATUSES]),
-      ),
+      publicJoin(mode, eq(listings.sectorCode, sectors.code)),
     )
     .where(eq(sectors.districtCode, districtCode))
     .groupBy(sectors.code, sectors.name, sectors.slug)
@@ -243,8 +236,12 @@ export async function getAreaListings(options: {
   districtCode?: number;
   sectorCode?: string;
   limit?: number;
+  mode?: BrowsingMode;
 }): Promise<{ items: Awaited<ReturnType<typeof findPublicListings>>; total: number }> {
-  const filters: SQL[] = [eq(listings.provinceCode, options.provinceCode)];
+  const filters: SQL[] = [
+    marketFilter(options.mode ?? "long_term"),
+    eq(listings.provinceCode, options.provinceCode),
+  ];
   if (options.districtCode != null) {
     filters.push(eq(listings.districtCode, options.districtCode));
   }

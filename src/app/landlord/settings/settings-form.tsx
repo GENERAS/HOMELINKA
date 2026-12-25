@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const FIELD =
   "min-h-10 w-full rounded-lg border border-[#D7DEDA] px-3 py-2 text-sm outline-none focus:border-[#087E73]";
-const LABEL = "text-[11px] font-bold text-[#5C6964]";
+const LABEL = "text-xs font-bold text-[#5C6964]";
 
 export function SettingsForm({
   fullName,

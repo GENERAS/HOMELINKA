@@ -146,7 +146,7 @@ export default async function ContactUnlocksPage() {
                       >
                         {item.title}
                       </Link>
-                      <p className="truncate text-[11px] text-[#78847F]">{area}</p>
+                      <p className="truncate text-xs text-[#78847F]">{area}</p>
                     </div>
                     <Badge tone={STATUS_TONE[item.listingStatus] ?? "gray"}>
                       {item.listingStatus.replaceAll("_", " ")}
@@ -154,7 +154,7 @@ export default async function ContactUnlocksPage() {
                   </div>
 
                   <div className="mt-3 rounded-xl bg-[#F7F8F7] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       Landlord
                     </p>
                     <p className="text-sm font-bold text-[#26332F]">
@@ -164,7 +164,7 @@ export default async function ContactUnlocksPage() {
                       {item.landlordPhone}
                     </p>
                     {item.directions && (
-                      <p className="mt-1 whitespace-pre-line text-[11px] leading-5 text-[#5C6964]">
+                      <p className="mt-1 whitespace-pre-line text-xs leading-5 text-[#5C6964]">
                         {item.directions}
                       </p>
                     )}
@@ -191,12 +191,12 @@ export default async function ContactUnlocksPage() {
                     >
                       Report issue
                     </Link>
-                    <span className="ml-auto text-[10px] text-[#9AA5A0]">
+                    <span className="ml-auto text-xs text-[#9AA5A0]">
                       {formatRwf(item.amountRwf)} ·{" "}
                       {PAYMENT_LABELS[item.paymentMethod] ?? item.paymentMethod}
                     </span>
                   </div>
-                  <p className="mt-2 text-[10px] text-[#9AA5A0]">
+                  <p className="mt-2 text-xs text-[#9AA5A0]">
                     Unlocked {formatDate(item.paidAt ?? item.unlockedAt)}
                     {item.reference ? ` · Ref ${item.reference}` : ""}
                   </p>

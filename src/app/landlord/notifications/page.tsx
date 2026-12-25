@@ -37,7 +37,7 @@ async function NotificationsPage() {
     <main className="mx-auto w-full max-w-[900px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Management
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -69,7 +69,7 @@ async function NotificationsPage() {
                 <h2 className="text-sm font-black text-[#26332F]">
                   {item.title}
                 </h2>
-                <time className="text-[10px] text-[#9AA5A0]">
+                <time className="text-xs text-[#9AA5A0]">
                   {formatDate(item.createdAt, true)}
                 </time>
               </div>

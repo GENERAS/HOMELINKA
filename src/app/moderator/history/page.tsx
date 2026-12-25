@@ -72,7 +72,7 @@ export default async function ModeratorHistoryPage({
         title="Decision history"
         description="A record of listing decisions and report actions in your area. Every decision is attributed and timestamped."
         actions={
-          <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964]">
+          <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964]">
             {scopeLabel(session)}
           </span>
         }
@@ -120,16 +120,16 @@ export default async function ModeratorHistoryPage({
                           </p>
                           <Badge tone="gray">{row.actorRole ?? "staff"}</Badge>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#78847F]">
+                        <p className="mt-0.5 text-xs text-[#78847F]">
                           {row.actor} · {formatRelative(row.createdAt)}
                         </p>
                       </div>
-                      <span className="text-[10px] text-[#9AA5A0]">
+                      <span className="text-xs text-[#9AA5A0]">
                         {formatDate(row.createdAt, true)}
                       </span>
                     </div>
                     {(reason || note) && (
-                      <p className="mt-2 rounded-lg bg-[#F7F8F7] px-3 py-2 text-[11px] leading-5 text-[#5C6964]">
+                      <p className="mt-2 rounded-lg bg-[#F7F8F7] px-3 py-2 text-xs leading-5 text-[#5C6964]">
                         {reason && (
                           <span className="font-semibold capitalize">
                             {reason.replaceAll("_", " ")}
@@ -142,7 +142,7 @@ export default async function ModeratorHistoryPage({
                     {row.entityType === "listing" && row.entityId && (
                       <Link
                         href={`/moderator/listings/${row.entityId}`}
-                        className="mt-2 inline-flex text-[11px] font-bold text-[#087E73] hover:underline"
+                        className="mt-2 inline-flex text-xs font-bold text-[#087E73] hover:underline"
                       >
                         View listing
                       </Link>

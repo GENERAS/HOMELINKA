@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import Link from "next/link";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { db } from "@/db";
 import { listingMedia } from "@/db/schema";
 import {
@@ -203,7 +204,7 @@ export default async function ModeratorQueuePage({
                         className="h-24 w-28 shrink-0 rounded-xl border border-[#E5EAE7] object-cover sm:h-28 sm:w-36"
                       />
                     ) : (
-                      <div className="grid h-24 w-28 shrink-0 place-items-center rounded-xl border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-[10px] font-bold text-[#9AA5A0] sm:h-28 sm:w-36">
+                      <div className="grid h-24 w-28 shrink-0 place-items-center rounded-xl border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-xs font-bold text-[#9AA5A0] sm:h-28 sm:w-36">
                         No photo
                       </div>
                     )}
@@ -211,7 +212,7 @@ export default async function ModeratorQueuePage({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                             {listingReference(listing.id)} ·{" "}
                             {ageInHours(listing.createdAt)}h old
                           </p>
@@ -245,17 +246,18 @@ export default async function ModeratorQueuePage({
                         </div>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#78847F]">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#78847F]">
                         <span className="font-bold text-[#26332F]">
                           {formatRwf(listing.rentRwf)}
                         </span>
+                        <AccommodationBadge mode={listing.accommodationMode} />
                         <span>{listing.mediaCount} photo(s)</span>
                         <span>{listing.landlordName}</span>
                         <span>{listing.propertyType.replaceAll("_", " ")}</span>
                       </div>
 
                       {listing.moderationCase?.assignedName && (
-                        <p className="mt-1 text-[11px] text-[#78847F]">
+                        <p className="mt-1 text-xs text-[#78847F]">
                           Assigned to {listing.moderationCase.assignedName}
                         </p>
                       )}
@@ -263,7 +265,7 @@ export default async function ModeratorQueuePage({
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Link
                           href={`/moderator/listings/${listing.id}`}
-                          className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+                          className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
                         >
                           {permissions.canApprove ? "Review listing" : "View details"}
                         </Link>

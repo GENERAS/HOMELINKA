@@ -53,14 +53,14 @@ export function SupportClaimButton({
 
   if (assignedToMe) {
     return (
-      <span className="text-[11px] font-bold text-[#087E73]">
+      <span className="text-xs font-bold text-[#087E73]">
         Assigned to you
       </span>
     );
   }
   if (assignedToOther) {
     return (
-      <span className="text-[11px] text-[#78847F]">
+      <span className="text-xs text-[#78847F]">
         Assigned to {assignedName ?? "another agent"}
       </span>
     );
@@ -89,11 +89,11 @@ export function SupportClaimButton({
         type="button"
         onClick={() => void claim()}
         disabled={pending}
-        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
       >
         {pending ? "Claiming..." : "Claim"}
       </button>
-      {error && <span className="text-[10px] text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );
 }
@@ -193,7 +193,7 @@ export function SupportTicketActions({
             type="button"
             onClick={() => void run("claim", "claim", {})}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending === "claim" ? "Claiming..." : "Start review"}
           </button>
@@ -203,13 +203,13 @@ export function SupportTicketActions({
             type="button"
             onClick={() => void run("release", "release", {})}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending === "release" ? "Releasing..." : "Release"}
           </button>
         )}
         {assignedToOther && (
-          <span className="inline-flex min-h-9 items-center rounded-lg bg-[#F7F8F7] px-3 text-[11px] font-bold text-[#5C6964]">
+          <span className="inline-flex min-h-9 items-center rounded-lg bg-[#F7F8F7] px-3 text-xs font-bold text-[#5C6964]">
             Assigned to {assignedName ?? "another agent"}
           </span>
         )}
@@ -221,7 +221,7 @@ export function SupportTicketActions({
               setStatusNote("");
             }}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#BBD3F3] bg-[#EAF1FB] px-3 text-[11px] font-bold text-[#22548A] hover:bg-[#DDE9F8] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#BBD3F3] bg-[#EAF1FB] px-3 text-xs font-bold text-[#22548A] hover:bg-[#DDE9F8] disabled:opacity-60"
           >
             Waiting on requester
           </button>
@@ -234,7 +234,7 @@ export function SupportTicketActions({
               setStatusNote("");
             }}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
           >
             Resolve
           </button>
@@ -247,7 +247,7 @@ export function SupportTicketActions({
               setStatusNote("");
             }}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             Close
           </button>
@@ -260,7 +260,7 @@ export function SupportTicketActions({
               setStatusNote("");
             }}
             disabled={pending !== null}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
           >
             Reopen
           </button>
@@ -289,7 +289,7 @@ export function SupportTicketActions({
               type="button"
               onClick={() => void applyStatus()}
               disabled={pending !== null || !noteReady}
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
             >
               {pending === "status" ? "Saving..." : "Confirm"}
             </button>
@@ -297,7 +297,7 @@ export function SupportTicketActions({
               type="button"
               onClick={() => setStatusMode(null)}
               disabled={pending !== null}
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] disabled:opacity-60"
             >
               Cancel
             </button>
@@ -311,7 +311,7 @@ export function SupportTicketActions({
             <p className="text-xs font-bold text-[#26332F]">
               {internal ? "Internal note" : "Reply to requester"}
             </p>
-            <label className="flex items-center gap-1.5 text-[10px] font-bold text-[#78847F]">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-[#78847F]">
               <input
                 type="checkbox"
                 checked={internal}
@@ -334,14 +334,14 @@ export function SupportTicketActions({
             }
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] text-[#9AA5A0]">
+            <span className="text-xs text-[#9AA5A0]">
               {message.length}/4000
             </span>
             <button
               type="button"
               onClick={() => void sendReply()}
               disabled={pending !== null || message.trim().length === 0}
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
             >
               {pending === "reply"
                 ? "Sending..."
@@ -357,13 +357,13 @@ export function SupportTicketActions({
         <div className="grid gap-3 rounded-xl border border-[#E5EAE7] bg-white p-3 sm:grid-cols-2">
           {canAssign && staffOptions.length > 0 && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 Assign ticket
               </p>
               <select
                 value={assignee}
                 onChange={(event) => setAssignee(event.target.value)}
-                className="mt-1 min-h-9 w-full rounded-lg border border-[#D9E2DD] bg-white px-2 text-[11px] font-semibold text-[#26332F] outline-none focus:border-[#087E73]"
+                className="mt-1 min-h-9 w-full rounded-lg border border-[#D9E2DD] bg-white px-2 text-xs font-semibold text-[#26332F] outline-none focus:border-[#087E73]"
               >
                 <option value="">Unassigned</option>
                 {staffOptions.map((member) => (
@@ -380,7 +380,7 @@ export function SupportTicketActions({
                   })
                 }
                 disabled={pending !== null}
-                className="mt-2 inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+                className="mt-2 inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
               >
                 {pending === "assign" ? "Saving..." : "Save assignee"}
               </button>
@@ -388,13 +388,13 @@ export function SupportTicketActions({
           )}
           {(canAssign || canResolve) && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                 Priority
               </p>
               <select
                 value={priorityValue}
                 onChange={(event) => setPriorityValue(event.target.value)}
-                className="mt-1 min-h-9 w-full rounded-lg border border-[#D9E2DD] bg-white px-2 text-[11px] font-semibold text-[#26332F] outline-none focus:border-[#087E73]"
+                className="mt-1 min-h-9 w-full rounded-lg border border-[#D9E2DD] bg-white px-2 text-xs font-semibold text-[#26332F] outline-none focus:border-[#087E73]"
               >
                 {["low", "normal", "high", "urgent"].map((value) => (
                   <option key={value} value={value}>
@@ -410,7 +410,7 @@ export function SupportTicketActions({
                   })
                 }
                 disabled={pending !== null}
-                className="mt-2 inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+                className="mt-2 inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
               >
                 {pending === "priority" ? "Saving..." : "Save priority"}
               </button>
@@ -420,7 +420,7 @@ export function SupportTicketActions({
       )}
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
           {error}
         </p>
       )}

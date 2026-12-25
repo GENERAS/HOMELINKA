@@ -96,7 +96,7 @@ export default async function RenterSecurityPage() {
               SIM.
             </li>
           </ul>
-          <p className="mt-3 rounded-xl bg-[#F7F8F7] p-3 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-3 rounded-xl bg-[#F7F8F7] p-3 text-xs leading-5 text-[#78847F]">
             To change your phone number or report suspicious activity, use{" "}
             <Link
               href="/renter/reports"

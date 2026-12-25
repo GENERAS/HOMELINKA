@@ -38,13 +38,13 @@ async function Overview() {
           <>
             <Link
               href="/support/guidelines"
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73]"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73]"
             >
               Playbook
             </Link>
             <Link
               href="/support/queue"
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
             >
               Open ticket queue
             </Link>
@@ -81,13 +81,13 @@ async function Overview() {
               <div className="flex items-center justify-between gap-2 border-b border-[#F1F4F2] px-4 py-3">
                 <div>
                   <h2 className="text-sm font-black text-[#26332F]">Priority queue</h2>
-                  <p className="text-[11px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     Urgent and high-priority tickets first, then SLA due time.
                   </p>
                 </div>
                 <Link
                   href="/support/queue"
-                  className="text-[11px] font-bold text-[#087E73] hover:underline"
+                  className="text-xs font-bold text-[#087E73] hover:underline"
                 >
                   View all
                 </Link>
@@ -118,13 +118,13 @@ async function Overview() {
               <div className="flex items-center justify-between gap-2 border-b border-[#F1F4F2] px-4 py-3">
                 <div>
                   <h2 className="text-sm font-black text-[#26332F]">Recent support activity</h2>
-                  <p className="text-[11px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     Replies, assignments, priority changes, and resolutions.
                   </p>
                 </div>
                 <Link
                   href="/support/history"
-                  className="text-[11px] font-bold text-[#087E73] hover:underline"
+                  className="text-xs font-bold text-[#087E73] hover:underline"
                 >
                   Full history
                 </Link>
@@ -144,11 +144,11 @@ async function Overview() {
                         <p className="truncate text-xs font-bold text-[#26332F]">
                           {supportActionLabel(entry.action)}
                         </p>
-                        <span className="shrink-0 text-[10px] text-[#9AA5A0]">
+                        <span className="shrink-0 text-xs text-[#9AA5A0]">
                           {formatRelative(entry.createdAt)}
                         </span>
                       </div>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {entry.actor}
                         {entry.actorRole ? ` · ${entry.actorRole}` : ""}
                         {entry.reason ? ` · ${entry.reason}` : ""}
@@ -167,7 +167,7 @@ async function Overview() {
                 <Badge tone="teal">{summary.assignedToMe}</Badge>
               </div>
               {assignments.length === 0 ? (
-                <p className="mt-2 text-[11px] leading-5 text-[#78847F]">
+                <p className="mt-2 text-xs leading-5 text-[#78847F]">
                   Claim a ticket from the queue to keep your active workload visible.
                 </p>
               ) : (
@@ -181,7 +181,7 @@ async function Overview() {
                         <p className="truncate text-xs font-bold text-[#26332F]">
                           {row.subject}
                         </p>
-                        <p className="text-[10px] text-[#9AA5A0]">
+                        <p className="text-xs text-[#9AA5A0]">
                           {row.ticketNumber} · {row.priority}
                         </p>
                       </Link>
@@ -193,7 +193,7 @@ async function Overview() {
 
             <Card>
               <h2 className="text-sm font-black text-[#26332F]">Response standard</h2>
-              <ul className="mt-2 space-y-2 text-[11px] leading-5 text-[#5C6964]">
+              <ul className="mt-2 space-y-2 text-xs leading-5 text-[#5C6964]">
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#087E73]" />
                   Acknowledge payment and appeal tickets quickly; they carry a shorter fuse.
@@ -209,7 +209,7 @@ async function Overview() {
               </ul>
               <Link
                 href="/support/guidelines"
-                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Read support playbook
               </Link>

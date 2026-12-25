@@ -85,7 +85,7 @@ async function ReportQueue({
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                     {reportCategoryLabel(report.category)} ·{" "}
                     {formatRelative(report.createdAt)}
                   </p>
@@ -119,7 +119,7 @@ async function ReportQueue({
                 </div>
               </div>
 
-              <div className="mt-3 grid gap-2 rounded-xl bg-[#F7F8F7] p-3 text-[11px] sm:grid-cols-2">
+              <div className="mt-3 grid gap-2 rounded-xl bg-[#F7F8F7] p-3 text-xs sm:grid-cols-2">
                 <p>
                   <span className="text-[#78847F]">Reason: </span>
                   <span className="font-semibold text-[#26332F]">
@@ -175,7 +175,7 @@ async function ReportQueue({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
                     href={`/moderator/listings/${report.listingId}`}
-                    className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                    className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
                   >
                     View listing
                   </Link>

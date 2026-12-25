@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
+
 import {
   ageInHours,
   formatRelative,
@@ -39,7 +41,7 @@ export default async function ModeratorOverviewPage() {
         description="Work through new property submissions, resolve reported listings and keep the marketplace accurate and trustworthy."
         actions={
           <>
-            <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964]">
+            <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964]">
               {scopeLabel(session)}
             </span>
             <Link
@@ -139,7 +141,7 @@ export default async function ModeratorOverviewPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                           {listingReference(listing.id)} ·{" "}
                           {ageInHours(listing.createdAt)}h old
                         </p>
@@ -156,10 +158,11 @@ export default async function ModeratorOverviewPage() {
                         {moderationStatusLabel(listing.status)}
                       </Badge>
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#78847F]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#78847F]">
                       <span className="font-bold text-[#26332F]">
                         {formatRwf(listing.rentRwf)}
                       </span>
+                      <AccommodationBadge mode={listing.accommodationMode} />
                       <span>{listing.mediaCount} photo(s)</span>
                       <span>{listing.landlordName}</span>
                       {listing.openReports > 0 && (
@@ -202,7 +205,7 @@ export default async function ModeratorOverviewPage() {
                       >
                         {item.listingTitle}
                       </Link>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {item.neighborhood}
                         {item.districtName ? `, ${item.districtName}` : ""}
                       </p>
@@ -238,7 +241,7 @@ export default async function ModeratorOverviewPage() {
                       <p className="text-xs font-bold text-[#26332F]">
                         {moderationActionLabel(row.action)}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#78847F]">
+                      <p className="mt-0.5 text-xs text-[#78847F]">
                         {row.actor} · {formatRelative(row.createdAt)}
                       </p>
                     </li>
@@ -255,7 +258,7 @@ export default async function ModeratorOverviewPage() {
               <h2 className="text-sm font-black text-[#26332F]">
                 Listing outcomes
               </h2>
-              <p className="text-[11px] text-[#78847F]">
+              <p className="text-xs text-[#78847F]">
                 Move from review decision to published, correction, rejection
                 and risk follow-up.
               </p>
@@ -301,7 +304,7 @@ export default async function ModeratorOverviewPage() {
                 className="rounded-xl border border-[#E5EAE7] bg-[#F7F8F7] p-3 transition-colors hover:border-[#087E73] hover:bg-white"
               >
                 <p className="text-xs font-bold text-[#26332F]">{item.label}</p>
-                <p className="mt-0.5 text-[11px] leading-5 text-[#78847F]">
+                <p className="mt-0.5 text-xs leading-5 text-[#78847F]">
                   {item.body}
                 </p>
               </Link>
@@ -333,7 +336,7 @@ export default async function ModeratorOverviewPage() {
                 className="rounded-xl border border-[#E5EAE7] bg-[#F7F8F7] p-3"
               >
                 <p className="text-xs font-bold text-[#26332F]">{item.title}</p>
-                <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+                <p className="mt-1 text-xs leading-5 text-[#78847F]">
                   {item.body}
                 </p>
               </div>

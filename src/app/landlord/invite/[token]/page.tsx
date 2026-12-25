@@ -46,7 +46,7 @@ async function InvitePage({
           />
         </Link>
         <div className="rounded-xl border border-[#E5EAE7] bg-white p-5 shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             HomeLinka for landlords
           </p>
           <h1 className="mt-0.5 text-xl font-black tracking-tight text-[#26332F]">

@@ -131,7 +131,7 @@ export default async function RenterReportsPage({
                         {report.title ?? "Property"}
                       </p>
                     )}
-                    <p className="text-[11px] text-[#78847F]">
+                    <p className="text-xs text-[#78847F]">
                       {reportCategoryLabel(report.category)} ·{" "}
                       {formatRelative(report.createdAt)}
                     </p>
@@ -158,18 +158,18 @@ export default async function RenterReportsPage({
                     href={report.evidence}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-block text-[11px] font-bold text-[#087E73] underline"
+                    className="mt-1 inline-block text-xs font-bold text-[#087E73] underline"
                   >
                     View evidence
                   </a>
                 )}
                 {report.resolutionNote && (
-                  <p className="mt-2 rounded-lg bg-[#E8F5F2] px-3 py-2 text-[11px] text-[#05584F]">
+                  <p className="mt-2 rounded-lg bg-[#E8F5F2] px-3 py-2 text-xs text-[#05584F]">
                     <span className="font-bold">Resolution:</span>{" "}
                     {report.resolutionNote}
                   </p>
                 )}
-                <p className="mt-2 text-[10px] text-[#9AA5A0]">
+                <p className="mt-2 text-xs text-[#9AA5A0]">
                   Submitted {formatDate(report.createdAt)}
                   {report.resolvedAt
                     ? ` · Resolved ${formatDate(report.resolvedAt)}`

@@ -44,6 +44,8 @@ export type ListingRow = {
   status: string;
   propertyType: string;
   rentRwf: number;
+  accommodationMode?: string;
+  nightlyRateRwf?: number | null;
   landlordName: string;
   landlordPhone: string;
   landlordUserId: string | null;

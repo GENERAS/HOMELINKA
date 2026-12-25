@@ -12,6 +12,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { db } from "@/db";
 import { listingMedia, listings } from "@/db/schema";
 import { getAccessibleListings } from "@/lib/landlord-auth";
@@ -25,6 +26,7 @@ import {
   listingReferencePrefix,
 } from "@/lib/landlord";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/listings";
+import { displayPrice } from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
 import {
@@ -113,6 +115,9 @@ async function MyProperties({
             propertyType: listings.propertyType,
             status: listings.status,
             rentRwf: listings.rentRwf,
+            accommodationMode: listings.accommodationMode,
+            nightlyRateRwf: listings.nightlyRateRwf,
+            weeklyRateRwf: listings.weeklyRateRwf,
             viewCount: listings.viewCount,
             expiresAt: listings.expiresAt,
             moderationNote: listings.moderationNote,
@@ -193,7 +198,7 @@ async function MyProperties({
     <main className="mx-auto w-full max-w-[1200px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Properties
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -256,7 +261,7 @@ async function MyProperties({
           <Link
             href={filterQuery({ q })}
             className={
-              "rounded-full border px-2.5 py-1 text-[11px] font-semibold " +
+              "rounded-full border px-2.5 py-1 text-xs font-semibold " +
               (!status
                 ? "border-[#087E73] bg-[#E8F5F2] text-[#05584F]"
                 : "border-[#E5EAE7] text-[#78847F] hover:bg-[#F7F8F7]")
@@ -272,7 +277,7 @@ async function MyProperties({
                 key={value}
                 href={filterQuery({ q, type, status: value })}
                 className={
-                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold " +
+                  "rounded-full border px-2.5 py-1 text-xs font-semibold " +
                   (status === value
                     ? "border-[#087E73] bg-[#E8F5F2] text-[#05584F]"
                     : "border-[#E5EAE7] text-[#78847F] hover:bg-[#F7F8F7]")
@@ -336,7 +341,7 @@ async function MyProperties({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#9AA5A0]">
+                    <div className="flex h-full items-center justify-center text-xs text-[#9AA5A0]">
                       No photo yet
                     </div>
                   )}
@@ -358,7 +363,7 @@ async function MyProperties({
                   </label>
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-3">
-                  <p className="text-[10px] font-bold tracking-[0.12em] text-[#9AA5A0]">
+                  <p className="text-xs font-bold tracking-[0.12em] text-[#9AA5A0]">
                     {listingReference(listing.id)}
                   </p>
                   <Link
@@ -367,32 +372,38 @@ async function MyProperties({
                   >
                     {listing.title}
                   </Link>
-                  <p className="truncate text-[11px] text-[#78847F]">
+                  <p className="truncate text-xs text-[#78847F]">
                     {propertyTypeLabel(listing.propertyType)} ·{" "}
                     {listing.neighborhood}
                     {listing.districtName ? `, ${listing.districtName}` : ""}
                   </p>
-                  <p className="text-sm font-bold text-[#05584F]">
-                    {formatRwf(listing.rentRwf)}
-                  </p>
-                  <p className="text-[11px] text-[#9AA5A0]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-sm font-bold text-[#05584F]">
+                      {formatRwf(displayPrice(listing, listing.accommodationMode === "short_stay" ? "short_stay" : "long_term").amount)}
+                      <span className="text-xs font-normal text-[#78847F]">
+                        {" "}/ {displayPrice(listing, listing.accommodationMode === "short_stay" ? "short_stay" : "long_term").unit}
+                      </span>
+                    </p>
+                    <AccommodationBadge mode={listing.accommodationMode} />
+                  </div>
+                  <p className="text-xs text-[#9AA5A0]">
                     {listing.viewCount.toLocaleString("en-US")} views
                     {listing.expiresAt
                       ? ` · expires ${formatDate(listing.expiresAt)}`
                       : ""}
                   </p>
                   {listing.moderationNote && (
-                    <p className="rounded-md bg-red-50 px-2 py-1.5 text-[11px] text-red-700">
+                    <p className="rounded-md bg-red-50 px-2 py-1.5 text-xs text-red-700">
                       {listing.moderationNote}
                     </p>
                   )}
                   {listing.flagged && !listing.moderationNote && (
-                    <p className="rounded-md bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800">
+                    <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
                       Possible duplicate of another listing. Review the details
                       before resubmitting.
                     </p>
                   )}
-                  <p className="text-[10px] text-[#9AA5A0]">
+                  <p className="text-xs text-[#9AA5A0]">
                     Phone verified
                     {listing.identityVerifiedAt ? " · ID checked" : ""}
                     {listing.propertyVerifiedAt
@@ -400,7 +411,7 @@ async function MyProperties({
                       : " · Property not checked"}
                   </p>
                   <div className="mt-1">
-                    <div className="flex items-center justify-between text-[10px] font-semibold text-[#78847F]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#78847F]">
                       <span>Listing completeness</span>
                       <span>{completeness.score}%</span>
                     </div>
@@ -411,7 +422,7 @@ async function MyProperties({
                       />
                     </div>
                     {completeness.score < 100 && (
-                      <p className="mt-1 text-[10px] text-[#9AA5A0]">
+                      <p className="mt-1 text-xs text-[#9AA5A0]">
                         Missing {completeness.missing.slice(0, 2).join(", ")}
                       </p>
                     )}
@@ -419,7 +430,7 @@ async function MyProperties({
                   <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                     <Link
                       href={`/landlord/properties/${listing.id}/edit`}
-                      className="inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-[11px] font-semibold text-[#26332F] hover:bg-[#F7F8F7]"
+                      className="inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-xs font-semibold text-[#26332F] hover:bg-[#F7F8F7]"
                     >
                       Edit
                     </Link>
@@ -427,7 +438,7 @@ async function MyProperties({
                       <Link
                         href={`/listings/${listing.id}`}
                         target="_blank"
-                        className="inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-[11px] font-semibold text-[#26332F] hover:bg-[#F7F8F7]"
+                        className="inline-flex min-h-8 items-center rounded-lg border border-[#D7DEDA] px-2.5 text-xs font-semibold text-[#26332F] hover:bg-[#F7F8F7]"
                       >
                         Preview
                       </Link>

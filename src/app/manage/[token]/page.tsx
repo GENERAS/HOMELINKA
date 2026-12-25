@@ -124,7 +124,7 @@ async function ManageContent({ params }: { params: Promise<Params> }) {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-xl border border-border bg-white p-3  ">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Public views
           </p>
           <p className="text-lg font-bold text-ink ">
@@ -132,7 +132,7 @@ async function ManageContent({ params }: { params: Promise<Params> }) {
           </p>
         </div>
         <div className="rounded-xl border border-border bg-white p-3  ">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Contacts unlocked
           </p>
           <p className="text-lg font-bold text-ink ">
@@ -140,7 +140,7 @@ async function ManageContent({ params }: { params: Promise<Params> }) {
           </p>
         </div>
         <div className="rounded-xl border border-border bg-white p-3  ">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             View-to-contact
           </p>
           <p className="text-lg font-bold text-ink ">
@@ -150,7 +150,7 @@ async function ManageContent({ params }: { params: Promise<Params> }) {
           </p>
         </div>
         <div className="rounded-xl border border-border bg-white p-3  ">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Seeker reports
           </p>
           <p className="text-lg font-bold text-ink ">
@@ -159,7 +159,7 @@ async function ManageContent({ params }: { params: Promise<Params> }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+      <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
         <span
           className={
             listing.propertyVerifiedAt

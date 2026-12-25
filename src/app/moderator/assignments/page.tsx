@@ -32,7 +32,7 @@ export default async function ModeratorAssignmentsPage() {
         title="Assignments"
         description="Listings you have claimed. Finish each review or release it so another moderator can pick it up."
         actions={
-          <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964]">
+          <span className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964]">
             {scopeLabel(session)}
           </span>
         }
@@ -73,7 +73,7 @@ export default async function ModeratorAssignmentsPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                       {formatRelative(item.updatedAt)} · opened{" "}
                       {ageInHours(item.createdAtListing)}h ago
                     </p>
@@ -100,7 +100,7 @@ export default async function ModeratorAssignmentsPage() {
                   </div>
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#78847F]">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#78847F]">
                   <span>
                     Reason:{" "}
                     <span className="font-semibold text-[#26332F]">
@@ -118,7 +118,7 @@ export default async function ModeratorAssignmentsPage() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
                     href={`/moderator/listings/${item.listingId}`}
-                    className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+                    className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
                   >
                     Continue review
                   </Link>

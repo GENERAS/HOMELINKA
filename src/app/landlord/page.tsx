@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { db } from "@/db";
 import {
   availabilityEvents,
@@ -13,6 +14,7 @@ import {
 } from "@/db/schema";
 import { getAccessibleListings } from "@/lib/landlord-auth";
 import { landlordStatusLabel } from "@/lib/landlord";
+import { displayPrice } from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
 import {
@@ -77,6 +79,8 @@ async function Overview() {
             propertyType: listings.propertyType,
             status: listings.status,
             rentRwf: listings.rentRwf,
+            accommodationMode: listings.accommodationMode,
+            nightlyRateRwf: listings.nightlyRateRwf,
             viewCount: listings.viewCount,
             expiresAt: listings.expiresAt,
             moderationNote: listings.moderationNote,
@@ -274,7 +278,7 @@ async function Overview() {
     <main className="mx-auto w-full max-w-[1200px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Overview
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -299,7 +303,7 @@ async function Overview() {
         description="The most important fixes across your portfolio."
         action={
           attention.length > 0 ? (
-            <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-[11px] font-bold text-[#B42318]">
+            <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-xs font-bold text-[#B42318]">
               {attention.reduce((sum, item) => sum + item.count, 0)} items
             </span>
           ) : undefined
@@ -325,12 +329,12 @@ async function Overview() {
                       <p className="text-xs font-black text-[#26332F]">
                         {item.title}
                       </p>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {item.detail}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-[11px] font-bold text-[#087E73]">
+                  <span className="shrink-0 text-xs font-bold text-[#087E73]">
                     Review
                   </span>
                 </Link>
@@ -384,7 +388,7 @@ async function Overview() {
           action={
             <Link
               href="/landlord/analytics"
-              className="text-[11px] font-bold text-[#087E73] hover:text-[#05584F]"
+              className="text-xs font-bold text-[#087E73] hover:text-[#05584F]"
             >
               View performance
             </Link>
@@ -398,7 +402,7 @@ async function Overview() {
               { label: "Unlock rate", value: `${conversion}%` },
             ]}
           />
-          <p className="mt-2 text-[11px] text-[#9AA5A0]">
+          <p className="mt-2 text-xs text-[#9AA5A0]">
             {weeklyUnlocks} unlock{weeklyUnlocks === 1 ? "" : "s"} in the last 7
             days. Seeker identities stay private.
           </p>
@@ -422,11 +426,11 @@ async function Overview() {
                       {EVENT_LABELS[event.event] ??
                         event.event.replaceAll("_", " ")}
                     </p>
-                    <p className="truncate text-[11px] text-[#78847F]">
+                    <p className="truncate text-xs text-[#78847F]">
                       {titleById.get(event.listingId) ?? "Listing"}
                     </p>
                   </div>
-                  <time className="shrink-0 text-[10px] text-[#9AA5A0]">
+                  <time className="shrink-0 text-xs text-[#9AA5A0]">
                     {formatDate(event.createdAt)}
                   </time>
                 </li>
@@ -442,7 +446,7 @@ async function Overview() {
         action={
           <Link
             href="/landlord/properties"
-            className="text-[11px] font-bold text-[#087E73] hover:text-[#05584F]"
+            className="text-xs font-bold text-[#087E73] hover:text-[#05584F]"
           >
             View all
           </Link>
@@ -476,7 +480,7 @@ async function Overview() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-[11px] text-[#9AA5A0]">
+                      <div className="flex h-full items-center justify-center text-xs text-[#9AA5A0]">
                         No photo yet
                       </div>
                     )}
@@ -491,15 +495,17 @@ async function Overview() {
                     <p className="line-clamp-1 text-sm font-black text-[#26332F] group-hover:text-[#05584F]">
                       {row.title}
                     </p>
-                    <p className="truncate text-[11px] text-[#78847F]">
+                    <p className="truncate text-xs text-[#78847F]">
                       {row.neighborhood}
                       {row.districtName ? `, ${row.districtName}` : ""}
                     </p>
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <p className="text-xs font-bold text-[#05584F]">
-                        {formatRwf(row.rentRwf)}
+                      <p className="flex flex-wrap items-center gap-1 text-xs font-bold text-[#05584F]">
+                        {formatRwf(displayPrice(row, row.accommodationMode === "short_stay" ? "short_stay" : "long_term").amount)}
+                        <span className="font-normal text-[#78847F]">/{displayPrice(row, row.accommodationMode === "short_stay" ? "short_stay" : "long_term").unit}</span>
+                        <AccommodationBadge mode={row.accommodationMode} />
                       </p>
-                      <p className="text-[10px] text-[#9AA5A0]">
+                      <p className="text-xs text-[#9AA5A0]">
                         {row.viewCount.toLocaleString("en-US")} views
                       </p>
                     </div>
@@ -534,7 +540,7 @@ async function Overview() {
                   <p className="truncate text-xs font-black text-[#26332F]">
                     {title}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-[#78847F]">
+                  <p className="mt-0.5 text-xs text-[#78847F]">
                     Step {draft.step} · saved {formatDate(draft.updatedAt, true)}
                   </p>
                 </Link>

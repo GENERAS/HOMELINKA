@@ -38,10 +38,10 @@ function EvidenceItem({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] py-2 last:border-0">
-      <span className="text-[11px] text-[#78847F]">{label}</span>
+      <span className="text-xs text-[#78847F]">{label}</span>
       <span
         className={
-          "text-right text-[11px] font-semibold " +
+          "text-right text-xs font-semibold " +
           (tone === "coral"
             ? "text-[#B83824]"
             : tone === "teal"
@@ -104,14 +104,14 @@ async function TicketDetail({
             {row.listingId && (
               <Link
                 href={`/listings/${row.listingId}`}
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Open listing
               </Link>
             )}
             <Link
               href="/support/queue"
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
             >
               Back to queue
             </Link>
@@ -149,7 +149,7 @@ async function TicketDetail({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-black text-[#26332F]">Requester report</h2>
-                  <p className="text-[11px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     {requester}
                     {row.userPhone && row.userPhone !== requester
                       ? ` · ${row.userPhone}`
@@ -171,10 +171,10 @@ async function TicketDetail({
               </p>
               {row.resolution && (
                 <div className="mt-3 rounded-xl border border-[#D7E8E3] bg-[#F0F8F6] p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#087E73]">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#087E73]">
                     Resolution
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-[11px] leading-5 text-[#05584F]">
+                  <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[#05584F]">
                     {row.resolution}
                   </p>
                 </div>
@@ -184,12 +184,12 @@ async function TicketDetail({
             <Card>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-black text-[#26332F]">Conversation</h2>
-                <span className="text-[10px] text-[#9AA5A0]">
+                <span className="text-xs text-[#9AA5A0]">
                   {messages.length} message{messages.length === 1 ? "" : "s"}
                 </span>
               </div>
               {messages.length === 0 ? (
-                <p className="mt-2 text-[11px] text-[#78847F]">
+                <p className="mt-2 text-xs text-[#78847F]">
                   No message thread recorded. Use the reply box to contact the
                   requester.
                 </p>
@@ -207,7 +207,7 @@ async function TicketDetail({
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] font-bold text-[#26332F]">
+                            <span className="text-xs font-bold text-[#26332F]">
                               {staff
                                 ? entry.isInternal
                                   ? "Internal note"
@@ -218,11 +218,11 @@ async function TicketDetail({
                               <Badge tone="amber">Not sent</Badge>
                             )}
                           </div>
-                          <span className="text-[10px] text-[#9AA5A0]">
+                          <span className="text-xs text-[#9AA5A0]">
                             {formatDate(entry.createdAt, true)}
                           </span>
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap text-[11px] leading-5 text-[#5C6964]">
+                        <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[#5C6964]">
                           {entry.body}
                         </p>
                       </li>
@@ -283,7 +283,7 @@ async function TicketDetail({
             <Card>
               <h2 className="text-sm font-black text-[#26332F]">Ticket activity</h2>
               {audit.length === 0 ? (
-                <p className="mt-2 text-[11px] text-[#78847F]">
+                <p className="mt-2 text-xs text-[#78847F]">
                   No audit entries recorded for this ticket yet.
                 </p>
               ) : (
@@ -292,14 +292,14 @@ async function TicketDetail({
                     <li key={entry.id} className="flex gap-2.5">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#087E73]" />
                       <div className="min-w-0">
-                        <p className="text-[11px] font-bold text-[#26332F]">
+                        <p className="text-xs font-bold text-[#26332F]">
                           {supportActionLabel(entry.action)}
                         </p>
-                        <p className="text-[10px] text-[#9AA5A0]">
+                        <p className="text-xs text-[#9AA5A0]">
                           {entry.actor} · {formatDate(entry.createdAt, true)}
                         </p>
                         {entry.reason && (
-                          <p className="mt-0.5 text-[11px] leading-5 text-[#5C6964]">
+                          <p className="mt-0.5 text-xs leading-5 text-[#5C6964]">
                             {entry.reason}
                           </p>
                         )}
@@ -314,7 +314,7 @@ async function TicketDetail({
           <aside className="space-y-4">
             <Card className="lg:sticky lg:top-4">
               <h2 className="text-sm font-black text-[#26332F]">Handle ticket</h2>
-              <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+              <p className="mt-1 text-xs leading-5 text-[#78847F]">
                 {final
                   ? "This ticket is closed. Reopen it if the requester follows up."
                   : assignedToOther
@@ -363,13 +363,13 @@ async function TicketDetail({
 
             <Card>
               <h2 className="text-sm font-black text-[#26332F]">Reminder</h2>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+              <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
                 Internal notes stay inside the support team. Replies and status
                 changes notify the requester and are written to the audit trail.
               </p>
               <Link
                 href="/support/guidelines"
-                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Review support playbook
               </Link>

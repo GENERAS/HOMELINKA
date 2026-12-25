@@ -8,6 +8,8 @@ export type RecentListing = {
   id: string;
   title: string;
   rentRwf: number;
+  nightlyRateRwf?: number | null;
+  accommodationMode?: string;
   area: string;
   image?: string;
   viewedAt: number;

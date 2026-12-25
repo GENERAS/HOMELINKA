@@ -17,7 +17,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
               {eyebrow}
             </p>
           )}
@@ -68,7 +68,7 @@ export function Stat({
 }) {
   const body = (
     <>
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+      <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
         {label}
       </p>
       <p className="mt-1 text-2xl font-black text-[#26332F]">{value}</p>
@@ -110,7 +110,7 @@ export function Badge({
   return (
     <span
       className={
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold " +
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold " +
         BADGE_STYLES[tone]
       }
     >
@@ -161,7 +161,7 @@ export function Field({
     <label className="block">
       <span className="mb-1 block text-xs font-bold text-[#5C6964]">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-[#9AA5A0]">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-[#9AA5A0]">{hint}</span>}
     </label>
   );
 }

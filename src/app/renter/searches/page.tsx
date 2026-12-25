@@ -93,7 +93,7 @@ export default async function RecentSearchesPage() {
         title="Recent searches"
         description="Re-run a search, save it for later or turn on alerts for new matching homes."
         actions={
-          <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[#5C6964]">
+          <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#5C6964]">
             {savedItems.length} saved · {recent.length} recent
           </span>
         }

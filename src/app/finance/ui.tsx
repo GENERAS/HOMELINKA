@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export function PageHeader({
@@ -17,7 +17,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
               {eyebrow}
             </p>
           )}
@@ -47,7 +47,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function Stat({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
   const body = (
     <>
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">{label}</p>
       <p className="mt-1 text-2xl font-black text-[#26332F]">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-[#78847F]">{hint}</p>}
     </>
@@ -71,7 +71,7 @@ const BADGE_STYLES = {
 };
 
 export function Badge({ children, tone = "gray" }: { children: ReactNode; tone?: keyof typeof BADGE_STYLES }) {
-  return <span className={"inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold " + BADGE_STYLES[tone]}>{children}</span>;
+  return <span className={"inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold " + BADGE_STYLES[tone]}>{children}</span>;
 }
 
 export function EmptyState({ title, description, actionHref, actionLabel }: { title: string; description: string; actionHref?: string; actionLabel?: string }) {
@@ -93,13 +93,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block">
       <span className="mb-1 block text-xs font-bold text-[#5C6964]">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-[#9AA5A0]">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-[#9AA5A0]">{hint}</span>}
     </label>
   );
 }
 
 export function BoxedNotice({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-[#D7E8E3] bg-[#F0F8F6] px-3 py-2.5 text-[11px] leading-5 text-[#05584F]">{children}</div>;
+  return <div className="rounded-xl border border-[#D7E8E3] bg-[#F0F8F6] px-3 py-2.5 text-xs leading-5 text-[#05584F]">{children}</div>;
 }
 
 export const inputClass = "min-h-10 w-full rounded-xl border border-[#D9E2DD] bg-white px-3 py-2 text-sm text-[#26332F] outline-none focus:border-[#087E73] disabled:opacity-60";
@@ -108,7 +108,7 @@ export const secondaryButtonClass = "inline-flex min-h-10 items-center justify-c
 
 export function FilterLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
   return (
-    <Link href={href} className={"inline-flex min-h-8 items-center rounded-lg px-3 text-[11px] font-bold transition-colors " + (active ? "bg-[#087E73] text-white" : "border border-[#D9E2DD] bg-white text-[#5C6964] hover:border-[#087E73]")}>
+    <Link href={href} className={"inline-flex min-h-8 items-center rounded-lg px-3 text-xs font-bold transition-colors " + (active ? "bg-[#087E73] text-white" : "border border-[#D9E2DD] bg-white text-[#5C6964] hover:border-[#087E73]")}>
       {children}
     </Link>
   );

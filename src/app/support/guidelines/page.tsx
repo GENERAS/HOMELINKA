@@ -49,7 +49,7 @@ export default function SupportGuidelinesPage() {
         actions={
           <Link
             href="/support/queue"
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
           >
             Back to queue
           </Link>
@@ -59,7 +59,7 @@ export default function SupportGuidelinesPage() {
       <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-5 sm:px-6 lg:px-8">
         <Card>
           <h2 className="text-sm font-black text-[#26332F]">First response</h2>
-          <ol className="mt-2 space-y-2 text-[11px] leading-5 text-[#5C6964]">
+          <ol className="mt-2 space-y-2 text-xs leading-5 text-[#5C6964]">
             <li>
               <span className="font-bold text-[#26332F]">1. Read the ticket and linked record.</span>{" "}
               Check the listing, requester phone, account status, and any prior support activity.
@@ -91,7 +91,7 @@ export default function SupportGuidelinesPage() {
                 <Badge tone={item.tone}>{item.badge}</Badge>
                 <p className="text-sm font-bold text-[#26332F]">{item.title}</p>
               </div>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">{item.body}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">{item.body}</p>
             </Card>
           ))}
         </section>
@@ -104,7 +104,7 @@ export default function SupportGuidelinesPage() {
             {CATEGORY_GUIDE.map(([category, guidance]) => (
               <li key={category} className="px-4 py-2.5">
                 <p className="text-xs font-bold text-[#26332F]">{category}</p>
-                <p className="text-[11px] leading-5 text-[#5C6964]">{guidance}</p>
+                <p className="text-xs leading-5 text-[#5C6964]">{guidance}</p>
               </li>
             ))}
           </ul>
@@ -115,14 +115,14 @@ export default function SupportGuidelinesPage() {
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Urgent / high</p>
-              <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+              <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                 Payment loss, account lockout, suspected fraud, or a listing/account
                 action that blocks the landlord&apos;s business. Pick up first.
               </p>
             </div>
             <div className="rounded-xl border border-[#F1F4F2] p-3">
               <p className="text-xs font-bold text-[#26332F]">Normal / low</p>
-              <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+              <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                 General questions, feature requests, and issues with a safe
                 workaround. Keep the SLA visible and avoid silent waits.
               </p>
@@ -132,7 +132,7 @@ export default function SupportGuidelinesPage() {
 
         <Card>
           <h2 className="text-sm font-black text-[#26332F]">Internal notes and privacy</h2>
-          <p className="mt-1.5 text-[11px] leading-5 text-[#5C6964]">
+          <p className="mt-1.5 text-xs leading-5 text-[#5C6964]">
             Internal notes are for the support team and are not sent to the
             requester. Do not place passwords, OTPs, full payment credentials, or
             unnecessary identity details in ticket notes. Replies and status

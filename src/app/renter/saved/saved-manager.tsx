@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { formatDate, formatRwf } from "@/lib/renter";
 
 import { Badge, Card, EmptyState, buttonClass, inputClass } from "../ui";
@@ -20,6 +21,8 @@ export type SavedItem = {
   collectionId: string | null;
   savedAt: string;
   currentStatus: string | null;
+  currentAccommodationMode?: string | null;
+  currentNightlyRate?: number | null;
 };
 
 export type CollectionItem = {
@@ -218,7 +221,7 @@ export function SavedManager({
               <button
                 type="button"
                 onClick={() => renameCollection(collection)}
-                className="px-1 text-[10px] opacity-70 hover:opacity-100"
+                className="px-1 text-xs opacity-70 hover:opacity-100"
                 aria-label={`Rename ${collection.name}`}
               >
                 edit
@@ -285,7 +288,7 @@ export function SavedManager({
                       className="object-cover"
                     />
                   ) : (
-                    <div className="grid h-full place-items-center text-[10px] font-bold text-[#9AA5A0]">
+                    <div className="grid h-full place-items-center text-xs font-bold text-[#9AA5A0]">
                       No photo
                     </div>
                   )}
@@ -299,7 +302,7 @@ export function SavedManager({
                       >
                         {item.title}
                       </Link>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {item.area ?? "Area not recorded"}
                       </p>
                     </div>
@@ -316,14 +319,23 @@ export function SavedManager({
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-bold text-[#26332F]">
-                      {formatRwf(item.rent)}
+                      {formatRwf(
+                        item.currentAccommodationMode === "short_stay" &&
+                          item.currentNightlyRate != null
+                          ? item.currentNightlyRate
+                          : (item.rent ?? 0),
+                      )}{" "}
+                      / {item.currentAccommodationMode === "short_stay" ? "night" : "month"}
                     </span>
+                    {item.currentAccommodationMode && (
+                      <AccommodationBadge mode={item.currentAccommodationMode} />
+                    )}
                     {item.currentStatus && (
                       <Badge tone={statusTone(item.currentStatus)}>
                         {item.currentStatus.replaceAll("_", " ")}
                       </Badge>
                     )}
-                    <span className="text-[10px] text-[#9AA5A0]">
+                    <span className="text-xs text-[#9AA5A0]">
                       Saved {formatDate(item.savedAt)}
                     </span>
                   </div>
@@ -332,7 +344,7 @@ export function SavedManager({
                     <select
                       value={item.collectionId ?? ""}
                       onChange={(event) => moveTo(item, event.target.value)}
-                      className="min-h-8 rounded-lg border border-[#D9E2DD] bg-white px-2 text-[11px] text-[#5C6964]"
+                      className="min-h-8 rounded-lg border border-[#D9E2DD] bg-white px-2 text-xs text-[#5C6964]"
                       aria-label="Collection"
                     >
                       <option value="">No collection</option>
@@ -346,7 +358,7 @@ export function SavedManager({
                       type="button"
                       onClick={() => remove(item)}
                       disabled={busy === `remove-${item.id}`}
-                      className="min-h-8 rounded-lg px-2 text-[11px] font-bold text-[#B83824] hover:bg-[#FDECE8]"
+                      className="min-h-8 rounded-lg px-2 text-xs font-bold text-[#B83824] hover:bg-[#FDECE8]"
                     >
                       Remove
                     </button>
@@ -363,13 +375,13 @@ export function SavedManager({
                       }
                       maxLength={2000}
                       placeholder="Add a private note…"
-                      className="min-h-8 w-full rounded-lg border border-[#E5EAE7] bg-[#F9FAF9] px-2 text-[11px] outline-none focus:border-[#087E73]"
+                      className="min-h-8 w-full rounded-lg border border-[#E5EAE7] bg-[#F9FAF9] px-2 text-xs outline-none focus:border-[#087E73]"
                     />
                     <button
                       type="button"
                       onClick={() => saveNote(item)}
                       disabled={busy === `note-${item.id}`}
-                      className="shrink-0 rounded-lg border border-[#D9E2DD] px-2 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                      className="shrink-0 rounded-lg border border-[#D9E2DD] px-2 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
                     >
                       Save
                     </button>

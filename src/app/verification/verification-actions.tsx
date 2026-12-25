@@ -96,7 +96,7 @@ export function VerificationActions({
             type="button"
             onClick={() => void post("claim")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending ? "Saving..." : "Start review"}
           </button>
@@ -106,13 +106,13 @@ export function VerificationActions({
             type="button"
             onClick={() => void post("release")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending ? "Saving..." : "Release"}
           </button>
         )}
         {assignedToOther && (
-          <span className="inline-flex min-h-9 items-center rounded-lg bg-[#F7F8F7] px-3 text-[11px] font-bold text-[#5C6964]">
+          <span className="inline-flex min-h-9 items-center rounded-lg bg-[#F7F8F7] px-3 text-xs font-bold text-[#5C6964]">
             Assigned to {assignedName ?? "another officer"}
           </span>
         )}
@@ -121,7 +121,7 @@ export function VerificationActions({
             type="button"
             onClick={() => start("approve")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
           >
             Approve
           </button>
@@ -131,7 +131,7 @@ export function VerificationActions({
             type="button"
             onClick={() => start("info_requested")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#BBD3F3] bg-[#EAF1FB] px-3 text-[11px] font-bold text-[#22548A] hover:bg-[#DDE9F8] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#BBD3F3] bg-[#EAF1FB] px-3 text-xs font-bold text-[#22548A] hover:bg-[#DDE9F8] disabled:opacity-60"
           >
             Request info
           </button>
@@ -141,7 +141,7 @@ export function VerificationActions({
             type="button"
             onClick={() => start("reject")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
           >
             Reject
           </button>
@@ -151,7 +151,7 @@ export function VerificationActions({
       {mode && (
         <div className="rounded-xl border border-[#E5EAE7] bg-[#F7F8F7] p-3">
           <p className="text-xs font-bold text-[#26332F]">{MODE_LABELS[mode]}</p>
-          <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+          <p className="mt-1 text-xs leading-5 text-[#78847F]">
             {mode === "approve"
               ? `Approve ${subjectLabel.toLowerCase()} when the evidence is complete and matches the record.`
               : mode === "info_requested"
@@ -159,7 +159,7 @@ export function VerificationActions({
                 : "Rejection is recorded in the audit trail and shared with the landlord."}
           </p>
           <label className="mt-2 block">
-            <span className="mb-1 block text-[11px] font-bold text-[#5C6964]">
+            <span className="mb-1 block text-xs font-bold text-[#5C6964]">
               Note{mode === "approve" ? " (optional)" : " *"}
             </span>
             <textarea
@@ -182,7 +182,7 @@ export function VerificationActions({
                 void post(MODE_TYPES[mode], { note: note.trim() })
               }
               disabled={pending || !noteReady}
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
             >
               {pending ? "Saving..." : "Confirm"}
             </button>
@@ -190,7 +190,7 @@ export function VerificationActions({
               type="button"
               onClick={() => setMode(null)}
               disabled={pending}
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] disabled:opacity-60"
             >
               Cancel
             </button>
@@ -199,12 +199,12 @@ export function VerificationActions({
       )}
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
           {error}
         </p>
       )}
       {message && (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
           {message}
         </p>
       )}
@@ -229,14 +229,14 @@ export function VerificationClaimButton({
 
   if (assignedToMe) {
     return (
-      <span className="text-[11px] font-bold text-[#087E73]">
+      <span className="text-xs font-bold text-[#087E73]">
         Assigned to you
       </span>
     );
   }
   if (assignedToOther) {
     return (
-      <span className="text-[11px] text-[#78847F]">
+      <span className="text-xs text-[#78847F]">
         Assigned to {assignedName ?? "another officer"}
       </span>
     );
@@ -272,11 +272,11 @@ export function VerificationClaimButton({
         type="button"
         onClick={() => void claim()}
         disabled={pending}
-        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
       >
         {pending ? "Claiming..." : "Claim"}
       </button>
-      {error && <span className="text-[10px] text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );
 }

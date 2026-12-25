@@ -39,7 +39,7 @@ async function ContactUnlocks() {
     return (
       <main className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Workspace
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -122,7 +122,7 @@ async function ContactUnlocks() {
     <main className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Workspace
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -135,7 +135,7 @@ async function ContactUnlocks() {
         </div>
         <Link
           href="/landlord/analytics"
-          className="text-[11px] font-bold text-[#087E73] hover:text-[#05584F]"
+          className="text-xs font-bold text-[#087E73] hover:text-[#05584F]"
         >
           View performance
         </Link>
@@ -159,7 +159,7 @@ async function ContactUnlocks() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-xs">
-              <thead className="text-[10px] uppercase tracking-[0.08em] text-[#9AA5A0]">
+              <thead className="text-xs uppercase tracking-[0.08em] text-[#9AA5A0]">
                 <tr className="border-b border-[#F1F4F2]">
                   <th className="pb-2 pr-3 font-bold">Property</th>
                   <th className="pb-2 pr-3 font-bold">Status</th>
@@ -183,7 +183,7 @@ async function ContactUnlocks() {
                         >
                           {row.title}
                         </Link>
-                        <p className="text-[10px] text-[#9AA5A0]">
+                        <p className="text-xs text-[#9AA5A0]">
                           {row.neighborhood}
                         </p>
                       </td>
@@ -228,7 +228,7 @@ async function ContactUnlocks() {
                   <p className="truncate text-xs font-bold text-[#26332F]">
                     {titleById.get(row.listingId) ?? "Listing"}
                   </p>
-                  <p className="text-[10px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     {maskPhone(row.seekerPhone)} · {formatDate(row.createdAt, true)}
                   </p>
                 </div>

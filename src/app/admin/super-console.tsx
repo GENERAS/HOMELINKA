@@ -1,5 +1,6 @@
 "use client";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -345,11 +346,11 @@ function Icon({
 const fieldClass =
   "min-h-10 rounded-lg border border-[#DDE4E0] bg-white px-2.5 text-xs outline-none focus:border-[#087E73]";
 const primaryButton =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#06685F] disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#06685F] disabled:opacity-50";
 const secondaryButton =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-[#DDE4E0] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:bg-[#F7F8F7] disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-[#DDE4E0] bg-white px-3 text-xs font-bold text-[#26332F] hover:bg-[#F7F8F7] disabled:opacity-50";
 const dangerButton =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-100 disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50";
 
 function formatRwf(value: number): string {
   return `${value.toLocaleString("en-US")} RWF`;
@@ -648,7 +649,7 @@ export function SuperConsole(data: AdminData) {
               priority
               className="h-7 w-auto"
             />
-            <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9AA5A0]">
+            <p className="truncate text-xs font-semibold uppercase tracking-[0.16em] text-[#9AA5A0]">
               Admin console
             </p>
           </div>
@@ -667,7 +668,7 @@ export function SuperConsole(data: AdminData) {
             <div key={group.group}>
               <p
                 className={
-                  "mb-1 px-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0] " +
+                  "mb-1 px-2 text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0] " +
                   (sidebarCollapsed ? "md:hidden" : "")
                 }
               >
@@ -721,7 +722,7 @@ export function SuperConsole(data: AdminData) {
             }
           >
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#087E73] text-[11px] font-black text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#087E73] text-xs font-black text-white">
                 {initials}
               </span>
               <div
@@ -732,7 +733,7 @@ export function SuperConsole(data: AdminData) {
                 <p className="truncate text-xs font-bold text-[#26332F]">
                   {data.member.name}
                 </p>
-                <p className="truncate text-[11px] text-[#78847F]">
+                <p className="truncate text-xs text-[#78847F]">
                   {data.member.label}
                 </p>
               </div>
@@ -745,14 +746,14 @@ export function SuperConsole(data: AdminData) {
             >
               <span
                 className={
-                  "rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase " +
+                  "rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase " +
                   statusTone(data.member.mfaEnabled ? "active" : "pending")
                 }
               >
                 {data.member.mfaEnabled ? "MFA on" : "MFA off"}
               </span>
               {data.member.isBootstrap && (
-                <span className="rounded-full border border-[#E5EAE7] bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#78847F]">
+                <span className="rounded-full border border-[#E5EAE7] bg-white px-1.5 py-0.5 text-xs font-bold uppercase text-[#78847F]">
                   Owner
                 </span>
               )}
@@ -761,7 +762,7 @@ export function SuperConsole(data: AdminData) {
               type="button"
               onClick={() => void logout()}
               title="Log out"
-              className="mt-2 flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#E5EAE7] bg-white text-[11px] font-bold text-[#5C6964] hover:bg-[#F7F8F7]"
+              className="mt-2 flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#E5EAE7] bg-white text-xs font-bold text-[#5C6964] hover:bg-[#F7F8F7]"
             >
               <Icon name="logout" className="h-4 w-4" />
               <span className={sidebarCollapsed ? "md:hidden" : ""}>
@@ -838,11 +839,11 @@ export function SuperConsole(data: AdminData) {
                         <span className="block truncate text-xs font-bold text-[#26332F]">
                           {result.label}
                         </span>
-                        <span className="block truncate text-[11px] text-[#78847F]">
+                        <span className="block truncate text-xs text-[#78847F]">
                           {result.meta}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded-full bg-[#EEF2EF] px-2 py-0.5 text-[9px] font-bold uppercase text-[#5C6964]">
+                      <span className="shrink-0 rounded-full bg-[#EEF2EF] px-2 py-0.5 text-xs font-bold uppercase text-[#5C6964]">
                         {result.module}
                       </span>
                     </button>
@@ -860,7 +861,7 @@ export function SuperConsole(data: AdminData) {
               >
                 <Icon name="bell" className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#F06B56] px-1 text-[9px] font-black text-white">
+                  <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#F06B56] px-1 text-xs font-black text-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -875,14 +876,14 @@ export function SuperConsole(data: AdminData) {
                 aria-label="Account menu"
                 aria-expanded={accountOpen}
               >
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#087E73] text-[11px] font-black text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#087E73] text-xs font-black text-white">
                   {initials}
                 </span>
                 <span className="hidden text-left sm:block">
                   <span className="block max-w-[9rem] truncate text-xs font-bold text-[#26332F]">
                     {data.member.name}
                   </span>
-                  <span className="block max-w-[9rem] truncate text-[10px] text-[#78847F]">
+                  <span className="block max-w-[9rem] truncate text-xs text-[#78847F]">
                     {data.member.adminLevel}
                   </span>
                 </span>
@@ -900,7 +901,7 @@ export function SuperConsole(data: AdminData) {
                       <p className="truncate text-xs font-bold text-[#26332F]">
                         {data.member.name}
                       </p>
-                      <p className="truncate text-[11px] text-[#78847F]">
+                      <p className="truncate text-xs text-[#78847F]">
                         {data.member.label} / {data.member.adminLevel}
                       </p>
                     </div>
@@ -1049,7 +1050,7 @@ function Board({
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
               {eyebrow}
             </p>
           )}
@@ -1221,7 +1222,7 @@ function Overview({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 border-b border-[#E5EAE7] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#087E73]">
             Overview
           </p>
           <h1 className="mt-1 text-xl font-black tracking-tight text-[#26332F] sm:text-2xl">
@@ -1240,7 +1241,7 @@ function Overview({
             >
               Review queue
               {k.pendingListings > 0 && (
-                <span className="ml-2 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
+                <span className="ml-2 rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-black">
                   {k.pendingListings}
                 </span>
               )}
@@ -1267,13 +1268,13 @@ function Overview({
               onClick={() => openModule(item.module)}
               className="rounded-xl border border-[#E5EAE7] bg-white p-4 text-left shadow-[0_1px_2px_rgba(38,51,47,0.04)] transition hover:border-[#B9D9D2] hover:shadow-sm"
             >
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                 {item.label}
               </p>
               <p className="mt-2 text-2xl font-black tracking-tight text-[#26332F]">
                 {item.value}
               </p>
-              <p className="mt-1 text-[11px] text-[#9AA5A0]">{item.hint}</p>
+              <p className="mt-1 text-xs text-[#9AA5A0]">{item.hint}</p>
             </button>
           ))}
         </div>
@@ -1286,7 +1287,7 @@ function Overview({
             title="Attention required"
             action={
               attention.length > 0 ? (
-                <span className="shrink-0 rounded-full bg-[#FFF1E7] px-2 py-0.5 text-[11px] font-black text-[#C45542]">
+                <span className="shrink-0 rounded-full bg-[#FFF1E7] px-2 py-0.5 text-xs font-black text-[#C45542]">
                   {attentionTotal} items
                 </span>
               ) : undefined
@@ -1296,7 +1297,7 @@ function Overview({
               <Empty text="All operational queues are clear. Nothing needs attention right now." />
             ) : (
               <>
-                <p className="mb-1 text-[11px] text-[#78847F]">
+                <p className="mb-1 text-xs text-[#78847F]">
                   {attentionTotal} items across {attention.length} queues,
                   highest priority first.
                 </p>
@@ -1322,7 +1323,7 @@ function Overview({
                         <span className="block truncate text-xs font-bold text-[#26332F]">
                           {item.label}
                         </span>
-                        <span className="block truncate text-[11px] text-[#78847F]">
+                        <span className="block truncate text-xs text-[#78847F]">
                           {item.detail}
                         </span>
                       </span>
@@ -1345,7 +1346,7 @@ function Overview({
           <Board eyebrow="Money" title="Financial overview">
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-lg border border-[#F1F4F2] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                   Revenue today
                 </p>
                 <p className="mt-1 text-sm font-black text-[#26332F]">
@@ -1353,7 +1354,7 @@ function Overview({
                 </p>
               </div>
               <div className="rounded-lg border border-[#F1F4F2] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                   Revenue 7d
                 </p>
                 <p className="mt-1 text-sm font-black text-[#26332F]">
@@ -1361,7 +1362,7 @@ function Overview({
                 </p>
               </div>
               <div className="rounded-lg border border-[#F1F4F2] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                   Pending refunds
                 </p>
                 <p className="mt-1 text-sm font-black text-[#26332F]">
@@ -1369,7 +1370,7 @@ function Overview({
                 </p>
               </div>
               <div className="rounded-lg border border-[#F1F4F2] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                   Failed payments
                 </p>
                 <p className="mt-1 text-sm font-black text-[#26332F]">
@@ -1377,13 +1378,13 @@ function Overview({
                 </p>
               </div>
             </div>
-            <p className="mt-3 text-[11px] text-[#9AA5A0]">
+            <p className="mt-3 text-xs text-[#9AA5A0]">
               {completedWeek.length} completed payments in the last 7 days.
             </p>
             <button
               type="button"
               onClick={() => openModule("finance")}
-              className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#087E73] hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#087E73] hover:underline"
             >
               Open finance
               <Icon name="chevron" className="h-3.5 w-3.5" />
@@ -1403,7 +1404,7 @@ function Overview({
                   <button
                     type="button"
                     onClick={() => openModule("properties")}
-                    className="text-[11px] font-bold text-[#087E73] hover:underline"
+                    className="text-xs font-bold text-[#087E73] hover:underline"
                   >
                     View all
                   </button>
@@ -1420,7 +1421,7 @@ function Overview({
                       key={item.label}
                       className="rounded-lg border border-[#F1F4F2] p-3"
                     >
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
                         {item.label}
                       </p>
                       <p className="mt-1 text-lg font-black text-[#26332F]">
@@ -1430,7 +1431,7 @@ function Overview({
                   ))}
                 </div>
 
-                <p className="mb-1 mt-4 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                <p className="mb-1 mt-4 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                   Oldest awaiting review
                 </p>
                 {oldestPending.length === 0 ? (
@@ -1448,11 +1449,11 @@ function Overview({
                           <span className="block truncate text-xs font-bold text-[#26332F]">
                             {row.title}
                           </span>
-                          <span className="block truncate text-[11px] text-[#78847F]">
+                          <span className="block truncate text-xs text-[#78847F]">
                             {row.neighborhood} · {formatRwf(row.rentRwf)}
                           </span>
                         </span>
-                        <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                        <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">
                           {formatDate(row.createdAt)}
                         </span>
                       </button>
@@ -1465,13 +1466,13 @@ function Overview({
 
           {showGrowth && (
             <Board eyebrow="Demand" title="Marketplace growth">
-              <p className="text-[11px] text-[#78847F]">
+              <p className="text-xs text-[#78847F]">
                 Search demand by district over the last 7 days.
               </p>
               <div className="mt-3 space-y-2.5">
                 {demand.map((row) => (
                   <div key={row.name}>
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="truncate font-semibold text-[#26332F]">
                         {row.name}
                       </span>
@@ -1493,7 +1494,7 @@ function Overview({
                   </div>
                 ))}
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#F1F4F2] pt-3 text-[11px]">
+              <div className="mt-4 flex items-center justify-between border-t border-[#F1F4F2] pt-3 text-xs">
                 <span className="text-[#78847F]">
                   {demandSearches} searches · {zeroRate}% zero-result
                 </span>
@@ -1518,7 +1519,7 @@ function Overview({
             <button
               type="button"
               onClick={() => openModule("audit")}
-              className="text-[11px] font-bold text-[#087E73] hover:underline"
+              className="text-xs font-bold text-[#087E73] hover:underline"
             >
               View log
             </button>
@@ -1538,11 +1539,11 @@ function Overview({
                   <p className="truncate text-xs font-bold text-[#26332F]">
                     {row.action}
                   </p>
-                  <p className="truncate text-[11px] text-[#78847F]">
+                  <p className="truncate text-xs text-[#78847F]">
                     {row.actor} · {row.entityType}
                   </p>
                 </div>
-                <span className="shrink-0 text-[10px] text-[#9AA5A0]">
+                <span className="shrink-0 text-xs text-[#9AA5A0]">
                   {formatDate(row.createdAt)}
                 </span>
               </div>
@@ -1607,7 +1608,7 @@ function Panel({
     <section className={"rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]" + (className ? " " + className : "")}>
       <div className="border-b border-[#F1F4F2] px-4 py-3">
         <h3 className="text-sm font-black text-[#26332F]">{title}</h3>
-        <p className="text-[11px] text-[#78847F]">{description}</p>
+        <p className="text-xs text-[#78847F]">{description}</p>
       </div>
       <div className="p-4">{children}</div>
     </section>
@@ -1617,7 +1618,7 @@ function Panel({
 function MiniStat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-xl border border-[#E5EAE7] bg-white p-2.5">
-      <p className="text-[9px] font-bold uppercase tracking-wide text-[#78847F]">
+      <p className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
         {label}
       </p>
       <p className="mt-1 text-sm font-black text-[#26332F]">{value}</p>
@@ -1628,7 +1629,7 @@ function MiniStat({ label, value }: { label: string; value: string | number }) {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between rounded-lg bg-[#F7F8F7] px-2 py-1.5">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-[#78847F]">
+      <span className="text-xs font-bold uppercase tracking-wide text-[#78847F]">
         {label}
       </span>
       <span className="text-xs font-semibold text-[#26332F]">{value}</span>
@@ -1640,7 +1641,7 @@ function Badge({ label }: { label: string }) {
   return (
     <span
       className={
-        "rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize " +
+        "rounded-full border px-2 py-0.5 text-xs font-bold capitalize " +
         statusTone(label)
       }
     >
@@ -1663,7 +1664,7 @@ function DemandTable({ rows }: { rows: DemandRow[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[360px] text-left text-xs">
-        <thead className="text-[10px] uppercase tracking-wide text-[#9AA5A0]">
+        <thead className="text-xs uppercase tracking-wide text-[#9AA5A0]">
           <tr>
             <th className="py-1 font-bold">Area</th>
             <th className="py-1 font-bold">Searches</th>
@@ -1698,7 +1699,7 @@ function ExportLink({ type, label }: { type: string; label: string }) {
 }
 
 const thClass =
-  "whitespace-nowrap px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]";
+  "whitespace-nowrap px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]";
 const tdClass = "px-3 py-2.5 align-top text-xs text-[#5C6964]";
 
 function StatStrip({
@@ -1713,7 +1714,7 @@ function StatStrip({
           key={item.label}
           className="rounded-xl border border-[#E5EAE7] bg-white px-3 py-2.5"
         >
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
             {item.label}
           </p>
           <p className="mt-1 text-lg font-black text-[#26332F]">{item.value}</p>
@@ -1784,7 +1785,7 @@ function UsersModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.users.length}
         </p>
         <ExportLink type="users" label="Export users CSV" />
@@ -1812,20 +1813,20 @@ function UsersModule({
                   <p className="truncate font-black text-[#26332F]">
                     {row.fullName ?? "Unnamed user"}
                   </p>
-                  <p className="truncate text-[11px]">
+                  <p className="truncate text-xs">
                     {row.phoneNumber}
                     {row.email ? ` / ${row.email}` : ""}
                   </p>
                 </td>
                 <td className={tdClass}>
                   {row.roles.length === 0 ? (
-                    <span className="text-[11px] text-[#9AA5A0]">No roles</span>
+                    <span className="text-xs text-[#9AA5A0]">No roles</span>
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {row.roles.map((item) => (
                         <span
                           key={item}
-                          className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-bold text-[#5C6964]"
+                          className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-xs font-bold text-[#5C6964]"
                         >
                           {item}
                         </span>
@@ -1891,13 +1892,13 @@ function UserManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             Account controls
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.fullName ?? "Unnamed user"}
           </h3>
-          <p className="truncate text-[11px] text-[#78847F]">
+          <p className="truncate text-xs text-[#78847F]">
             {row.phoneNumber}
             {row.email ? ` / ${row.email}` : ""}
           </p>
@@ -1919,7 +1920,7 @@ function UserManage({
             });
           }}
         >
-          <label className="block text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <label className="block text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Account status
           </label>
           <select
@@ -1931,7 +1932,7 @@ function UserManage({
             <option value="restricted">Restricted</option>
             <option value="suspended">Suspended</option>
           </select>
-          <label className="block text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <label className="block text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Internal notes
           </label>
           <textarea
@@ -1949,7 +1950,7 @@ function UserManage({
           </button>
         </form>
         <div className="space-y-2">
-          <label className="block text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <label className="block text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Assign a role
           </label>
           <form
@@ -1983,12 +1984,12 @@ function UserManage({
               Add
             </button>
           </form>
-          <label className="mt-2 block text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <label className="mt-2 block text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Current roles
           </label>
           <div className="flex flex-wrap gap-1">
             {row.roles.length === 0 && (
-              <span className="text-[11px] text-[#9AA5A0]">No roles</span>
+              <span className="text-xs text-[#9AA5A0]">No roles</span>
             )}
             {row.roles.map((item) => (
               <button
@@ -2002,7 +2003,7 @@ function UserManage({
                     mode: "remove",
                   })
                 }
-                className="rounded-full border border-[#E5EAE7] bg-white px-2 py-0.5 text-[10px] font-bold text-[#5C6964] hover:border-red-200 hover:text-red-600"
+                className="rounded-full border border-[#E5EAE7] bg-white px-2 py-0.5 text-xs font-bold text-[#5C6964] hover:border-red-200 hover:text-red-600"
               >
                 Remove {item}
               </button>
@@ -2061,7 +2062,7 @@ function LandlordsModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.landlords.length}
         </p>
         <ExportLink type="landlords" label="Export landlords CSV" />
@@ -2086,7 +2087,7 @@ function LandlordsModule({
               </td>
               <td className={tdClass}>
                 <p className="truncate">{row.ownerName ?? "No owner name"}</p>
-                <p className="truncate text-[11px] text-[#9AA5A0]">
+                <p className="truncate text-xs text-[#9AA5A0]">
                   {row.ownerPhone}
                 </p>
               </td>
@@ -2192,7 +2193,7 @@ function PropertiesModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.listings.length}
         </p>
         <ExportLink type="properties" label="Export properties CSV" />
@@ -2221,16 +2222,17 @@ function PropertiesModule({
                   <p className="truncate font-black text-[#26332F]">
                     {row.title}
                   </p>
-                  <p className="truncate text-[11px]">
+                  <p className="truncate text-xs">
                     {row.neighborhood} / {row.propertyType}
                   </p>
-                  <p className="truncate text-[11px] text-[#9AA5A0]">
+                  <p className="flex flex-wrap items-center gap-1.5 truncate text-xs text-[#9AA5A0]">
                     {formatRwf(row.rentRwf)}
+                    <AccommodationBadge mode={row.accommodationMode} />
                   </p>
                 </td>
                 <td className={tdClass}>
                   <p className="truncate">{row.landlordName}</p>
-                  <p className="truncate text-[11px] text-[#9AA5A0]">
+                  <p className="truncate text-xs text-[#9AA5A0]">
                     {row.landlordPhone}
                   </p>
                 </td>
@@ -2247,7 +2249,7 @@ function PropertiesModule({
                 <td className={tdClass}>
                   <div className="space-y-0.5">
                     <p>
-                      <span className="text-[10px] uppercase tracking-wide text-[#9AA5A0]">
+                      <span className="text-xs uppercase tracking-wide text-[#9AA5A0]">
                         Identity
                       </span>{" "}
                       <span
@@ -2262,7 +2264,7 @@ function PropertiesModule({
                       </span>
                     </p>
                     <p>
-                      <span className="text-[10px] uppercase tracking-wide text-[#9AA5A0]">
+                      <span className="text-xs uppercase tracking-wide text-[#9AA5A0]">
                         Property
                       </span>{" "}
                       <span
@@ -2280,7 +2282,7 @@ function PropertiesModule({
                 </td>
                 <td className={tdClass + " whitespace-nowrap"}>
                   <p>Created {formatDay(row.createdAt)}</p>
-                  <p className="text-[11px]">Expires {formatDay(row.expiresAt)}</p>
+                  <p className="text-xs">Expires {formatDay(row.expiresAt)}</p>
                 </td>
                 <td className={tdClass + " text-right"}>
                   <button
@@ -2333,16 +2335,17 @@ function ListingManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             Property controls
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.title}
           </h3>
-          <p className="truncate text-[11px] text-[#78847F]">
-            {row.neighborhood} / {row.propertyType} / {formatRwf(row.rentRwf)}
+          <p className="flex flex-wrap items-center gap-1.5 truncate text-xs text-[#78847F]">
+            <span>{row.neighborhood} / {row.propertyType} / {formatRwf(row.rentRwf)}</span>
+            <AccommodationBadge mode={row.accommodationMode} />
           </p>
-          <p className="truncate text-[11px] text-[#9AA5A0]">
+          <p className="truncate text-xs text-[#9AA5A0]">
             {row.landlordName} / {row.landlordPhone}
           </p>
         </div>
@@ -2353,17 +2356,17 @@ function ListingManage({
       <div className="grid gap-4 p-4 md:grid-cols-2">
         <div className="space-y-3">
           {row.moderationNote && (
-            <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] text-amber-700">
+            <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-xs text-amber-700">
               Moderation note: {row.moderationNote}
             </p>
           )}
           {row.flagged && row.flagReason && (
-            <p className="rounded-lg bg-red-50 px-2.5 py-2 text-[11px] text-red-700">
+            <p className="rounded-lg bg-red-50 px-2.5 py-2 text-xs text-red-700">
               Flagged: {row.flagReason}
             </p>
           )}
           <div>
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
               Quick actions
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -2429,13 +2432,13 @@ function ListingManage({
               value={row.propertyVerifiedAt ? "Verified" : "No"}
             />
           </div>
-          <p className="text-[10px] text-[#9AA5A0]">
+          <p className="text-xs text-[#9AA5A0]">
             Created {formatDate(row.createdAt)} / Expires{" "}
             {formatDate(row.expiresAt)}
           </p>
         </div>
         <div>
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Request correction
           </p>
           <form
@@ -2506,19 +2509,19 @@ function ModerationModule({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-black text-[#26332F]">{row.listingTitle}</p>
-                <p className="truncate text-[11px] text-[#78847F]">
+                <p className="truncate text-xs text-[#78847F]">
                   Assigned: {row.assignedName ?? "Unassigned"}
                 </p>
               </div>
               <Badge label={row.status} />
             </div>
             {row.reason && (
-              <p className="mt-1 rounded-lg bg-[#F7F8F7] px-2 py-1 text-[11px] text-[#5C6964]">
+              <p className="mt-1 rounded-lg bg-[#F7F8F7] px-2 py-1 text-xs text-[#5C6964]">
                 Trigger: {row.reason}
               </p>
             )}
             {row.notes && (
-              <p className="mt-1 text-[11px] text-[#78847F]">Notes: {row.notes}</p>
+              <p className="mt-1 text-xs text-[#78847F]">Notes: {row.notes}</p>
             )}
             <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
               <form
@@ -2567,7 +2570,7 @@ function ModerationModule({
                 <input name="note" placeholder="Note" className={fieldClass + " w-20"} />
               </form>
             </div>
-            <p className="mt-1 text-[10px] text-[#9AA5A0]">Created {formatDate(row.createdAt)}</p>
+            <p className="mt-1 text-xs text-[#9AA5A0]">Created {formatDate(row.createdAt)}</p>
           </article>
         ))}
       </div>
@@ -2614,14 +2617,14 @@ function VerificationModule({
                 <p className="truncate text-sm font-black text-[#26332F]">
                   {row.listingTitle ?? `${row.subjectType} verification`}
                 </p>
-                <p className="text-[11px] text-[#78847F]">
+                <p className="text-xs text-[#78847F]">
                   {row.subjectType} / {row.assignedName ?? "Unassigned"}
                 </p>
               </div>
               <Badge label={row.status} />
             </div>
             {row.evidenceSummary && (
-              <p className="mt-1 rounded-lg bg-[#F7F8F7] px-2 py-1 text-[11px] text-[#5C6964]">
+              <p className="mt-1 rounded-lg bg-[#F7F8F7] px-2 py-1 text-xs text-[#5C6964]">
                 {row.evidenceSummary}
               </p>
             )}
@@ -2672,7 +2675,7 @@ function VerificationModule({
                 </button>
               </form>
             </div>
-            <p className="mt-1 text-[10px] text-[#9AA5A0]">Created {formatDate(row.createdAt)}</p>
+            <p className="mt-1 text-xs text-[#9AA5A0]">Created {formatDate(row.createdAt)}</p>
           </article>
         ))}
       </div>
@@ -2723,7 +2726,7 @@ function ComplaintsModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.reports.length}
         </p>
         <ExportLink type="reports" label="Export reports CSV" />
@@ -2751,7 +2754,7 @@ function ComplaintsModule({
                   <p className="truncate font-black text-[#26332F]">
                     {row.listingTitle}
                   </p>
-                  <p className="truncate text-[11px] text-[#9AA5A0]">
+                  <p className="truncate text-xs text-[#9AA5A0]">
                     Listing {row.listingStatus}
                   </p>
                 </td>
@@ -2818,13 +2821,13 @@ function ReportManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             Report investigation
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.listingTitle}
           </h3>
-          <p className="truncate text-[11px] text-[#78847F]">
+          <p className="truncate text-xs text-[#78847F]">
             {row.seekerPhone} / listing {row.listingStatus}
           </p>
         </div>
@@ -2833,7 +2836,7 @@ function ReportManage({
         </button>
       </div>
       <div className="space-y-3 p-4">
-        <p className="rounded-lg bg-red-50 px-2.5 py-2 text-[11px] font-semibold text-red-700">
+        <p className="rounded-lg bg-red-50 px-2.5 py-2 text-xs font-semibold text-red-700">
           {row.reason}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -2864,7 +2867,7 @@ function ReportManage({
             </button>
           )}
         </div>
-        <p className="text-[10px] text-[#9AA5A0]">
+        <p className="text-xs text-[#9AA5A0]">
           Reported {formatDate(row.createdAt)}
         </p>
       </div>
@@ -2915,7 +2918,7 @@ function FraudModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.investigations.length}
         </p>
         <ExportLink
@@ -2947,7 +2950,7 @@ function FraudModule({
                   <p className="truncate font-black text-[#26332F]">
                     {row.caseNumber}
                   </p>
-                  <p className="truncate text-[11px] capitalize text-[#9AA5A0]">
+                  <p className="truncate text-xs capitalize text-[#9AA5A0]">
                     {row.category}
                   </p>
                 </td>
@@ -3087,13 +3090,13 @@ function InvestigationManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             {row.caseNumber}
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.summary}
           </h3>
-          <p className="truncate text-[11px] capitalize text-[#78847F]">
+          <p className="truncate text-xs capitalize text-[#78847F]">
             {row.category} / {row.priority} /{" "}
             {row.assignedName ?? "Unassigned"}
           </p>
@@ -3107,23 +3110,23 @@ function InvestigationManage({
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge label={row.status} />
             <Badge label={row.priority} />
-            <span className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-bold capitalize text-[#5C6964]">
+            <span className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-xs font-bold capitalize text-[#5C6964]">
               {row.category}
             </span>
           </div>
-          <p className="rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-[11px] text-[#5C6964]">
+          <p className="rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-xs text-[#5C6964]">
             {row.summary}
           </p>
           {row.listingTitle && (
-            <p className="text-[11px] text-[#78847F]">
+            <p className="text-xs text-[#78847F]">
               Listing: {row.listingTitle}
             </p>
           )}
-          <p className="text-[10px] text-[#9AA5A0]">
+          <p className="text-xs text-[#9AA5A0]">
             Opened {formatDate(row.createdAt)}
           </p>
           {row.resolution && (
-            <p className="rounded-lg bg-emerald-50 px-2.5 py-2 text-[11px] text-emerald-700">
+            <p className="rounded-lg bg-emerald-50 px-2.5 py-2 text-xs text-emerald-700">
               Resolution: {row.resolution}
             </p>
           )}
@@ -3144,7 +3147,7 @@ function InvestigationManage({
             });
           }}
         >
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Update case
           </p>
           <select
@@ -3224,7 +3227,7 @@ function SupportModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.support.length}
         </p>
         <ExportLink type="support" label="Export support CSV" />
@@ -3250,7 +3253,7 @@ function SupportModule({
                 className={active ? "bg-[#F3F8F6]" : "hover:bg-[#FAFBFA]"}
               >
                 <td className={tdClass}>
-                  <p className="truncate text-[11px] font-black text-[#087E73]">
+                  <p className="truncate text-xs font-black text-[#087E73]">
                     {row.ticketNumber}
                   </p>
                   <p className="truncate font-black text-[#26332F]">
@@ -3259,7 +3262,7 @@ function SupportModule({
                 </td>
                 <td className={tdClass}>
                   <p className="whitespace-nowrap">{row.requesterPhone}</p>
-                  <p className="text-[11px] text-[#9AA5A0]">{row.category}</p>
+                  <p className="text-xs text-[#9AA5A0]">{row.category}</p>
                 </td>
                 <td className={tdClass}>
                   <Badge label={row.status} />
@@ -3324,13 +3327,13 @@ function SupportManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             {row.ticketNumber}
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.subject}
           </h3>
-          <p className="truncate text-[11px] text-[#78847F]">
+          <p className="truncate text-xs text-[#78847F]">
             {row.requesterPhone} / {row.category} / {row.priority}
           </p>
         </div>
@@ -3340,20 +3343,20 @@ function SupportManage({
       </div>
       <div className="grid gap-4 p-4 md:grid-cols-2">
         <div className="space-y-3">
-          <p className="max-h-40 overflow-y-auto rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-[11px] text-[#5C6964]">
+          <p className="max-h-40 overflow-y-auto rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-xs text-[#5C6964]">
             {row.description}
           </p>
           {row.listingTitle && (
-            <p className="text-[11px] text-[#78847F]">
+            <p className="text-xs text-[#78847F]">
               Listing: {row.listingTitle}
             </p>
           )}
-          <p className="text-[10px] text-[#9AA5A0]">
+          <p className="text-xs text-[#9AA5A0]">
             Assigned: {row.assignedName ?? "Unassigned"} / SLA{" "}
             {formatDate(row.slaDueAt)} / Created {formatDate(row.createdAt)}
           </p>
           <div>
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
               Assign ticket
             </p>
             <form
@@ -3385,7 +3388,7 @@ function SupportManage({
             </form>
           </div>
           <div>
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
               Ticket status
             </p>
             <form
@@ -3421,7 +3424,7 @@ function SupportManage({
           </div>
         </div>
         <div>
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Reply to ticket
           </p>
           <form
@@ -3442,7 +3445,7 @@ function SupportManage({
               placeholder="Reply message"
               className={fieldClass + " min-h-32 w-full py-1.5"}
             />
-            <label className="flex items-center gap-2 text-[11px] font-semibold text-[#5C6964]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#5C6964]">
               <input type="checkbox" name="internal" /> Internal note only
             </label>
             <button
@@ -3520,10 +3523,10 @@ function StaffModule({
       {generatedInvite && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
           <p className="text-xs font-bold text-emerald-800">Invite link generated</p>
-          <p className="mt-1 text-[11px] text-emerald-700">
+          <p className="mt-1 text-xs text-emerald-700">
             Send this link to {generatedInvite.identifier}. It expires in 7 days.
           </p>
-          <p className="mt-1 break-all rounded-lg bg-white px-2 py-1 text-[11px] text-emerald-700">
+          <p className="mt-1 break-all rounded-lg bg-white px-2 py-1 text-xs text-emerald-700">
             {generatedInvite.url}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -3564,10 +3567,10 @@ function StaffModule({
       {generatedPassword && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-xs font-bold text-amber-800">One-time password</p>
-          <p className="mt-1 rounded-lg bg-white px-2 py-1 text-[11px] font-mono text-amber-700">
+          <p className="mt-1 rounded-lg bg-white px-2 py-1 text-xs font-mono text-amber-700">
             {generatedPassword}
           </p>
-          <button type="button" onClick={() => setGeneratedPassword(null)} className="mt-1 text-[10px] font-bold text-amber-700 underline">
+          <button type="button" onClick={() => setGeneratedPassword(null)} className="mt-1 text-xs font-bold text-amber-700 underline">
             Dismiss
           </button>
         </div>
@@ -3664,7 +3667,7 @@ function StaffModule({
         </form>
       </Panel>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.staff.length}
         </p>
         <ExportLink type="staff" label="Export staff CSV" />
@@ -3693,13 +3696,13 @@ function StaffModule({
                   <p className="truncate font-black text-[#26332F]">
                     {row.name}
                   </p>
-                  <p className="truncate text-[11px] text-[#9AA5A0]">
+                  <p className="truncate text-xs text-[#9AA5A0]">
                     {row.identifier}
                   </p>
                 </td>
                 <td className={tdClass}>
                   <p className="capitalize">{row.role}</p>
-                  <p className="truncate text-[11px] text-[#9AA5A0]">
+                  <p className="truncate text-xs text-[#9AA5A0]">
                     {row.customRoleName ?? "Base role"}
                     {row.department ? ` / ${row.department}` : ""}
                   </p>
@@ -3783,13 +3786,13 @@ function StaffManage({
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             Staff access
           </p>
           <h3 className="truncate text-sm font-black text-[#26332F]">
             {row.name}
           </h3>
-          <p className="truncate text-[11px] text-[#78847F]">
+          <p className="truncate text-xs text-[#78847F]">
             {row.identifier} / {row.role} / {row.adminLevel}
           </p>
         </div>
@@ -3811,7 +3814,7 @@ function StaffManage({
             });
           }}
         >
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Role & permissions
           </p>
           <select
@@ -3841,7 +3844,7 @@ function StaffManage({
                 </option>
               ))}
           </select>
-          <label className="flex items-center gap-2 text-[11px] font-semibold text-[#5C6964]">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#5C6964]">
             <input type="checkbox" name="isActive" defaultChecked={row.isActive} />{" "}
             Active account
           </label>
@@ -3854,7 +3857,7 @@ function StaffManage({
           </button>
         </form>
         <div className="space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
             Account actions
           </p>
           <div className="grid grid-cols-2 gap-1.5">
@@ -3924,7 +3927,7 @@ function StaffManage({
               Cancel invite
             </button>
           </div>
-          <div className="mt-2 space-y-0.5 rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-[10px] text-[#78847F]">
+          <div className="mt-2 space-y-0.5 rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-xs text-[#78847F]">
             <p>Department: {row.department ?? "None"}</p>
             <p>Custom role: {row.customRoleName ?? "Base role"}</p>
             <p>MFA: {row.mfaEnabled ? "Enabled" : "Not enabled"}</p>
@@ -3986,7 +3989,7 @@ function RolesModule({
                       <p className="truncate text-xs font-black text-[#26332F]">
                         {role.name}
                       </p>
-                      <p className="text-[11px] text-[#78847F]">
+                      <p className="text-xs text-[#78847F]">
                         {role.description ?? "No description"}
                       </p>
                     </div>
@@ -4008,11 +4011,11 @@ function RolesModule({
                     </div>
                   </div>
                   <div className="mt-1.5 flex items-center gap-1.5">
-                    <span className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-bold capitalize text-[#5C6964]">
+                    <span className="rounded-full bg-[#EEF2EF] px-2 py-0.5 text-xs font-bold capitalize text-[#5C6964]">
                       Base: {role.baseRole}
                     </span>
                   </div>
-                  <p className="mt-1.5 line-clamp-3 break-words text-[10px] text-[#5C6964]">
+                  <p className="mt-1.5 line-clamp-3 break-words text-xs text-[#5C6964]">
                     {role.permissions}
                   </p>
                 </div>
@@ -4048,16 +4051,16 @@ function RolesModule({
               ))}
             </select>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                 Permissions
               </span>
-              <span className="text-[10px] font-bold text-[#087E73]">
+              <span className="text-xs font-bold text-[#087E73]">
                 {selected.length} selected
               </span>
             </div>
             <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border border-[#E5EAE7] p-2">
               {data.permissionCatalog.map((permission) => (
-                <label key={permission.value} className="flex items-start gap-2 text-[11px] text-[#5C6964]">
+                <label key={permission.value} className="flex items-start gap-2 text-xs text-[#5C6964]">
                   <input
                     type="checkbox"
                     checked={selected.includes(permission.value)}
@@ -4072,7 +4075,7 @@ function RolesModule({
                   />
                   <span>
                     <span className="block font-bold text-[#26332F]">{permission.label}</span>
-                    <span className="text-[10px] text-[#9AA5A0]">{permission.group}</span>
+                    <span className="text-xs text-[#9AA5A0]">{permission.group}</span>
                   </span>
                 </label>
               ))}
@@ -4134,13 +4137,13 @@ function GeographyModule({
                       <p className="text-xs font-black text-[#26332F]">
                         {row.locationLevel} / {row.locationCode}
                       </p>
-                      <p className="text-[11px] text-[#78847F]">
+                      <p className="text-xs text-[#78847F]">
                         {row.currentName ?? "Unknown"} → {row.proposedName}
                       </p>
                     </div>
                     <Badge label={row.status} />
                   </div>
-                  <p className="mt-1 text-[11px] text-[#5C6964]">{row.note}</p>
+                  <p className="mt-1 text-xs text-[#5C6964]">{row.note}</p>
                   <div className="mt-1.5 flex gap-1.5">
                     <button
                       type="button"
@@ -4169,7 +4172,7 @@ function GeographyModule({
             {data.locations.provinces.map((province) => (
               <div key={province.code} className="rounded-lg border border-[#F1F4F2] px-2 py-1.5">
                 <p className="text-xs font-bold text-[#26332F]">{province.name}</p>
-                <p className="text-[10px] text-[#78847F]">
+                <p className="text-xs text-[#78847F]">
                   {data.locations.districts
                     .filter((district) => district.provinceCode === province.code)
                     .map((district) => district.name)
@@ -4247,7 +4250,7 @@ function FinanceModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {payments.length} payments / {billing.length} billing / {refunds.length} refunds
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -4275,13 +4278,13 @@ function FinanceModule({
                       <p className="truncate font-black text-[#26332F]">
                         {row.listingTitle}
                       </p>
-                      <p className="truncate text-[11px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.seekerPhone}
                       </p>
                     </td>
                     <td className={tdClass}>
                       <p className="capitalize">{row.paymentMethod}</p>
-                      <p className="truncate text-[10px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.gatewayReference ?? "No reference"}
                       </p>
                     </td>
@@ -4306,7 +4309,7 @@ function FinanceModule({
                             status: event.target.value,
                           })
                         }
-                        className="min-h-8 rounded-lg border border-[#E5EAE7] bg-white px-2 text-[11px] outline-none focus:border-[#087E73]"
+                        className="min-h-8 rounded-lg border border-[#E5EAE7] bg-white px-2 text-xs outline-none focus:border-[#087E73]"
                       >
                         <option value="pending">pending</option>
                         <option value="completed">completed</option>
@@ -4325,7 +4328,7 @@ function FinanceModule({
           description="Plan, service, promotion and credit payments from billing."
           className="xl:col-span-2"
         >
-          <p className="mb-2 text-[11px] font-semibold text-[#78847F]">
+          <p className="mb-2 text-xs font-semibold text-[#78847F]">
             Completed: {billingCompleted.length} / {formatRwf(billingCollected)}
           </p>
           <div className="max-h-96 overflow-auto">
@@ -4346,7 +4349,7 @@ function FinanceModule({
                       <p className="truncate font-black text-[#26332F]">
                         {row.reference}
                       </p>
-                      <p className="truncate text-[11px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.paidAt ? formatDate(row.paidAt) : formatDate(row.createdAt)}
                       </p>
                     </td>
@@ -4359,7 +4362,7 @@ function FinanceModule({
                       <p className="truncate font-semibold text-[#26332F]">
                         {row.purpose}
                       </p>
-                      <p className="truncate text-[11px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.productKey ?? "No product"}
                       </p>
                     </td>
@@ -4439,7 +4442,7 @@ function FinanceModule({
                       <p className="truncate font-black text-[#26332F]">
                         {row.requesterPhone}
                       </p>
-                      <p className="truncate text-[11px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.listingTitle ?? "No listing"}
                       </p>
                     </td>
@@ -4580,7 +4583,10 @@ function AnalyticsModule({ data }: { data: AdminData }) {
                   </td>
                   <td className={tdClass}>{row.neighborhood}</td>
                   <td className={tdClass + " whitespace-nowrap text-right"}>
-                    {formatRwf(row.rentRwf)}
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      {formatRwf(row.rentRwf)}
+                      <AccommodationBadge mode={row.accommodationMode} />
+                    </div>
                   </td>
                   <td className={tdClass}>
                     <Badge label={row.status} />
@@ -4833,7 +4839,7 @@ function NotificationsModule({
                   <td className={tdClass + " font-black text-[#26332F]"}>
                     {row.name}
                   </td>
-                  <td className={tdClass + " font-mono text-[11px]"}>
+                  <td className={tdClass + " font-mono text-xs"}>
                     {row.key}
                   </td>
                   <td className={tdClass + " capitalize"}>{row.channel}</td>
@@ -4954,7 +4960,7 @@ function PricingModule({
                       <p className="truncate font-black text-[#26332F]">
                         {row.name}
                       </p>
-                      <p className="truncate text-[11px] text-[#9AA5A0]">
+                      <p className="truncate text-xs text-[#9AA5A0]">
                         {row.key}
                       </p>
                     </td>
@@ -4998,7 +5004,7 @@ function PricingModule({
                           disabled={disabled}
                           className={fieldClass + " w-28"}
                         />
-                        <label className="flex items-center gap-1 text-[11px] font-semibold text-[#5C6964]">
+                        <label className="flex items-center gap-1 text-xs font-semibold text-[#5C6964]">
                           <input
                             name="active"
                             type="checkbox"
@@ -5088,11 +5094,11 @@ function SettingsModule({
                     );
                   }}
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                     {row.category} / {row.key}
                   </p>
                   {row.description && (
-                    <p className="text-[11px] text-[#78847F]">
+                    <p className="text-xs text-[#78847F]">
                       {row.description}
                     </p>
                   )}
@@ -5193,19 +5199,19 @@ function SettingsModule({
                     <p className="truncate text-xs font-black text-[#26332F]">
                       {row.name}
                     </p>
-                    <p className="truncate font-mono text-[10px] text-[#9AA5A0]">
+                    <p className="truncate font-mono text-xs text-[#9AA5A0]">
                       {row.key}
                     </p>
                   </div>
                   <Badge label={row.enabled ? "active" : "disabled"} />
                 </div>
                 {row.description && (
-                  <p className="text-[11px] text-[#78847F]">
+                  <p className="text-xs text-[#78847F]">
                     {row.description}
                   </p>
                 )}
                 <div className="mt-1 flex items-center gap-1.5">
-                  <label className="flex items-center gap-1 text-[10px] font-bold text-[#5C6964]">
+                  <label className="flex items-center gap-1 text-xs font-bold text-[#5C6964]">
                     <input
                       type="checkbox"
                       name="enabled"
@@ -5221,7 +5227,7 @@ function SettingsModule({
                     defaultValue={row.rolloutPct}
                     className={fieldClass + " w-20"}
                   />
-                  <span className="text-[10px] text-[#9AA5A0]">% rollout</span>
+                  <span className="text-xs text-[#9AA5A0]">% rollout</span>
                   <button
                     type="submit"
                     disabled={busy !== null}
@@ -5274,7 +5280,7 @@ function SettingsModule({
               defaultValue={100}
               className={fieldClass}
             />
-            <label className="flex items-center gap-1 text-[10px] font-bold text-[#5C6964]">
+            <label className="flex items-center gap-1 text-xs font-bold text-[#5C6964]">
               <input type="checkbox" name="enabled" /> Enabled
             </label>
             <button
@@ -5413,7 +5419,7 @@ function HealthModule({
                   <tr key={row.id} className="hover:bg-[#FAFBFA]">
                     <td className={tdClass}>
                       <p className="font-black text-[#26332F]">{row.title}</p>
-                      <p className="line-clamp-2 max-w-[240px] text-[11px] text-[#9AA5A0]">
+                      <p className="line-clamp-2 max-w-[240px] text-xs text-[#9AA5A0]">
                         {row.description}
                       </p>
                     </td>
@@ -5429,7 +5435,7 @@ function HealthModule({
                     <td className={tdClass + " whitespace-nowrap"}>
                       {row.assignedName ?? "Unassigned"}
                     </td>
-                    <td className={tdClass + " whitespace-nowrap text-[11px]"}>
+                    <td className={tdClass + " whitespace-nowrap text-xs"}>
                       {formatDate(row.createdAt)}
                     </td>
                     <td className={tdClass}>
@@ -5538,7 +5544,7 @@ function AuditModule({
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-[#9AA5A0]">
+        <p className="text-xs font-semibold text-[#9AA5A0]">
           Showing {rows.length} of {data.audit.length}
         </p>
         <ExportLink type="audit" label="Export audit CSV" />
@@ -5559,18 +5565,18 @@ function AuditModule({
             <tbody className="divide-y divide-[#F1F4F2]">
               {rows.map((row) => (
                 <tr key={row.id} className="hover:bg-[#FAFBFA]">
-                  <td className={tdClass + " whitespace-nowrap text-[11px]"}>
+                  <td className={tdClass + " whitespace-nowrap text-xs"}>
                     {formatDate(row.createdAt)}
                   </td>
                   <td className={tdClass}>
                     <p className="font-semibold text-[#26332F]">{row.actor}</p>
                     {row.actorRole && (
-                      <p className="text-[10px] capitalize text-[#9AA5A0]">
+                      <p className="text-xs capitalize text-[#9AA5A0]">
                         {row.actorRole}
                       </p>
                     )}
                   </td>
-                  <td className={tdClass + " whitespace-nowrap font-mono text-[11px]"}>
+                  <td className={tdClass + " whitespace-nowrap font-mono text-xs"}>
                     {row.action}
                   </td>
                   <td className={tdClass}>
@@ -5578,7 +5584,7 @@ function AuditModule({
                       {row.entityType}
                     </p>
                     {row.entityId && (
-                      <p className="truncate font-mono text-[10px] text-[#9AA5A0]">
+                      <p className="truncate font-mono text-xs text-[#9AA5A0]">
                         {row.entityId}
                       </p>
                     )}
@@ -5654,14 +5660,14 @@ function SecurityModule({
             </p>
           ) : mfaSetup ? (
             <div className="space-y-2">
-              <p className="text-[11px] text-[#5C6964]">
+              <p className="text-xs text-[#5C6964]">
                 Add this secret to your authenticator app, then verify with a
                 generated code.
               </p>
-              <p className="break-all rounded-lg bg-[#F7F8F7] px-2 py-1 font-mono text-[11px] text-[#26332F]">
+              <p className="break-all rounded-lg bg-[#F7F8F7] px-2 py-1 font-mono text-xs text-[#26332F]">
                 {mfaSetup.secret}
               </p>
-              <p className="break-all text-[10px] text-[#78847F]">{mfaSetup.otpauthUrl}</p>
+              <p className="break-all text-xs text-[#78847F]">{mfaSetup.otpauthUrl}</p>
               <form
                 className="flex gap-1.5"
                 onSubmit={async (event) => {

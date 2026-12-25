@@ -262,6 +262,8 @@ async function loadData(session: StaffSession): Promise<AdminData> {
           status: listings.status,
           propertyType: listings.propertyType,
           rentRwf: listings.rentRwf,
+          accommodationMode: listings.accommodationMode,
+          nightlyRateRwf: listings.nightlyRateRwf,
           landlordName: listings.landlordName,
           landlordPhone: listings.landlordPhone,
           landlordUserId: listings.landlordUserId,

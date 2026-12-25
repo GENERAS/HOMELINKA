@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import { db } from "@/db";
 import { listings, reports, unlocks } from "@/db/schema";
 import { getPermittedListings } from "@/lib/landlord-auth";
@@ -34,6 +35,7 @@ async function AnalyticsPage() {
             title: listings.title,
             status: listings.status,
             rentRwf: listings.rentRwf,
+            accommodationMode: listings.accommodationMode,
             viewCount: listings.viewCount,
             createdAt: listings.createdAt,
           })
@@ -120,7 +122,7 @@ async function AnalyticsPage() {
     <main className="mx-auto w-full max-w-[1200px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
             Performance
           </p>
           <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -133,7 +135,7 @@ async function AnalyticsPage() {
         </div>
         <Link
           href="/landlord/unlocks"
-          className="text-[11px] font-bold text-[#087E73] hover:text-[#05584F]"
+          className="text-xs font-bold text-[#087E73] hover:text-[#05584F]"
         >
           Contact unlocks
         </Link>
@@ -176,7 +178,7 @@ async function AnalyticsPage() {
                 <ul className="space-y-1.5">
                   {trendRows.map((row) => (
                     <li key={row.day} className="flex items-center gap-2">
-                      <span className="w-20 shrink-0 text-[10px] text-[#78847F]">
+                      <span className="w-20 shrink-0 text-xs text-[#78847F]">
                         {formatDate(row.day)}
                       </span>
                       <div className="h-4 flex-1 overflow-hidden rounded bg-[#EEF2EF]">
@@ -190,7 +192,7 @@ async function AnalyticsPage() {
                           }}
                         />
                       </div>
-                      <span className="w-6 text-right text-[11px] font-semibold tabular-nums text-[#26332F]">
+                      <span className="w-6 text-right text-xs font-semibold tabular-nums text-[#26332F]">
                         {row.total}
                       </span>
                     </li>
@@ -205,7 +207,7 @@ async function AnalyticsPage() {
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#9AA5A0]">
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#9AA5A0]">
                     Most viewed
                   </p>
                   <ul className="mt-1.5 space-y-1.5">
@@ -213,7 +215,7 @@ async function AnalyticsPage() {
                       <li key={row.id}>
                         <Link
                           href={`/landlord/properties/${row.id}`}
-                          className="flex items-center justify-between gap-2 text-[11px]"
+                          className="flex items-center justify-between gap-2 text-xs"
                         >
                           <span className="truncate font-semibold text-[#26332F]">
                             {row.title}
@@ -227,7 +229,7 @@ async function AnalyticsPage() {
                   </ul>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#9AA5A0]">
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#9AA5A0]">
                     Least viewed
                   </p>
                   <ul className="mt-1.5 space-y-1.5">
@@ -235,7 +237,7 @@ async function AnalyticsPage() {
                       <li key={row.id}>
                         <Link
                           href={`/landlord/properties/${row.id}`}
-                          className="flex items-center justify-between gap-2 text-[11px]"
+                          className="flex items-center justify-between gap-2 text-xs"
                         >
                           <span className="truncate font-semibold text-[#26332F]">
                             {row.title}
@@ -261,7 +263,7 @@ async function AnalyticsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-sm">
-                  <thead className="border-b border-[#E5EAE7] text-[11px] uppercase tracking-wide text-[#9AA5A0]">
+                  <thead className="border-b border-[#E5EAE7] text-xs uppercase tracking-wide text-[#9AA5A0]">
                     <tr>
                       <th className="py-2.5 pr-4 font-bold">Listing</th>
                       <th className="px-4 py-2.5 font-bold">Status</th>
@@ -299,7 +301,10 @@ async function AnalyticsPage() {
                             {landlordStatusLabel(row.status)}
                           </td>
                           <td className="px-4 py-2.5 text-xs text-[#78847F]">
-                            {formatRwf(row.rentRwf)}
+                            <span className="flex flex-wrap items-center gap-1">
+                              {formatRwf(row.rentRwf)}
+                              <AccommodationBadge mode={row.accommodationMode} />
+                            </span>
                           </td>
                           <td className="px-4 py-2.5 tabular-nums text-[#26332F]">
                             {row.viewCount.toLocaleString("en-US")}
@@ -313,7 +318,7 @@ async function AnalyticsPage() {
                           <td className="px-4 py-2.5 tabular-nums text-[#26332F]">
                             {report.total}
                             {report.open > 0 && (
-                              <span className="ml-1 text-[10px] font-bold text-[#B42318]">
+                              <span className="ml-1 text-xs font-bold text-[#B42318]">
                                 ({report.open} open)
                               </span>
                             )}

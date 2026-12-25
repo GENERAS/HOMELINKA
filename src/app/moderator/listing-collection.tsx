@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
+
 import {
   ageInHours,
   formatRelative,
@@ -115,7 +117,7 @@ export function ListingCollection({
                         className="h-24 w-24 shrink-0 rounded-xl border border-[#E5EAE7] object-cover sm:h-28 sm:w-32"
                       />
                     ) : (
-                      <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-[10px] font-bold text-[#9AA5A0] sm:h-28 sm:w-32">
+                      <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border border-dashed border-[#D9E2DD] bg-[#F7F8F7] text-xs font-bold text-[#9AA5A0] sm:h-28 sm:w-32">
                         No photo
                       </div>
                     )}
@@ -123,7 +125,7 @@ export function ListingCollection({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                             {listingReference(listing.id)} ·{" "}
                             {renderMeta
                               ? renderMeta(listing)
@@ -159,10 +161,11 @@ export function ListingCollection({
                         </div>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#78847F]">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#78847F]">
                         <span className="font-bold text-[#26332F]">
                           {formatRwf(listing.rentRwf)}
                         </span>
+                        <AccommodationBadge mode={listing.accommodationMode} />
                         <span>
                           {listing.mediaCount} photo
                           {listing.mediaCount === 1 ? "" : "s"}
@@ -172,7 +175,7 @@ export function ListingCollection({
                       </div>
 
                       {listing.moderationNote && (
-                        <p className="mt-2 rounded-lg border border-[#E5EAE7] bg-[#F7F8F7] px-2 py-1.5 text-[11px] leading-5 text-[#5C6964]">
+                        <p className="mt-2 rounded-lg border border-[#E5EAE7] bg-[#F7F8F7] px-2 py-1.5 text-xs leading-5 text-[#5C6964]">
                           <span className="font-bold text-[#26332F]">
                             {noteLabel}:{" "}
                           </span>
@@ -183,7 +186,7 @@ export function ListingCollection({
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Link
                           href={`/moderator/listings/${listing.id}`}
-                          className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62]"
+                          className="inline-flex min-h-8 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62]"
                         >
                           Open listing
                         </Link>
@@ -198,7 +201,7 @@ export function ListingCollection({
         )}
 
         {items.length > 0 && (
-          <p className="text-[10px] text-[#9AA5A0]">
+          <p className="text-xs text-[#9AA5A0]">
             Showing up to 100 listings. Use search to narrow the view. Last
             refreshed {formatRelative(new Date())}.
           </p>

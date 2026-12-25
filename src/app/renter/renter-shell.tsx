@@ -209,7 +209,7 @@ function NavList({
     >
       {NAV.map((group) => (
         <div key={group.label}>
-          <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="px-2 pb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             {group.label}
           </p>
           <ul className="space-y-0.5">
@@ -231,7 +231,7 @@ function NavList({
                     <Icon name={item.icon} className="h-4 w-4 shrink-0" />
                     <span className="truncate">{item.label}</span>
                     {item.unread && unread > 0 && (
-                      <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[#F06B56] px-1 text-[10px] font-bold text-white">
+                      <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[#F06B56] px-1 text-xs font-bold text-white">
                         {unread > 9 ? "9+" : unread}
                       </span>
                     )}
@@ -282,13 +282,13 @@ function ProfileBlock({
         </span>
         <div className="min-w-0">
           <p className="truncate text-xs font-bold text-[#26332F]">{name}</p>
-          <p className="truncate text-[10px] text-[#9AA5A0]">{phone}</p>
+          <p className="truncate text-xs text-[#9AA5A0]">{phone}</p>
         </div>
       </Link>
       <div className="mt-1 flex items-center justify-between gap-1">
         <Link
           href="/"
-          className="flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-[#78847F] hover:bg-[#F7F8F7] hover:text-[#26332F]"
+          className="flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#78847F] hover:bg-[#F7F8F7] hover:text-[#26332F]"
         >
           <Icon name="external" className="h-3.5 w-3.5" />
           Public site
@@ -296,7 +296,7 @@ function ProfileBlock({
         <button
           type="button"
           onClick={onSignOut}
-          className="min-h-8 rounded-lg px-2 text-[11px] font-semibold text-[#78847F] hover:bg-[#F7F8F7] hover:text-[#26332F]"
+          className="min-h-8 rounded-lg px-2 text-xs font-semibold text-[#78847F] hover:bg-[#F7F8F7] hover:text-[#26332F]"
         >
           Sign out
         </button>
@@ -337,7 +337,7 @@ export function RenterShell({
           <Brand />
         </div>
         <div className="border-b border-[#F1F4F2] px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
             Renter
           </p>
           <p className="truncate text-sm font-black text-[#26332F]">
@@ -393,7 +393,7 @@ export function RenterShell({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={
-                "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-bold " +
+                "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-bold " +
                 (active ? "text-[#087E73]" : "text-[#78847F]")
               }
             >
@@ -428,7 +428,7 @@ export function RenterShell({
               </button>
             </div>
             <div className="border-b border-[#F1F4F2] px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
                 Renter
               </p>
               <p className="truncate text-sm font-black text-[#26332F]">

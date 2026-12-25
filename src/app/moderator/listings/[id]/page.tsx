@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
+import { shortStayLabel } from "@/lib/short-stay";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -195,9 +197,10 @@ async function ReviewDetail({
             <Badge tone={moderationStatusTone(listing.status)}>
               {moderationStatusLabel(listing.status)}
             </Badge>
+            <AccommodationBadge mode={listing.accommodationMode} />
             <Link
               href="/moderator/queue"
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
             >
               Back to queue
             </Link>
@@ -205,7 +208,7 @@ async function ReviewDetail({
               <Link
                 href={`/listings/${listing.id}`}
                 target="_blank"
-                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
               >
                 Public page
               </Link>
@@ -219,7 +222,7 @@ async function ReviewDetail({
           <Card>
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-black text-[#26332F]">Photos</h2>
-              <span className="text-[11px] text-[#78847F]">
+              <span className="text-xs text-[#78847F]">
                 {media.length} photo{media.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -264,6 +267,10 @@ async function ReviewDetail({
             </p>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
               {[
+                ["Accommodation type", shortStayLabel(listing.accommodationMode)],
+                ...(listing.nightlyRateRwf != null
+                  ? [["Nightly rate", formatRwf(listing.nightlyRateRwf)]]
+                  : []),
                 ["Rent", formatRwf(listing.rentRwf)],
                 ["Deposit", `${listing.depositMonths} month(s)`],
                 ["Advance", `${listing.advancePaymentMonths} month(s)`],
@@ -293,7 +300,7 @@ async function ReviewDetail({
                 {amenities.map((item) => (
                   <span
                     key={item}
-                    className="rounded-full bg-[#F1F4F2] px-2 py-0.5 text-[10px] font-bold text-[#5C6964]"
+                    className="rounded-full bg-[#F1F4F2] px-2 py-0.5 text-xs font-bold text-[#5C6964]"
                   >
                     {item}
                   </span>
@@ -309,7 +316,7 @@ async function ReviewDetail({
               </h2>
               <Link
                 href="/moderator/reports"
-                className="text-[11px] font-bold text-[#087E73] hover:underline"
+                className="text-xs font-bold text-[#087E73] hover:underline"
               >
                 Open report queue
               </Link>
@@ -330,7 +337,7 @@ async function ReviewDetail({
                         <p className="text-xs font-bold text-[#26332F]">
                           {reportCategoryLabel(report.category)}
                         </p>
-                        <p className="text-[11px] text-[#78847F]">
+                        <p className="text-xs text-[#78847F]">
                           {reportReasonLabel(report.reason)} ·{" "}
                           {formatRelative(report.createdAt)}
                         </p>
@@ -348,12 +355,12 @@ async function ReviewDetail({
                       </Badge>
                     </div>
                     {report.details && (
-                      <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+                      <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                         {report.details}
                       </p>
                     )}
                     {report.resolutionNote && (
-                      <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+                      <p className="mt-1 text-xs leading-5 text-[#78847F]">
                         Resolution: {report.resolutionNote}
                       </p>
                     )}
@@ -382,18 +389,18 @@ async function ReviewDetail({
                       <p className="text-xs font-bold text-[#26332F]">
                         {moderationStatusLabel(item.status)}
                       </p>
-                      <span className="text-[10px] text-[#9AA5A0]">
+                      <span className="text-xs text-[#9AA5A0]">
                         {formatDate(item.createdAt, true)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#78847F]">
+                    <p className="mt-0.5 text-xs text-[#78847F]">
                       {moderationReasonLabel(item.reason)}
                       {assignedNameById.get(item.id)
                         ? ` · ${assignedNameById.get(item.id)}`
                         : ""}
                     </p>
                     {item.notes && (
-                      <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+                      <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                         {item.notes}
                       </p>
                     )}
@@ -403,12 +410,12 @@ async function ReviewDetail({
             )}
             {auditRows.length > 0 && (
               <div className="mt-4 border-t border-[#F1F4F2] pt-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                   Audit trail
                 </p>
                 <ul className="mt-2 space-y-2">
                   {auditRows.map((row) => (
-                    <li key={row.id} className="text-[11px] text-[#78847F]">
+                    <li key={row.id} className="text-xs text-[#78847F]">
                       <span className="font-semibold text-[#26332F]">
                         {moderationActionLabel(row.action)}
                       </span>{" "}
@@ -426,7 +433,7 @@ async function ReviewDetail({
             <h2 className="text-sm font-black text-[#26332F]">
               Moderator decision
             </h2>
-            <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+            <p className="mt-1 text-xs leading-5 text-[#78847F]">
               Approve when the listing is accurate and complete. Request a
               correction when the landlord can fix the problem.
             </p>
@@ -437,7 +444,7 @@ async function ReviewDetail({
                 </Badge>
                 {assignedToMe && <Badge tone="teal">Assigned to you</Badge>}
                 {!assignedToMe && latestCase.assignedStaffId && (
-                  <span className="text-[10px] text-[#78847F]">
+                  <span className="text-xs text-[#78847F]">
                     Assigned to {assignedNameById.get(latestCase.id) ?? "another reviewer"}
                   </span>
                 )}
@@ -459,7 +466,7 @@ async function ReviewDetail({
               />
             </div>
             {listing.moderationNote && (
-              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">
+              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
                 Existing note: {listing.moderationNote}
               </p>
             )}
@@ -489,7 +496,7 @@ async function ReviewDetail({
             </dl>
             <a
               href={`tel:${listing.landlordPhone}`}
-              className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73]"
+              className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73]"
             >
               Call landlord
             </a>
@@ -540,7 +547,7 @@ async function ReviewDetail({
               </div>
             </dl>
             {latestCase?.notes && (
-              <p className="mt-2 text-[11px] leading-5 text-[#78847F]">
+              <p className="mt-2 text-xs leading-5 text-[#78847F]">
                 Latest case note: {latestCase.notes}
               </p>
             )}
@@ -551,7 +558,7 @@ async function ReviewDetail({
               <h2 className="text-sm font-black text-[#B83824]">
                 Flagged for attention
               </h2>
-              <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+              <p className="mt-1 text-xs leading-5 text-[#78847F]">
                 {listing.flagReason?.replaceAll("_", " ") ??
                   "This listing was flagged by the system."}
               </p>

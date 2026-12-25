@@ -87,7 +87,7 @@ export default async function RentalActivityPage() {
         title="My rental activity"
         description="Move each home from interest to viewing, application and decision. Notes and history stay private to you."
         actions={
-          <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#5C6964]">
+          <div className="flex flex-wrap gap-1.5 text-xs font-bold text-[#5C6964]">
             <span className="rounded-full bg-white px-2.5 py-1">
               {items.length} tracked
             </span>

@@ -107,7 +107,7 @@ export default async function RenterNotificationsPage() {
                       <span className="mt-0.5 block text-xs leading-5 text-[#5C6964]">
                         {item.body}
                       </span>
-                      <span className="mt-1 block text-[10px] text-[#9AA5A0]">
+                      <span className="mt-1 block text-xs text-[#9AA5A0]">
                         {formatRelative(item.createdAt)}
                       </span>
                     </span>
@@ -118,7 +118,7 @@ export default async function RenterNotificationsPage() {
           </ul>
         )}
 
-        <p className="mt-4 text-[11px] text-[#9AA5A0]">
+        <p className="mt-4 text-xs text-[#9AA5A0]">
           Manage which alerts you receive in{" "}
           <Link href="/renter/settings" className="font-bold text-[#087E73]">
             Settings &amp; Security

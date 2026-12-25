@@ -87,7 +87,7 @@ export default function ModeratorGuidelinesPage() {
                   <p className="text-xs font-bold text-[#26332F]">
                     {item.title}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+                  <p className="mt-1 text-xs leading-5 text-[#78847F]">
                     {item.body}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ export default function ModeratorGuidelinesPage() {
                   <p className="text-xs font-bold text-[#26332F]">
                     {item.title}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-[#5C6964]">
+                  <p className="mt-1 text-xs leading-5 text-[#5C6964]">
                     {item.body}
                   </p>
                 </div>
@@ -122,7 +122,7 @@ export default function ModeratorGuidelinesPage() {
             <h2 className="text-sm font-black text-[#26332F]">
               Handling renter reports
             </h2>
-            <ul className="mt-2 space-y-2 text-[11px] leading-5 text-[#5C6964]">
+            <ul className="mt-2 space-y-2 text-xs leading-5 text-[#5C6964]">
               <li>
                 <span className="font-bold text-[#26332F]">Dismiss</span> when
                 the listing record already answers the concern and no change is
@@ -150,7 +150,7 @@ export default function ModeratorGuidelinesPage() {
             <h2 className="text-sm font-black text-[#26332F]">
               Conduct and privacy
             </h2>
-            <ul className="mt-2 space-y-2 text-[11px] leading-5 text-[#5C6964]">
+            <ul className="mt-2 space-y-2 text-xs leading-5 text-[#5C6964]">
               <li>Never ask a landlord for a commission or a private fee.</li>
               <li>Do not share renter phone numbers or reports outside the platform.</li>
               <li>Use the platform to contact landlords where possible.</li>
@@ -162,7 +162,7 @@ export default function ModeratorGuidelinesPage() {
             <h2 className="text-sm font-black text-[#26332F]">
               Escalate immediately
             </h2>
-            <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+            <p className="mt-1 text-xs leading-5 text-[#78847F]">
               Escalate to operations for threats, suspected criminal activity,
               identity theft, court orders or anything involving the safety of a
               renter. Suspend first if people could be harmed while the case is
@@ -174,7 +174,7 @@ export default function ModeratorGuidelinesPage() {
             <h2 className="text-sm font-black text-[#26332F]">
               Service target
             </h2>
-            <p className="mt-1 text-[11px] leading-5 text-[#78847F]">
+            <p className="mt-1 text-xs leading-5 text-[#78847F]">
               Aim to decide new listings within one working day. If you cannot
               finish a review, release it so the queue stays honest.
             </p>

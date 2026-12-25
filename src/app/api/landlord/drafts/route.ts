@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   if (serialized.length > 250_000) {
     return NextResponse.json({ error: "draft_too_large" }, { status: 413 });
   }
-  const step = Math.min(8, Math.max(1, Number(body.step) || 1));
+  const step = Math.min(10, Math.max(1, Number(body.step) || 1));
   const requestedOrg =
     typeof body.organizationId === "string"
       ? body.organizationId

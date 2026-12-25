@@ -61,7 +61,7 @@ async function TrustPage() {
   return (
     <main className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Account
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -76,7 +76,7 @@ async function TrustPage() {
       <Panel>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
               Landlord account
             </p>
             <h2 className="mt-0.5 text-lg font-black text-[#26332F]">
@@ -90,7 +90,7 @@ async function TrustPage() {
             </p>
           </div>
           <span
-            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
               identityVerified
                 ? "bg-emerald-50 text-emerald-700"
                 : "bg-amber-50 text-amber-700"

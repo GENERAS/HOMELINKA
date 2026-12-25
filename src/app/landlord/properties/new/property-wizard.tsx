@@ -5,6 +5,15 @@ import { useRef, useState } from "react";
 
 import { LocationPicker } from "@/components/location-picker";
 import { PROPERTY_TYPES } from "@/lib/listings";
+import {
+  SHORT_STAY_AMENITIES,
+  isLongTermMode,
+  isShortStayMode,
+  normalizeAccommodationMode,
+  normalizeBookingMode,
+  shortStayLabel,
+  type AccommodationMode,
+} from "@/lib/short-stay";
 
 type MediaItem = { publicId: string; secureUrl: string };
 
@@ -18,15 +27,31 @@ const FIELD =
   "min-h-10 w-full rounded-lg border border-[#D7DEDA] px-3 py-2 text-sm outline-none focus:border-[#087E73]";
 const LABEL = "mb-1 block text-xs font-bold text-[#5C6964]";
 const STEPS = [
+  "Accommodation type",
   "Location",
   "Type",
   "Details",
-  "Rent",
+  "Amenities",
+  "Pricing",
   "Description",
   "Photos",
   "Owner",
   "Review",
 ];
+
+const LONG_TERM_AMENITIES = [
+  ["furnished", "Furnished"],
+  ["isShared", "Shared accommodation"],
+  ["hasWater", "Water"],
+  ["hasElectricity", "Electricity"],
+  ["hasInternet", "Internet"],
+  ["hasKitchen", "Kitchen"],
+  ["hasParking", "Parking"],
+  ["privateBathroom", "Private bathroom"],
+  ["privateToilet", "Private toilet"],
+  ["fencedCompound", "Fenced compound"],
+  ["tiledFloor", "Tiled floor"],
+] as const;
 
 function text(
   data: Record<string, unknown>,
@@ -60,7 +85,10 @@ export function PropertyWizard({
   const formRef = useRef<HTMLFormElement>(null);
   const data = draft?.data ?? {};
   const [step, setStep] = useState(
-    Math.min(8, Math.max(1, Number(data.__step) || draft?.step || 1)),
+    Math.min(10, Math.max(1, Number(data.__step) || draft?.step || 1)),
+  );
+  const selectedMode: AccommodationMode = normalizeAccommodationMode(
+    data.accommodationMode,
   );
   const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
   const [media, setMedia] = useState<MediaItem[]>(
@@ -96,6 +124,21 @@ export function PropertyWizard({
     const str = (key: string) =>
       String(form.get(key) ?? "").trim().slice(0, 2000);
     return {
+      accommodationMode: normalizeAccommodationMode(form.get("accommodationMode")),
+      shortStayAmenities: form
+        .getAll("shortStayAmenity")
+        .map((value) => String(value)),
+      shortStayBookingMode: normalizeBookingMode(form.get("shortStayBookingMode")),
+      shortStayEnabled: isShortStayMode(form.get("accommodationMode")),
+      nightlyRateRwf: num("nightlyRateRwf"),
+      weeklyRateRwf: num("weeklyRateRwf"),
+      cleaningFeeRwf: num("cleaningFeeRwf"),
+      maxGuests: num("maxGuests"),
+      beds: num("beds"),
+      minStayNights: num("minStayNights"),
+      checkInTime: str("checkInTime"),
+      checkOutTime: str("checkOutTime"),
+      shortStayCancellationPolicy: str("shortStayCancellationPolicy"),
       title: str("title"),
       propertyType: str("propertyType"),
       provinceCode: num("provinceCode"),
@@ -141,6 +184,11 @@ export function PropertyWizard({
   function validateStep(target: number): string | null {
     const form = fd();
     if (target === 1) {
+      if (!["long_term", "short_stay", "both"].includes(String(form.get("accommodationMode") ?? ""))) {
+        return "Choose whether this is a monthly rental, a short stay, or both.";
+      }
+    }
+    if (target === 2) {
       if (
         !form.get("provinceCode") ||
         !form.get("districtCode") ||
@@ -151,7 +199,7 @@ export function PropertyWizard({
         return "Select province, district, sector, cell and village.";
       }
     }
-    if (target === 2) {
+    if (target === 3) {
       if (!String(form.get("propertyType") ?? "")) {
         return "Choose the property type.";
       }
@@ -159,21 +207,41 @@ export function PropertyWizard({
         return "Add a clear property title.";
       }
     }
-    if (target === 4) {
-      const rent = Number(form.get("rentRwf"));
-      if (!Number.isInteger(rent) || rent <= 0) {
-        return "Enter the monthly rent in RWF.";
+    const mode = normalizeAccommodationMode(form.get("accommodationMode"));
+    if (target === 5 && isShortStayMode(mode) && form.getAll("shortStayAmenity").length === 0) {
+      return "Select at least one short-stay amenity.";
+    }
+    if (target === 6) {
+      if (isLongTermMode(mode)) {
+        const rent = Number(form.get("rentRwf"));
+        if (!Number.isInteger(rent) || rent <= 0) {
+          return "Enter the monthly rent in RWF.";
+        }
+        const service = Number(form.get("serviceChargeRwf") ?? 0);
+        const other = Number(form.get("otherChargesRwf") ?? 0);
+        if (
+          (service > 0 || other > 0) &&
+          String(form.get("chargesDescription") ?? "").trim().length < 3
+        ) {
+          return "Describe compulsory service or other charges.";
+        }
       }
-      const service = Number(form.get("serviceChargeRwf") ?? 0);
-      const other = Number(form.get("otherChargesRwf") ?? 0);
-      if (
-        (service > 0 || other > 0) &&
-        String(form.get("chargesDescription") ?? "").trim().length < 3
-      ) {
-        return "Describe compulsory service or other charges.";
+      if (isShortStayMode(mode)) {
+        const nightly = Number(form.get("nightlyRateRwf"));
+        if (!Number.isInteger(nightly) || nightly <= 0) {
+          return "Enter the nightly rate in RWF.";
+        }
+        const guests = Number(form.get("maxGuests"));
+        if (!Number.isInteger(guests) || guests < 1) {
+          return "Enter the maximum number of guests.";
+        }
+        const minStay = Number(form.get("minStayNights") ?? 1);
+        if (!Number.isInteger(minStay) || minStay < 1) {
+          return "Minimum stay must be at least 1 night.";
+        }
       }
     }
-    if (target === 5) {
+    if (target === 7) {
       const description = String(form.get("publicDescription") ?? "").trim();
       if (description.length < 100) {
         return "Describe the property in at least 100 characters.";
@@ -182,10 +250,10 @@ export function PropertyWizard({
         return "Keep the description under 2,000 characters.";
       }
     }
-    if (target === 6 && media.length < 5) {
+    if (target === 8 && media.length < 5) {
       return "Upload at least 5 photographs.";
     }
-    if (target === 7) {
+    if (target === 9) {
       for (const key of [
         "confirmAccurate",
         "confirmAuthorized",
@@ -208,8 +276,8 @@ export function PropertyWizard({
       setError(problem);
       return;
     }
-    if (step === 7) setPreview(gather());
-    setStep((value) => Math.min(8, value + 1));
+    if (step === 9) setPreview(gather());
+    setStep((value) => Math.min(10, value + 1));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -323,10 +391,10 @@ export function PropertyWizard({
 
   async function submit() {
     setError(null);
-    const problem = validateStep(7);
+    const problem = validateStep(9);
     if (problem) {
       setError(problem);
-      setStep(7);
+      setStep(9);
       return;
     }
     setBusy("submit");
@@ -351,8 +419,10 @@ export function PropertyWizard({
         setError(
           payload?.error === "invalid_input"
             ? "Check the property details and required fields."
-            : payload?.error === "photos_required"
-              ? "Upload at least 5 photographs."
+              : payload?.error === "photos_required"
+                ? "Upload at least 5 photographs."
+                : payload?.error === "short_stay_details_required"
+                  ? "Complete the short-stay nightly rate, maximum guests and amenities."
               : payload?.error === "forbidden"
                 ? "You do not have permission to create a listing here."
                 : "Could not submit the listing.",
@@ -375,7 +445,7 @@ export function PropertyWizard({
         <div>
           <h1 className="text-2xl font-black tracking-tight text-[#26332F]">{listingId ? "Edit property" : "Add a property"}</h1>
           <p className="mt-0.5 text-xs text-[#78847F]">
-            Step {step} of 8 · {STEPS[step - 1]}
+            Step {step} of {STEPS.length} · {STEPS[step - 1]}
           </p>
         </div>
         <button
@@ -405,6 +475,53 @@ export function PropertyWizard({
         <input type="hidden" name="landlordPhone" value={phone} />
 
         <section className={step === 1 ? "mt-5 space-y-3" : "hidden"}>
+          <p className="text-sm text-[#78847F]">
+            Choose how guests will book this place. We will show the right
+            amenities and pricing fields for your choice.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              {
+                value: "long_term" as AccommodationMode,
+                title: "Monthly rental",
+                copy: "Long-term monthly lease with deposit and standard rental details.",
+              },
+              {
+                value: "short_stay" as AccommodationMode,
+                title: "Short stay",
+                copy: "Nightly or weekly stays with guest-ready amenities and house rules.",
+              },
+              {
+                value: "both" as AccommodationMode,
+                title: "Both",
+                copy: "Offer monthly rentals and short stays with separate pricing and amenities.",
+              },
+            ].map((option) => (
+              <label
+                key={option.value}
+                className={`flex cursor-pointer flex-col rounded-xl border p-3 text-sm ${
+                  selectedMode === option.value
+                    ? "border-[#087E73] bg-[#EBF7F5]"
+                    : "border-[#E5EAE7] bg-white"
+                }`}
+              >
+                <span className="flex items-center gap-2 font-bold text-[#26332F]">
+                  <input
+                    type="radio"
+                    name="accommodationMode"
+                    value={option.value}
+                    defaultChecked={selectedMode === option.value}
+                    className="accent-[#087E73]"
+                  />
+                  {option.title}
+                </span>
+                <span className="mt-1 text-xs text-[#78847F]">{option.copy}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className={step === 2 ? "mt-5 space-y-3" : "hidden"}>
           <LocationPicker fieldClass={FIELD} labelClass={LABEL} defaults={{
             provinceCode: text(data, "provinceCode"),
             districtCode: text(data, "districtCode"),
@@ -422,7 +539,7 @@ export function PropertyWizard({
           </label>
         </section>
 
-        <section className={step === 2 ? "mt-5 space-y-3" : "hidden"}>
+        <section className={step === 3 ? "mt-5 space-y-3" : "hidden"}>
           <label className="block">
             <span className={LABEL}>Property type</span>
             <select name="propertyType" defaultValue={text(data, "propertyType")} className={FIELD}>
@@ -440,7 +557,7 @@ export function PropertyWizard({
           </label>
         </section>
 
-        <section className={step === 3 ? "mt-5 space-y-3" : "hidden"}>
+        <section className={step === 4 ? "mt-5 space-y-3" : "hidden"}>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               ["bedrooms", "Bedrooms"],
@@ -473,58 +590,139 @@ export function PropertyWizard({
             <span className={LABEL}>Accessibility (optional)</span>
             <input name="accessibility" defaultValue={text(data, "accessibility")} className={FIELD} />
           </label>
-          <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-            {[
-              ["furnished", "Furnished"],
-              ["isShared", "Shared accommodation"],
-              ["hasWater", "Water"],
-              ["hasElectricity", "Electricity"],
-              ["hasInternet", "Internet"],
-              ["hasKitchen", "Kitchen"],
-              ["hasParking", "Parking"],
-              ["privateBathroom", "Private bathroom"],
-              ["privateToilet", "Private toilet"],
-              ["fencedCompound", "Fenced compound"],
-              ["tiledFloor", "Tiled floor"],
-            ].map(([key, label]) => (
-              <label key={key} className="flex min-h-11 items-center gap-2 rounded-lg border border-[#E5EAE7] px-2">
-                <input type="checkbox" name={key} defaultChecked={Boolean(data[key])} />
-                {label}
-              </label>
-            ))}
-          </div>
-        </section>
-
-        <section className={step === 4 ? "mt-5 space-y-3" : "hidden"}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              ["rentRwf", "Monthly rent (RWF)", true],
-              ["depositMonths", "Security deposit (months)", false],
-              ["advancePaymentMonths", "Advance payment (months)", false],
-              ["utilityCostRwf", "Utilities (RWF/month, optional)", false],
-              ["serviceChargeRwf", "Service charge (RWF/month, optional)", false],
-              ["otherChargesRwf", "Other compulsory charge (RWF, optional)", false],
-            ].map(([key, label, required]) => (
-              <label key={key as string} className="block">
-                <span className={LABEL}>{label}</span>
-                <input
-                  name={key as string}
-                  type="number"
-                  min={0}
-                  required={Boolean(required)}
-                  defaultValue={text(data, key as string)}
-                  className={FIELD}
-                />
-              </label>
-            ))}
-          </div>
-          <label className="block">
-            <span className={LABEL}>Explain compulsory charges</span>
-            <textarea name="chargesDescription" rows={3} defaultValue={text(data, "chargesDescription")} className={FIELD} />
-          </label>
         </section>
 
         <section className={step === 5 ? "mt-5 space-y-3" : "hidden"}>
+          <p className="text-sm text-[#78847F]">
+            Amenities for {shortStayLabel(selectedMode)}. Choose what your guests
+            can actually use.
+          </p>
+          {isShortStayMode(selectedMode) && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                Short-stay amenities
+              </h3>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+                {SHORT_STAY_AMENITIES.map((amenity) => (
+                  <label key={amenity.value} className="flex min-h-11 items-center gap-2 rounded-lg border border-amber-200 bg-white px-2">
+                    <input
+                      type="checkbox"
+                      name="shortStayAmenity"
+                      value={amenity.value}
+                      defaultChecked={Array.isArray(data.shortStayAmenities) && data.shortStayAmenities.includes(amenity.value)}
+                    />
+                    {amenity.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+          {isLongTermMode(selectedMode) && (
+            <div className="rounded-xl border border-[#E5EAE7] bg-white p-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#5C6964]">
+                Monthly rental amenities
+              </h3>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+                {LONG_TERM_AMENITIES.map(([key, label]) => (
+                  <label key={key} className="flex min-h-11 items-center gap-2 rounded-lg border border-[#E5EAE7] px-2">
+                    <input type="checkbox" name={key} defaultChecked={Boolean(data[key])} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className={step === 6 ? "mt-5 space-y-3" : "hidden"}>
+          {isShortStayMode(selectedMode) && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                Short-stay pricing &amp; stay rules
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  ["nightlyRateRwf", "Nightly rate (RWF)", true],
+                  ["weeklyRateRwf", "Weekly rate (RWF, optional)", false],
+                  ["cleaningFeeRwf", "Cleaning fee (RWF, optional)", false],
+                  ["minStayNights", "Minimum stay (nights)", true],
+                  ["maxGuests", "Maximum guests", true],
+                  ["beds", "Number of beds (optional)", false],
+                ].map(([key, label, required]) => (
+                  <label key={key as string} className="block">
+                    <span className={LABEL}>{label}</span>
+                    <input
+                      name={key as string}
+                      type="number"
+                      min={0}
+                      required={Boolean(required)}
+                      defaultValue={text(data, key as string)}
+                      className={FIELD}
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className={LABEL}>Check-in time</span>
+                  <input name="checkInTime" type="time" defaultValue={text(data, "checkInTime")} className={FIELD} />
+                </label>
+                <label className="block">
+                  <span className={LABEL}>Check-out time</span>
+                  <input name="checkOutTime" type="time" defaultValue={text(data, "checkOutTime")} className={FIELD} />
+                </label>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className={LABEL}>Booking mode</span>
+                  <select name="shortStayBookingMode" defaultValue={text(data, "shortStayBookingMode") || "request"} className={FIELD}>
+                    <option value="request">Request to book</option>
+                    <option value="instant">Instant</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className={LABEL}>Cancellation policy (optional)</span>
+                  <input name="shortStayCancellationPolicy" defaultValue={text(data, "shortStayCancellationPolicy")} className={FIELD} />
+                </label>
+              </div>
+            </div>
+          )}
+          {isLongTermMode(selectedMode) && (
+            <div className="rounded-xl border border-[#E5EAE7] bg-white p-3 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#5C6964]">
+                Monthly rental pricing
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  ["rentRwf", "Monthly rent (RWF)", true],
+                  ["depositMonths", "Security deposit (months)", false],
+                  ["advancePaymentMonths", "Advance payment (months)", false],
+                  ["utilityCostRwf", "Utilities (RWF/month, optional)", false],
+                  ["serviceChargeRwf", "Service charge (RWF/month, optional)", false],
+                  ["otherChargesRwf", "Other compulsory charge (RWF, optional)", false],
+                ].map(([key, label, required]) => (
+                  <label key={key as string} className="block">
+                    <span className={LABEL}>{label}</span>
+                    <input
+                      name={key as string}
+                      type="number"
+                      min={0}
+                      required={Boolean(required)}
+                      defaultValue={text(data, key as string)}
+                      className={FIELD}
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="block">
+                <span className={LABEL}>Explain compulsory charges</span>
+                <textarea name="chargesDescription" rows={3} defaultValue={text(data, "chargesDescription")} className={FIELD} />
+              </label>
+            </div>
+          )}
+        </section>
+
+        <section className={step === 7 ? "mt-5 space-y-3" : "hidden"}>
           <label className="block">
             <span className={LABEL}>Property description (100–2,000 characters)</span>
             <textarea name="publicDescription" rows={8} defaultValue={text(data, "publicDescription")} className={FIELD} />
@@ -539,7 +737,7 @@ export function PropertyWizard({
           </label>
         </section>
 
-        <section className={step === 6 ? "mt-5 space-y-3" : "hidden"}>
+        <section className={step === 8 ? "mt-5 space-y-3" : "hidden"}>
           <p className="mt-0.5 text-xs text-[#78847F]">
             Upload 5–20 photos. The first photo is the cover. JPEG, PNG or WebP,
             up to 10 MB each.
@@ -563,7 +761,7 @@ export function PropertyWizard({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.secureUrl} alt="" className="aspect-[4/3] w-full object-cover" />
                 <div className="space-y-1 p-2">
-                  <p className="text-[11px] font-semibold text-[#78847F]">
+                  <p className="text-xs font-semibold text-[#78847F]">
                     {index === 0 ? "Cover photo" : `Photo ${index + 1}`}
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -590,7 +788,7 @@ export function PropertyWizard({
           </div>
         </section>
 
-        <section className={step === 7 ? "mt-5 space-y-3" : "hidden"}>
+        <section className={step === 9 ? "mt-5 space-y-3" : "hidden"}>
           <div className="rounded-xl border border-[#E5EAE7] bg-white p-3 text-sm">
             <p className="font-semibold text-[#26332F]">Submitting as</p>
             <p className="text-[#78847F]">{landlordName || "Landlord"} · {phone}</p>
@@ -629,14 +827,23 @@ export function PropertyWizard({
           </p>
         </section>
 
-        <section className={step === 8 ? "mt-5 space-y-3" : "hidden"}>
+        <section className={step === 10 ? "mt-5 space-y-3" : "hidden"}>
           <div className="rounded-xl border border-[#E5EAE7] bg-white p-4 text-sm">
             <h2 className="text-base font-bold text-[#26332F]">Review</h2>
             {preview ? (
               <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div><dt className="text-xs text-[#78847F]">Accommodation type</dt><dd className="font-semibold">{shortStayLabel(preview.accommodationMode)}</dd></div>
                 <div><dt className="text-xs text-[#78847F]">Title</dt><dd className="font-semibold">{String(preview.title ?? "")}</dd></div>
                 <div><dt className="text-xs text-[#78847F]">Type</dt><dd className="font-semibold">{String(preview.propertyType ?? "")}</dd></div>
-                <div><dt className="text-xs text-[#78847F]">Rent</dt><dd className="font-semibold">{Number(preview.rentRwf ?? 0).toLocaleString("en-US")} RWF</dd></div>
+                {isLongTermMode(preview.accommodationMode) && (
+                  <div><dt className="text-xs text-[#78847F]">Monthly rent</dt><dd className="font-semibold">{Number(preview.rentRwf ?? 0).toLocaleString("en-US")} RWF</dd></div>
+                )}
+                {isShortStayMode(preview.accommodationMode) && (
+                  <>
+                    <div><dt className="text-xs text-[#78847F]">Nightly rate</dt><dd className="font-semibold">{Number(preview.nightlyRateRwf ?? 0).toLocaleString("en-US")} RWF</dd></div>
+                    <div className="sm:col-span-2"><dt className="text-xs text-[#78847F]">Short-stay amenities</dt><dd className="font-semibold">{(Array.isArray(preview.shortStayAmenities) ? preview.shortStayAmenities : []).length} selected</dd></div>
+                  </>
+                )}
                 <div><dt className="text-xs text-[#78847F]">Photos</dt><dd className="font-semibold">{media.length}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-xs text-[#78847F]">Description</dt><dd className="whitespace-pre-wrap">{String(preview.publicDescription ?? "")}</dd></div>
               </dl>
@@ -657,7 +864,7 @@ export function PropertyWizard({
           <button type="button" onClick={back} disabled={step === 1} className="min-h-10 rounded-lg border border-[#D7DEDA] px-4 text-sm font-semibold disabled:opacity-40">
             Back
           </button>
-          {step < 8 ? (
+          {step < STEPS.length ? (
             <button type="button" onClick={next} className="min-h-11 rounded-lg bg-[#087E73] px-5 text-sm font-semibold text-white">
               Continue
             </button>

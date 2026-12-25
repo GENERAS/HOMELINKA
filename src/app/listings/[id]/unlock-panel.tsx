@@ -442,7 +442,7 @@ export function UnlockPanel({
           </svg>
           Contact hidden
         </p>
-        <p className="mt-2 text-[11px] text-muted">
+        <p className="mt-2 text-xs text-muted">
           Unlock once to see the phone number and directions for this room.
         </p>
       </div>
@@ -507,7 +507,7 @@ export function UnlockPanel({
               : "Approve the payment prompt on your phone. This page updates automatically."}
           </p>
           {reference && (
-            <p className="mt-1 break-all text-[11px] opacity-80">
+            <p className="mt-1 break-all text-xs opacity-80">
               Reference: {reference}
             </p>
           )}
@@ -544,7 +544,7 @@ export function UnlockPanel({
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <p className="rounded-xl border border-border bg-surface-muted p-3 text-[11px] leading-relaxed text-secondary   ">
+      <p className="rounded-xl border border-border bg-surface-muted p-3 text-xs leading-relaxed text-secondary   ">
         If the room is already taken when you unlock, report it on this page.
         We will check and credit the 500 RWF unlock. You are not charged twice
         for the same room.
@@ -603,7 +603,7 @@ export function UnlockPanel({
         </div>
       )}
 
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-xs text-muted">
         MTN MoMo / Airtel Money - you are never charged twice for the same room.
       </p>
 

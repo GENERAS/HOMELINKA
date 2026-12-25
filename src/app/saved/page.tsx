@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { AccommodationBadge } from "@/components/accommodation-badge";
 import {
   SAVED_KEY,
   readSaved,
@@ -149,14 +150,18 @@ export default function SavedPage() {
                       <span className="truncate">{item.title}</span>
                     </Link>
                     <p className="truncate text-xs text-muted">{item.area}</p>
-                    <p className="text-xs font-semibold text-brand-600 ">
-                      {formatRwf(item.rentRwf)} / month
+                    <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-brand-600 ">
+                      {(() => {
+                        const short = item.accommodationMode === "short_stay" || (item.accommodationMode === "both" && item.nightlyRateRwf != null);
+                        const price = short ? (item.nightlyRateRwf ?? item.rentRwf) : item.rentRwf;
+                        return <>{formatRwf(price)} / {short ? "night" : "month"}<AccommodationBadge mode={item.accommodationMode ?? "long_term"} /></>;
+                      })()}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeSaved(item.id)}
-                    className="min-h-11 shrink-0 rounded-lg border border-border-strong px-2 py-1 text-[11px] font-semibold text-secondary  "
+                    className="min-h-11 shrink-0 rounded-lg border border-border-strong px-2 py-1 text-xs font-semibold text-secondary  "
                   >
                     Remove
                   </button>
@@ -255,7 +260,7 @@ export default function SavedPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-1 text-[11px] text-muted">
+            <p className="mt-1 text-xs text-muted">
               Saved details can be stale. Open a listing to confirm current
               availability.
             </p>
@@ -310,14 +315,14 @@ export default function SavedPage() {
                       <span className="truncate">{item.title}</span>
                     </Link>
                     <p className="truncate text-xs text-muted">{item.area}</p>
-                    <p className="text-[11px] text-muted">
+                    <p className="text-xs text-muted">
                       {new Date(item.viewedAt).toLocaleDateString("en-GB")}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeRecent(item.id)}
-                    className="min-h-11 shrink-0 rounded-lg border border-border-strong px-2 py-1 text-[11px] font-semibold text-secondary  "
+                    className="min-h-11 shrink-0 rounded-lg border border-border-strong px-2 py-1 text-xs font-semibold text-secondary  "
                   >
                     Remove
                   </button>

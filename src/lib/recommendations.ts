@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { listingMedia, listings } from "@/db/schema";
+import { marketFilter, priceColumn, type BrowsingMode } from "./market";
 import { findPublicListings } from "./listing-queries";
 
 type ListingLocation = {
@@ -17,6 +18,7 @@ type ListingLocation = {
 export async function getNearbyListings(
   base: ListingLocation,
   limit = 4,
+  mode: BrowsingMode = "long_term",
 ) {
   const specificity = sql`case
     when ${listings.villageCode} is not null and ${listings.villageCode} = ${base.villageCode} then 5
@@ -27,11 +29,13 @@ export async function getNearbyListings(
     else 0
   end`;
 
-  const rentDifference = sql`abs(${listings.rentRwf} - ${base.rentRwf})`;
+  const price = priceColumn(mode);
+  const rentDifference = sql`abs(${price} - ${base.rentRwf})`;
 
   return db.query.listings.findMany({
     where: and(
       inArray(listings.status, ["available"]),
+      marketFilter(mode),
       ne(listings.id, base.id),
       base.provinceCode != null
         ? eq(listings.provinceCode, base.provinceCode)
@@ -96,9 +100,11 @@ export async function getRecommendedNearby(
   lat: number,
   lng: number,
   limit = 6,
+  mode: BrowsingMode = "long_term",
 ): Promise<{ items: (PublicListing & { distanceKm: number })[]; radiusKm: number | null }> {
   const candidates = await findPublicListings(
     [
+      marketFilter(mode),
       isNotNull(listings.latitude),
       isNotNull(listings.longitude),
       sql`abs(${listings.latitude} - ${lat}) <= 0.5`,

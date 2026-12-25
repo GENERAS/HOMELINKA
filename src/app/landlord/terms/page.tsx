@@ -58,7 +58,7 @@ async function TermsPage() {
   return (
     <main className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-6 xl:px-8">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Account
         </p>
         <h1 className="mt-0.5 text-2xl font-black tracking-tight text-[#26332F] sm:text-3xl">
@@ -85,7 +85,7 @@ async function TermsPage() {
                     <h2 className="text-sm font-black text-[#26332F]">
                       {document.title}
                     </h2>
-                    <p className="mt-0.5 text-[11px] text-[#78847F]">
+                    <p className="mt-0.5 text-xs text-[#78847F]">
                       Current version {document.version}
                       {record
                         ? ` · Accepted ${formatDate(record.acceptedAt)}`
@@ -93,7 +93,7 @@ async function TermsPage() {
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                       current
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-amber-50 text-amber-700"
@@ -120,7 +120,7 @@ async function TermsPage() {
         </div>
       </Panel>
 
-      <p className="text-[11px] text-[#9AA5A0]">
+      <p className="text-xs text-[#9AA5A0]">
         Acceptance records include the document version and timestamp. Contact
         support if a document looks wrong on your account.
       </p>

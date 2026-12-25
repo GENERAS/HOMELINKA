@@ -11,7 +11,7 @@ function AccessDenied() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col justify-center px-4 py-10">
       <div className="rounded-2xl border border-[#E5EAE7] bg-white p-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E73]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087E73]">
           Customer support
         </p>
         <h1 className="mt-1 text-xl font-black text-[#26332F]">

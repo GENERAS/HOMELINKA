@@ -5,10 +5,14 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 
+import { displayPrice, type BrowsingMode } from "@/lib/short-stay";
+
 export type MapListing = {
   id: string;
   title: string;
   rentRwf: number;
+  nightlyRateRwf?: number | null;
+  accommodationMode?: unknown;
   latitude: number;
   longitude: number;
   sectorName: string;
@@ -18,7 +22,13 @@ export type MapListing = {
 
 const rentFormat = new Intl.NumberFormat("en-RW");
 
-export function ListingsMap({ listings }: { listings: MapListing[] }) {
+export function ListingsMap({
+  listings,
+  mode = "long_term",
+}: {
+  listings: MapListing[];
+  mode?: BrowsingMode;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -59,11 +69,12 @@ export function ListingsMap({ listings }: { listings: MapListing[] }) {
 
           const meta = document.createElement("p");
           meta.className = "mt-1 text-xs text-secondary";
-          meta.textContent = `${item.sectorName}, ${item.districtName} - ${rentFormat.format(item.rentRwf)} RWF`;
+          const price = displayPrice(item, mode);
+          meta.textContent = `${item.sectorName}, ${item.districtName} - ${rentFormat.format(price.amount)} RWF / ${price.unit} · ${mode === "short_stay" ? "Short stay" : "Monthly"}`;
 
           popup.append(title, meta);
           marker.bindPopup(popup);
-          marker.bindTooltip(`${rentFormat.format(item.rentRwf)} RWF`, {
+          marker.bindTooltip(`${rentFormat.format(price.amount)} RWF / ${price.unit}`, {
             direction: "top",
             offset: [0, -6],
           });
@@ -88,7 +99,7 @@ export function ListingsMap({ listings }: { listings: MapListing[] }) {
       map?.remove();
       map = null;
     };
-  }, [listings]);
+  }, [listings, mode]);
 
   return (
     <div className="relative">
@@ -99,7 +110,7 @@ export function ListingsMap({ listings }: { listings: MapListing[] }) {
         className="h-[65vh] min-h-[340px] w-full rounded-2xl border border-border bg-surface-muted  "
       />
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-secondary shadow  ">
-        {listings.length} available {listings.length === 1 ? "room" : "rooms"}
+        {listings.length} available {listings.length === 1 ? (mode === "short_stay" ? "stay" : "room") : (mode === "short_stay" ? "stays" : "rooms")}
       </div>
       {failed && (
         <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800  ">

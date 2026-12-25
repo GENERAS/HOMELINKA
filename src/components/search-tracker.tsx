@@ -8,6 +8,7 @@ export function SearchTracker({
 }: {
   filters: {
     q: string;
+    landmark?: string;
     province: number | null;
     district: number | null;
     sector: string | null;
@@ -25,6 +26,7 @@ export function SearchTracker({
 }) {
   const bodyKey = JSON.stringify({
     q: filters.q,
+    landmark: filters.landmark ?? "",
     provinceCode: filters.province,
     districtCode: filters.district,
     sectorCode: filters.sector,
@@ -44,6 +46,7 @@ export function SearchTracker({
     const body = JSON.parse(bodyKey) as Record<string, unknown>;
     const hasSearch = Boolean(
       body.q ||
+        body.landmark ||
         body.provinceCode != null ||
         body.districtCode != null ||
         body.sectorCode ||

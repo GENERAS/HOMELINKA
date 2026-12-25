@@ -42,7 +42,7 @@ export function OrganizationForm({ name }: { name: string }) {
       <div>
         <label
           htmlFor="organization-name"
-          className="text-[11px] font-bold text-[#5C6964]"
+          className="text-xs font-bold text-[#5C6964]"
         >
           Organization name
         </label>
@@ -55,7 +55,7 @@ export function OrganizationForm({ name }: { name: string }) {
           maxLength={120}
           className={FIELD}
         />
-        <p className="mt-1 text-[11px] text-[#78847F]">
+        <p className="mt-1 text-xs text-[#78847F]">
           This name appears on your workspace and team invitations.
         </p>
       </div>

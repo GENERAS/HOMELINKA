@@ -172,7 +172,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => void post("claim")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending ? "Saving..." : "Start review"}
           </button>
@@ -182,7 +182,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => void post("release")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             {pending ? "Saving..." : "Release"}
           </button>
@@ -199,7 +199,7 @@ export function ListingReviewActions({
                   ? "Resolve missing listing information first"
                   : undefined
             }
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Approve
           </button>
@@ -209,7 +209,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("correction")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
           >
             Request correction
           </button>
@@ -219,7 +219,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("reject")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
           >
             Reject
           </button>
@@ -229,7 +229,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("suspend")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-white px-3 text-[11px] font-bold text-red-700 hover:bg-red-50 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-red-200 bg-white px-3 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-60"
           >
             Suspend
           </button>
@@ -239,7 +239,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("restore")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
           >
             Restore
           </button>
@@ -252,7 +252,7 @@ export function ListingReviewActions({
               type="button"
               onClick={() => start("request_review")}
               disabled={pending}
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
             >
               Reopen review
             </button>
@@ -262,7 +262,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("note")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             Internal note
           </button>
@@ -272,7 +272,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => start("escalate")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
           >
             Escalate
           </button>
@@ -282,7 +282,7 @@ export function ListingReviewActions({
             type="button"
             onClick={() => void post("clear_flag")}
             disabled={pending}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73] disabled:opacity-60"
           >
             Clear flag
           </button>
@@ -296,7 +296,7 @@ export function ListingReviewActions({
               <p className="text-xs font-bold text-[#26332F]">
                 Review checklist
               </p>
-              <p className="text-[11px] text-[#78847F]">
+              <p className="text-xs text-[#78847F]">
                 {checked.length}/{MODERATION_CHECKLIST.length} checked ·{" "}
                 {mandatoryRemaining.length} mandatory remaining
               </p>
@@ -305,7 +305,7 @@ export function ListingReviewActions({
               type="button"
               onClick={() => setChecked([])}
               disabled={pending || checked.length === 0}
-              className="text-[10px] font-bold text-[#78847F] hover:text-[#26332F] disabled:opacity-40"
+              className="text-xs font-bold text-[#78847F] hover:text-[#26332F] disabled:opacity-40"
             >
               Reset
             </button>
@@ -313,7 +313,7 @@ export function ListingReviewActions({
           <div className="mt-2 space-y-3">
             {MODERATION_CHECKLIST_GROUPS.map((group) => (
               <div key={group}>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#9AA5A0]">
                   {group}
                 </p>
                 <ul className="mt-1 space-y-1">
@@ -321,7 +321,7 @@ export function ListingReviewActions({
                     (item) => item.group === group,
                   ).map((item) => (
                     <li key={item.id}>
-                      <label className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-1 text-[11px] leading-4 text-[#5C6964] hover:bg-white">
+                      <label className="flex cursor-pointer items-start gap-2 rounded-lg px-1 py-1 text-xs leading-4 text-[#5C6964] hover:bg-white">
                         <input
                           type="checkbox"
                           checked={checked.includes(item.id)}
@@ -333,12 +333,12 @@ export function ListingReviewActions({
                             {item.label}
                           </span>
                           {item.mandatory && (
-                            <span className="ml-1 text-[9px] font-bold uppercase text-[#B83824]">
+                            <span className="ml-1 text-xs font-bold uppercase text-[#B83824]">
                               Required
                             </span>
                           )}
                           {item.hint && (
-                            <span className="mt-0.5 block text-[10px] text-[#9AA5A0]">
+                            <span className="mt-0.5 block text-xs text-[#9AA5A0]">
                               {item.hint}
                             </span>
                           )}
@@ -351,17 +351,17 @@ export function ListingReviewActions({
             ))}
           </div>
           {!checklistReady && (
-            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[10px] font-semibold text-amber-800">
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-800">
               Approval stays disabled until every required check is complete.
             </p>
           )}
           {approvalMissing.length > 0 && (
-            <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[10px] font-semibold text-red-700">
+            <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700">
               Missing before approval: {approvalMissing.join(", ")}.
             </p>
           )}
           {ownSubmission && (
-            <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[10px] font-semibold text-red-700">
+            <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700">
               You cannot approve a listing you submitted yourself. Ask another
               moderator to review it.
             </p>
@@ -374,7 +374,7 @@ export function ListingReviewActions({
           <p className="text-xs font-bold text-[#26332F]">{MODE_LABELS[mode]}</p>
           {needsReason && (
             <label className="mt-2 block">
-              <span className="mb-1 block text-[11px] font-bold text-[#5C6964]">
+              <span className="mb-1 block text-xs font-bold text-[#5C6964]">
                 Reason
               </span>
               <select
@@ -391,7 +391,7 @@ export function ListingReviewActions({
             </label>
           )}
           <label className="mt-2 block">
-            <span className="mb-1 block text-[11px] font-bold text-[#5C6964]">
+            <span className="mb-1 block text-xs font-bold text-[#5C6964]">
               {noteLabel}
               {needsNote ? " *" : ""}
             </span>
@@ -425,7 +425,7 @@ export function ListingReviewActions({
                 })
               }
               disabled={pending || !noteReady}
-              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-[11px] font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg bg-[#087E73] px-3 text-xs font-bold text-white hover:bg-[#066B62] disabled:opacity-60"
             >
               {pending ? "Saving..." : "Confirm"}
             </button>
@@ -433,7 +433,7 @@ export function ListingReviewActions({
               type="button"
               onClick={() => setMode(null)}
               disabled={pending}
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#5C6964] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] disabled:opacity-60"
             >
               Cancel
             </button>
@@ -442,12 +442,12 @@ export function ListingReviewActions({
       )}
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
           {error}
         </p>
       )}
       {message && (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
           {message}
         </p>
       )}
@@ -468,7 +468,7 @@ export function QueueClaimButton({
 
   if (assignedToMe) {
     return (
-      <span className="text-[11px] font-bold text-[#087E73]">
+      <span className="text-xs font-bold text-[#087E73]">
         Assigned to you
       </span>
     );
@@ -504,11 +504,11 @@ export function QueueClaimButton({
         type="button"
         onClick={() => void claim()}
         disabled={pending}
-        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+        className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-2.5 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
       >
         {pending ? "Claiming..." : "Claim"}
       </button>
-      {error && <span className="text-[10px] text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );
 }
@@ -573,7 +573,7 @@ export function ListingQuickActions({
               })
             }
             disabled={pending !== null}
-            className="inline-flex min-h-8 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
+            className="inline-flex min-h-8 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
           >
             {pending === "duplicate_confirm"
               ? "Saving..."
@@ -589,13 +589,13 @@ export function ListingQuickActions({
             })
           }
           disabled={pending !== null}
-          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
         >
           {pending === "duplicate_separate" ? "Saving..." : "Keep separate"}
         </button>
-        {error && <span className="text-[10px] text-red-600">{error}</span>}
+        {error && <span className="text-xs text-red-600">{error}</span>}
         {message && (
-          <span className="text-[10px] text-emerald-700">{message}</span>
+          <span className="text-xs text-emerald-700">{message}</span>
         )}
       </div>
     );
@@ -613,13 +613,13 @@ export function ListingQuickActions({
             })
           }
           disabled={pending !== null}
-          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
         >
           {pending === "request_review" ? "Saving..." : "Request re-review"}
         </button>
-        {error && <span className="text-[10px] text-red-600">{error}</span>}
+        {error && <span className="text-xs text-red-600">{error}</span>}
         {message && (
-          <span className="text-[10px] text-emerald-700">{message}</span>
+          <span className="text-xs text-emerald-700">{message}</span>
         )}
       </div>
     );
@@ -636,7 +636,7 @@ export function ListingQuickActions({
             })
           }
           disabled={pending !== null}
-          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-[11px] font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
+          className="inline-flex min-h-8 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#26332F] hover:border-[#087E73] disabled:opacity-60"
         >
           {pending === "clear_flag" ? "Saving..." : "Clear flag"}
         </button>
@@ -650,12 +650,12 @@ export function ListingQuickActions({
           })
         }
         disabled={pending !== null}
-        className="inline-flex min-h-8 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+        className="inline-flex min-h-8 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
       >
         {pending === "escalate" ? "Saving..." : "Escalate"}
       </button>
-      {error && <span className="text-[10px] text-red-600">{error}</span>}
-      {message && <span className="text-[10px] text-emerald-700">{message}</span>}
+      {error && <span className="text-xs text-red-600">{error}</span>}
+      {message && <span className="text-xs text-emerald-700">{message}</span>}
     </div>
   );
 }

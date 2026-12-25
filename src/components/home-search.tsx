@@ -1,9 +1,17 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { PROPERTY_TYPES, RENT_BANDS } from "@/lib/listings";
+import { PROPERTY_TYPES } from "@/lib/listings";
+import type {
+  CellOption,
+  DistrictOption,
+  ProvinceOption,
+  SectorOption,
+  VillageOption,
+} from "@/lib/locations-types";
+import { bandsForMode, type BrowsingMode } from "@/lib/short-stay";
 
 type AreaSuggestion = {
   kind: "sector" | "district";
@@ -13,6 +21,18 @@ type AreaSuggestion = {
   sectorCode: string | null;
   provinceName: string;
   districtName: string;
+};
+
+export type HomeSearchInitial = {
+  province?: string;
+  district?: string;
+  sector?: string;
+  cell?: string;
+  village?: string;
+  landmark?: string;
+  q?: string;
+  type?: string;
+  rent?: string;
 };
 
 const RECENT_KEY = "inzu_recent_areas";
@@ -44,20 +64,42 @@ function rememberArea(item: AreaSuggestion) {
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(next));
   } catch {
-    // Storage can be unavailable; searching still works.
+    return next;
   }
   return next;
 }
 
-export function HomeSearch() {
+export function HomeSearch({
+  mode = "long_term",
+  initial,
+}: {
+  mode?: BrowsingMode;
+  initial?: HomeSearchInitial;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<AreaSuggestion | null>(null);
-  const [propertyType, setPropertyType] = useState("");
-  const [rent, setRent] = useState("");
+  const bands = bandsForMode(mode);
+  const [query, setQuery] = useState(initial?.q ?? "");
+  const [propertyType, setPropertyType] = useState(initial?.type ?? "");
+  const [rent, setRent] = useState(initial?.rent ?? "");
   const [suggestions, setSuggestions] = useState<AreaSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [recent, setRecent] = useState<AreaSuggestion[]>([]);
+
+  const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
+  const [districts, setDistricts] = useState<DistrictOption[]>([]);
+  const [sectors, setSectors] = useState<SectorOption[]>([]);
+  const [cells, setCells] = useState<CellOption[]>([]);
+  const [villages, setVillages] = useState<VillageOption[]>([]);
+  const [province, setProvince] = useState(initial?.province ?? "");
+  const [district, setDistrict] = useState(initial?.district ?? "");
+  const [sector, setSector] = useState(initial?.sector ?? "");
+  const [cell, setCell] = useState(initial?.cell ?? "");
+  const [village, setVillage] = useState(initial?.village ?? "");
+  const [landmark, setLandmark] = useState(initial?.landmark ?? "");
+  const [showLocationFilters, setShowLocationFilters] = useState(
+    Boolean(initial?.province || initial?.district || initial?.sector || initial?.cell || initial?.village || initial?.landmark),
+  );
+
   const timer = useRef<number | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -68,9 +110,91 @@ export function HomeSearch() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/locations/provinces")
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled) setProvinces(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!province) return;
+    let cancelled = false;
+    fetch(`/api/locations/districts?province=${province}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled) setDistricts(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [province]);
+
+  useEffect(() => {
+    if (!district) return;
+    let cancelled = false;
+    fetch(`/api/locations/sectors?district=${district}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled) setSectors(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [district]);
+
+  useEffect(() => {
+    if (!sector) return;
+    let cancelled = false;
+    fetch(`/api/locations/cells?sector=${sector}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled) setCells(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [sector]);
+
+  useEffect(() => {
+    if (!cell) return;
+    let cancelled = false;
+    fetch(`/api/locations/villages?cell=${cell}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled) setVillages(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [cell]);
+
+  function resetCascade() {
+    setProvince("");
+    setDistrict("");
+    setSector("");
+    setCell("");
+    setVillage("");
+    setLandmark("");
+    setDistricts([]);
+    setSectors([]);
+    setCells([]);
+    setVillages([]);
+  }
+
   function scheduleSuggestions(value: string) {
     setQuery(value);
-    setSelected(null);
+    resetCascade();
     setShowSuggestions(true);
     if (timer.current != null) window.clearTimeout(timer.current);
     abort.current?.abort();
@@ -90,60 +214,109 @@ export function HomeSearch() {
         const data = (await res.json()) as { data?: AreaSuggestion[] };
         setSuggestions(data.data ?? []);
       } catch {
-        // Abort or network failure; keep the previous suggestions.
+        return;
       }
     }, 250);
   }
 
   function chooseArea(item: AreaSuggestion) {
     setQuery(item.label);
-    setSelected(item);
     setSuggestions([]);
     setShowSuggestions(false);
     setRecent(rememberArea(item));
+    setProvince(String(item.provinceCode));
+    setDistrict(String(item.districtCode));
+    setSector(item.sectorCode ?? "");
+    setCell("");
+    setVillage("");
+    setLandmark("");
+    setCells([]);
+    setVillages([]);
+  }
+
+  function changeProvince(value: string) {
+    setProvince(value);
+    setDistrict("");
+    setSector("");
+    setCell("");
+    setVillage("");
+    setDistricts([]);
+    setSectors([]);
+    setCells([]);
+    setVillages([]);
+  }
+
+  function changeDistrict(value: string) {
+    setDistrict(value);
+    setSector("");
+    setCell("");
+    setVillage("");
+    setSectors([]);
+    setCells([]);
+    setVillages([]);
+  }
+
+  function changeSector(value: string) {
+    setSector(value);
+    setCell("");
+    setVillage("");
+    setCells([]);
+    setVillages([]);
+  }
+
+  function changeCell(value: string) {
+    setCell(value);
+    setVillage("");
+    setVillages([]);
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setShowSuggestions(false);
     const params = new URLSearchParams();
-    if (selected) {
-      params.set("province", String(selected.provinceCode));
-      params.set("district", String(selected.districtCode));
-      if (selected.sectorCode) params.set("sector", selected.sectorCode);
-    } else if (query.trim()) {
+    if (province) params.set("province", province);
+    if (district) params.set("district", district);
+    if (sector) params.set("sector", sector);
+    if (cell) params.set("cell", cell);
+    if (village) params.set("village", village);
+    if (landmark.trim()) params.set("landmark", landmark.trim());
+    if (!province && !landmark.trim() && query.trim()) {
       params.set("q", query.trim());
     }
     if (propertyType) params.set("type", propertyType);
     if (rent) params.set("rent", rent);
+    if (mode === "short_stay") params.set("mode", "short_stay");
     const search = params.toString();
     router.push(search ? `/?${search}` : "/");
   }
 
   function clear() {
     setQuery("");
-    setSelected(null);
     setPropertyType("");
     setRent("");
     setSuggestions([]);
     setShowSuggestions(false);
-    router.push("/");
+    resetCascade();
+    router.push(mode === "short_stay" ? "/?mode=short_stay" : "/");
   }
 
   const fieldClass =
-    "min-h-12 w-full rounded-2xl border border-border bg-white px-3.5 py-3 text-sm font-medium text-ink shadow-sm outline-none transition-colors placeholder:text-muted focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
+    "min-h-12 w-full rounded-2xl border border-border bg-white px-3.5 py-3 text-sm font-medium text-ink shadow-sm outline-none transition-colors placeholder:text-muted focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-surface-muted disabled:text-muted";
   const labelClass =
-    "mb-2 block text-[11px] font-black uppercase tracking-[0.14em] text-muted";
+    "mb-2 block text-xs font-black uppercase tracking-[0.14em] text-muted";
+  const cascadeClass =
+    "min-h-11 w-full rounded-xl border border-border-strong bg-white px-3 py-2 text-sm font-medium text-ink outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-surface-muted disabled:text-muted";
+  const chosenLevels = [province, district, sector, cell, village, landmark.trim()].filter(Boolean).length;
 
   return (
     <form
       onSubmit={submit}
-      className="mt-6 rounded-3xl border border-border bg-white/95 p-4 shadow-dropdown backdrop-blur sm:p-5"
+      className="mt-6 rounded-3xl border border-white/10 bg-white p-4 shadow-modal sm:p-5"
     >
       <div className="grid gap-3 xs:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
         <div className="relative xs:col-span-2 lg:col-span-1">
           <label htmlFor="home-location" className={labelClass}>
-            Where do you want to live?
+            {mode === "short_stay" ? "Where do you want to stay?" : "Where do you want to live?"}
           </label>
           <div className="relative">
             <svg
@@ -200,7 +373,7 @@ export function HomeSearch() {
                     className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm text-secondary transition-colors hover:bg-brand-50 hover:text-brand-700"
                   >
                     <span>{item.label}</span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">
                       {item.kind}
                     </span>
                   </button>
@@ -231,7 +404,7 @@ export function HomeSearch() {
 
         <div>
           <label htmlFor="home-budget" className={labelClass}>
-            Monthly budget
+            {mode === "short_stay" ? "Nightly budget" : "Monthly budget"}
           </label>
           <select
             id="home-budget"
@@ -240,7 +413,7 @@ export function HomeSearch() {
             className={fieldClass}
           >
             <option value="">Any budget</option>
-            {RENT_BANDS.map((band) => (
+            {bands.map((band) => (
               <option key={band.value} value={band.value}>
                 {band.label} RWF
               </option>
@@ -253,13 +426,93 @@ export function HomeSearch() {
             type="submit"
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-card active:translate-y-0 active:scale-[0.98]"
           >
-            Search homes
+            {mode === "short_stay" ? "Search stays" : "Search homes"}
           </button>
           <button type="button" onClick={clear} className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-border-strong bg-white px-4 text-sm font-bold text-secondary transition-colors hover:bg-surface-muted">
             Clear
           </button>
         </div>
       </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        <button
+          type="button"
+          aria-expanded={showLocationFilters}
+          onClick={() => setShowLocationFilters((value) => !value)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-brand-700 transition-colors hover:bg-brand-50 hover:text-brand-800"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          {showLocationFilters ? "Hide exact location filters" : "Exact location filters"}
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-brand-600">
+            {chosenLevels > 0 ? `${chosenLevels} selected` : "6 levels"}
+          </span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className={`h-4 w-4 transition-transform ${showLocationFilters ? "rotate-180" : ""}`} aria-hidden="true">
+            <path d="m5 7 5 5 5-5" />
+          </svg>
+        </button>
+        {chosenLevels > 0 && (
+          <button
+            type="button"
+            onClick={resetCascade}
+            className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-muted underline hover:text-brand-700"
+          >
+            Clear location levels
+          </button>
+        )}
+      </div>
+
+      {showLocationFilters && (
+        <div className="mt-2 grid grid-cols-2 gap-2.5 rounded-2xl border border-border bg-surface-muted/70 p-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <label htmlFor="home-province" className={labelClass}>Province</label>
+            <select id="home-province" value={province} onChange={(event) => changeProvince(event.target.value)} className={cascadeClass}>
+              <option value="">All provinces</option>
+              {provinces.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="home-district" className={labelClass}>District</label>
+            <select id="home-district" value={district} onChange={(event) => changeDistrict(event.target.value)} disabled={!province} className={cascadeClass}>
+              <option value="">{province ? "All districts" : "Choose province"}</option>
+              {districts.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="home-sector" className={labelClass}>Sector</label>
+            <select id="home-sector" value={sector} onChange={(event) => changeSector(event.target.value)} disabled={!district} className={cascadeClass}>
+              <option value="">{district ? "All sectors" : "Choose district"}</option>
+              {sectors.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="home-cell" className={labelClass}>Cell</label>
+            <select id="home-cell" value={cell} onChange={(event) => changeCell(event.target.value)} disabled={!sector} className={cascadeClass}>
+              <option value="">{sector ? "All cells" : "Choose sector"}</option>
+              {cells.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="home-village" className={labelClass}>Village</label>
+            <select id="home-village" value={village} onChange={(event) => setVillage(event.target.value)} disabled={!cell} className={cascadeClass}>
+              <option value="">{cell ? "All villages" : "Choose cell"}</option>
+              {villages.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </div>
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+            <label htmlFor="home-landmark" className={labelClass}>Landmark</label>
+            <input
+              id="home-landmark"
+              type="search"
+              value={landmark}
+              onChange={(event) => setLandmark(event.target.value)}
+              placeholder="e.g. Remera, KCC"
+              className={cascadeClass}
+            />
+          </div>
+        </div>
+      )}
 
       {recent.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">

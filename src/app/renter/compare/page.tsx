@@ -7,6 +7,7 @@ import { listings } from "@/db/schema";
 import { PROPERTY_TYPES } from "@/lib/listings";
 import { formatRwf, listingArea } from "@/lib/renter";
 import { getSeekerPhone } from "@/lib/seeker-session";
+import { isShortStayMode, shortStayLabel } from "@/lib/short-stay";
 
 import { Badge, EmptyState, PageHeader } from "../ui";
 
@@ -77,7 +78,31 @@ export default async function ComparePage({
     .filter((row): row is (typeof rows)[number] => Boolean(row));
 
   const labels: { label: string; render: (row: (typeof rows)[number]) => string }[] = [
-    { label: "Monthly rent", render: (row) => formatRwf(row.rentRwf) },
+    {
+      label: "Accommodation type",
+      render: (row) => shortStayLabel(row.accommodationMode),
+    },
+    {
+      label: "Monthly rent",
+      render: (row) =>
+        row.accommodationMode === "short_stay" && row.nightlyRateRwf != null
+          ? `Not offered (${formatRwf(row.nightlyRateRwf)} / night)`
+          : formatRwf(row.rentRwf),
+    },
+    {
+      label: "Nightly rate",
+      render: (row) =>
+        isShortStayMode(row.accommodationMode) && row.nightlyRateRwf != null
+          ? formatRwf(row.nightlyRateRwf)
+          : "Not offered",
+    },
+    {
+      label: "Weekly rate",
+      render: (row) =>
+        isShortStayMode(row.accommodationMode) && row.weeklyRateRwf != null
+          ? formatRwf(row.weeklyRateRwf)
+          : "Not offered",
+    },
     {
       label: "Deposit",
       render: (row) =>
@@ -156,7 +181,7 @@ export default async function ComparePage({
             <table className="w-full min-w-[720px] border-collapse text-left text-xs">
               <thead>
                 <tr>
-                  <th className="w-36 border-b border-[#E5EAE7] bg-[#F9FAF9] p-3 text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                  <th className="w-36 border-b border-[#E5EAE7] bg-[#F9FAF9] p-3 text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                     Property
                   </th>
                   {ordered.map((row) => (
@@ -175,7 +200,7 @@ export default async function ComparePage({
                               className="object-cover"
                             />
                           ) : (
-                            <div className="grid h-full place-items-center text-[10px] text-[#9AA5A0]">
+                            <div className="grid h-full place-items-center text-xs text-[#9AA5A0]">
                               No photo
                             </div>
                           )}
@@ -196,7 +221,7 @@ export default async function ComparePage({
               <tbody>
                 {labels.map((row) => (
                   <tr key={row.label} className="border-b border-[#F1F4F2] last:border-0">
-                    <th className="bg-[#F9FAF9] p-3 text-left align-top text-[10px] font-bold uppercase tracking-wide text-[#9AA5A0]">
+                    <th className="bg-[#F9FAF9] p-3 text-left align-top text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
                       {row.label}
                     </th>
                     {ordered.map((listing) => (
