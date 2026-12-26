@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
-import { verifyPhoneToken } from "@/lib/otp";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { verifyContactToken } from "@/lib/otp";
+import { getSeekerSession } from "@/lib/seeker-session";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function cloudinaryConfig() {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
   if (!cloudName || !apiKey || !apiSecret) return null;
   return { cloudName, apiKey, apiSecret };
 }
@@ -31,9 +31,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
 
-  const tokenPhone = verifyPhoneToken(String(form.get("verificationToken") ?? ""));
-  const sessionPhone = await getSeekerPhone();
-  if (!tokenPhone && !sessionPhone) {
+  const tokenIdentity = verifyContactToken(String(form.get("verificationToken") ?? ""));
+  const session = await getSeekerSession();
+  if (!tokenIdentity && !session) {
     return NextResponse.json({ error: "verify_phone" }, { status: 401 });
   }
 

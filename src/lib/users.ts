@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+﻿import { eq, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -11,40 +11,75 @@ import {
 
 export type AppUser = typeof users.$inferSelect;
 
-export async function ensureUserForPhone(
-  phoneNumber: string,
-  input: { fullName?: string | null; email?: string | null } = {},
+function emailPlaceholder(email: string) {
+  return `email:${email.toLowerCase()}`;
+}
+
+export async function ensureUserForIdentity(
+  identity: { phoneNumber?: string | null; email?: string | null },
+  input: { fullName?: string | null } = {},
 ): Promise<AppUser> {
-  await db
-    .insert(users)
-    .values({
-      phoneNumber,
-      fullName: input.fullName?.trim() || null,
-      email: input.email?.trim().toLowerCase() || null,
-      phoneVerifiedAt: new Date(),
-    })
-    .onConflictDoUpdate({
-      target: users.phoneNumber,
-      set: {
+  const phoneNumber = identity.phoneNumber?.trim() || null;
+  const email = identity.email?.trim().toLowerCase() || null;
+  if (!phoneNumber && !email) throw new Error("identity_required");
+
+  const existing = await db.query.users.findFirst({
+    where: phoneNumber && email
+      ? or(eq(users.phoneNumber, phoneNumber), eq(users.email, email))
+      : phoneNumber
+        ? eq(users.phoneNumber, phoneNumber)
+        : eq(users.email, email!),
+  });
+
+  if (existing) {
+    const nextPhone =
+      phoneNumber && existing.phoneNumber.startsWith("email:")
+        ? phoneNumber
+        : undefined;
+    await db
+      .update(users)
+      .set({
         updatedAt: new Date(),
+        ...(nextPhone ? { phoneNumber: nextPhone, phoneVerifiedAt: new Date() } : phoneNumber ? { phoneVerifiedAt: new Date() } : {}),
+        ...(email ? { email, emailVerifiedAt: new Date() } : {}),
         ...(input.fullName?.trim() ? { fullName: input.fullName.trim() } : {}),
-        ...(input.email?.trim()
-          ? { email: input.email.trim().toLowerCase() }
-          : {}),
-      },
-    });
+      })
+      .where(eq(users.id, existing.id));
+  } else {
+    await db.insert(users).values({
+      phoneNumber: phoneNumber ?? emailPlaceholder(email!),
+      email,
+      fullName: input.fullName?.trim() || null,
+      phoneVerifiedAt: phoneNumber ? new Date() : null,
+      emailVerifiedAt: email ? new Date() : null,
+    }).onConflictDoNothing();
+  }
 
   const user = await db.query.users.findFirst({
-    where: eq(users.phoneNumber, phoneNumber),
+    where: phoneNumber && email
+      ? or(eq(users.phoneNumber, phoneNumber), eq(users.email, email))
+      : phoneNumber
+        ? eq(users.phoneNumber, phoneNumber)
+        : eq(users.email, email!),
   });
   if (!user) throw new Error("user_create_failed");
 
   await db
     .insert(userRoles)
-    .values({ userId: user.id, role: "renter", createdBy: "phone_verification" })
+    .values({ userId: user.id, role: "renter", createdBy: "otp_verification" })
     .onConflictDoNothing();
 
   return user;
+}
+
+export async function ensureUserForPhone(
+  phoneNumber: string,
+  input: { fullName?: string | null; email?: string | null } = {},
+): Promise<AppUser> {
+  return ensureUserForIdentity(
+    { phoneNumber, email: input.email ?? null },
+    { fullName: input.fullName ?? null },
+  );
 }
 
 export async function addUserRole(
@@ -106,3 +141,4 @@ export async function ensureLandlordPortfolio(phoneNumber: string) {
 
   return { user, organization };
 }
+

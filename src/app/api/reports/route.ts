@@ -1,10 +1,11 @@
-import { and, desc, eq } from "drizzle-orm";
+﻿import { and, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { listings, reports, unlocks } from "@/db/schema";
 import { REPORT_CATEGORIES, reasonForCategory } from "@/lib/renter";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { getSeekerSession } from "@/lib/seeker-session";
+import { isRwandanPhone, normalizePhone } from "@/lib/phone";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -18,7 +19,8 @@ const CATEGORIES = new Set<string>(
 );
 
 export async function GET() {
-  const phone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  const phone = session?.channel === "phone" ? session.value : null;
   if (!phone) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -48,6 +50,7 @@ export async function GET() {
 export async function POST(req: Request) {
   let payload: {
     listingId?: string;
+    phone?: string;
     reason?: string;
     category?: string;
     details?: string;
@@ -60,7 +63,10 @@ export async function POST(req: Request) {
   }
 
   const listingId = String(payload.listingId ?? "");
-  const phone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  const sessionPhone = session?.channel === "phone" ? session.value : null;
+  const bodyPhone = normalizePhone(String(payload.phone ?? ""));
+  const phone = sessionPhone ?? (isRwandanPhone(bodyPhone) ? bodyPhone : null);
   if (!phone || !UUID_RE.test(listingId)) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
@@ -128,3 +134,6 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ ok: true });
 }
+
+
+

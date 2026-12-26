@@ -1317,6 +1317,23 @@ export const investigationCases = pgTable(
   ],
 );
 
+export const emailOtps = pgTable(
+  "email_otps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    purpose: text("purpose").notNull().default("verify"),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    attempts: integer("attempts").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("email_otps_email_idx").on(table.email, table.createdAt)],
+);
+
 export const phoneOtps = pgTable(
   "phone_otps",
   {
@@ -1689,5 +1706,6 @@ export const renterActivityEventsRelations = relations(
     }),
   }),
 );
+
 
 

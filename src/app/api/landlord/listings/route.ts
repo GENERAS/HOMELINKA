@@ -188,7 +188,7 @@ export async function POST(req: Request) {
     input.publicDescription,
     MAX_PROPERTY_DESCRIPTION,
   );
-  if (!publicDescription || publicDescription.length < 100) {
+  if (!publicDescription || publicDescription.length < 20) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
   for (const key of CONFIRMATIONS) {

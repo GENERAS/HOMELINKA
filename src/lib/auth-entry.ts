@@ -1,10 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { userRoles, users } from "@/db/schema";
 import { getLandlordContext } from "@/lib/landlord-auth";
 import { canAccessModerator } from "@/lib/moderator";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { getSeekerSession } from "@/lib/seeker-session";
 import {
   getStaffSession,
   sessionCan,
@@ -101,19 +101,22 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
 }
 
 export async function getEntryWorkspaces(): Promise<EntryWorkspace[]> {
-  const [staffSession, phone] = await Promise.all([
+  const [staffSession, identity] = await Promise.all([
     getStaffSession(),
-    getSeekerPhone(),
+    getSeekerSession(),
   ]);
 
   const workspaces: EntryWorkspace[] = staffSession
     ? staffWorkspaces(staffSession)
     : [];
 
-  if (phone) {
+  if (identity) {
     const user = await db.query.users.findFirst({
-      where: eq(users.phoneNumber, phone),
-      columns: { id: true, status: true },
+      where:
+        identity.channel === "phone"
+          ? or(eq(users.phoneNumber, identity.value), eq(users.email, identity.value))
+          : eq(users.email, identity.value),
+      columns: { id: true, status: true, phoneNumber: true },
     });
 
     if (user?.status === "active") {
@@ -123,7 +126,9 @@ export async function getEntryWorkspaces(): Promise<EntryWorkspace[]> {
         .where(eq(userRoles.userId, user.id));
 
       const roleValues = roles.map((row) => row.role);
-      const landlordContext = await getLandlordContext(phone);
+      const landlordContext = user.phoneNumber && !user.phoneNumber.startsWith("email:")
+        ? await getLandlordContext(user.phoneNumber)
+        : null;
       const hasLandlordRole = roleValues.some(
         (role) => role === "landlord" || role === "representative",
       );

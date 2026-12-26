@@ -1,12 +1,13 @@
-import { and, desc, eq } from "drizzle-orm";
+﻿import { and, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { listings, seekers, unlocks } from "@/db/schema";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { getSeekerSession } from "@/lib/seeker-session";
 
 export async function GET() {
-  const phone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  const phone = session?.channel === "phone" ? session.value : null;
 
   if (!phone) {
     return NextResponse.json({ requiresVerification: true });

@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { searchEvents } from "@/db/schema";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { getSeekerSession } from "@/lib/seeker-session";
 
 function optionalInt(value: unknown): number | null {
   if (value == null || value === "") return null;
@@ -29,7 +29,8 @@ export async function POST(req: Request) {
     0,
     Math.min(100000, optionalInt(body.resultCount) ?? 0),
   );
-  const phone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  const phone = session?.channel === "phone" ? session.value : null;
 
   await db.insert(searchEvents).values({
     query: query || null,
@@ -48,3 +49,4 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ ok: true });
 }
+

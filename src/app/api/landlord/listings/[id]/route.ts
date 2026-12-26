@@ -143,7 +143,7 @@ export async function PATCH(
         !maxGuests ||
         shortStayAmenities.length === 0)) ||
     !publicDescription ||
-    publicDescription.length < 100
+    publicDescription.length < 20
   ) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }

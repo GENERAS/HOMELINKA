@@ -1,9 +1,10 @@
-import { and, eq } from "drizzle-orm";
+﻿import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
-import { listings, unlocks } from "@/db/schema";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { listings, unlocks, users } from "@/db/schema";
+import { getSeekerSession } from "@/lib/seeker-session";
+import { isRwandanPhone } from "@/lib/phone";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -13,7 +14,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
 
-  const phone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  let phone = session?.channel === "phone" ? session.value : null;
+  if (!phone && session?.channel === "email") {
+    const user = await db.query.users.findFirst({ where: eq(users.email, session.value), columns: { phoneNumber: true } });
+    if (user?.phoneNumber && isRwandanPhone(user.phoneNumber)) phone = user.phoneNumber;
+  }
   if (!phone) {
     return NextResponse.json({ error: "needs_session" }, { status: 401 });
   }

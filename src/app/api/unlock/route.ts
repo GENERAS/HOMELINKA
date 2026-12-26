@@ -5,14 +5,14 @@ import { db } from "@/db";
 import { billingTransactions, contactCreditLedgers, listings, seekers, unlocks } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { UNLOCK_PRICE_RWF } from "@/lib/constants";
-import { verifyPhoneToken } from "@/lib/otp";
+import { verifyContactToken } from "@/lib/otp";
 import {
   initiatePayment,
   newPaymentReference,
   PaymentNotConfiguredError,
 } from "@/lib/payments";
 import { isRwandanPhone, normalizePhone } from "@/lib/phone";
-import { getSeekerPhone } from "@/lib/seeker-session";
+import { getSeekerSession } from "@/lib/seeker-session";
 import { createBillingTransaction } from "@/lib/billing/service";
 
 export async function POST(req: Request) {
@@ -33,19 +33,35 @@ export async function POST(req: Request) {
     payload.paymentMethod === "airtel_money" ? "airtel_money" : "mtn_momo";
   const requestedPhone = normalizePhone(String(payload.phone ?? ""));
 
-  const sessionPhone = await getSeekerPhone();
+  const session = await getSeekerSession();
+  const sessionPhone = session?.channel === "phone" ? session.value : null;
   let phone = sessionPhone;
+
   if (phone) {
     if (requestedPhone && requestedPhone !== phone) {
       return NextResponse.json({ error: "phone_mismatch" }, { status: 403 });
     }
+  } else if (session?.channel === "email") {
+    // Email-verified session is allowed, but mobile-money unlock is phone-keyed.
+    if (!isRwandanPhone(requestedPhone)) {
+      return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
+    }
+    phone = requestedPhone;
   } else {
-    phone = verifyPhoneToken(payload.verificationToken);
-    if (!phone) {
+    const identity = verifyContactToken(payload.verificationToken);
+    if (!identity) {
       return NextResponse.json({ error: "phone_unverified" }, { status: 401 });
     }
-    if (requestedPhone && requestedPhone !== phone) {
-      return NextResponse.json({ error: "phone_mismatch" }, { status: 403 });
+    if (identity.channel === "phone") {
+      phone = identity.value;
+      if (requestedPhone && requestedPhone !== phone) {
+        return NextResponse.json({ error: "phone_mismatch" }, { status: 403 });
+      }
+    } else {
+      if (!isRwandanPhone(requestedPhone)) {
+        return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
+      }
+      phone = requestedPhone;
     }
   }
 
@@ -257,5 +273,3 @@ export async function POST(req: Request) {
     freeCredits,
   });
 }
-
-

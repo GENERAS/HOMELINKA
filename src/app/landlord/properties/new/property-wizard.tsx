@@ -176,6 +176,11 @@ export function PropertyWizard({
       houseRules: str("houseRules"),
       hiddenDirections: str("hiddenDirections"),
       organizationId: str("organizationId") || null,
+      confirmAccurate: bool("confirmAccurate"),
+      confirmAuthorized: bool("confirmAuthorized"),
+      confirmPhotos: bool("confirmPhotos"),
+      confirmCosts: bool("confirmCosts"),
+      confirmAvailable: bool("confirmAvailable"),
       media,
       __step: step,
     };
@@ -209,7 +214,7 @@ export function PropertyWizard({
     }
     const mode = normalizeAccommodationMode(form.get("accommodationMode"));
     if (target === 5 && isShortStayMode(mode) && form.getAll("shortStayAmenity").length === 0) {
-      return "Select at least one short-stay amenity.";
+      return "Select at least one amenity in the Short-stay amenities section.";
     }
     if (target === 6) {
       if (isLongTermMode(mode)) {
@@ -243,11 +248,11 @@ export function PropertyWizard({
     }
     if (target === 7) {
       const description = String(form.get("publicDescription") ?? "").trim();
-      if (description.length < 100) {
-        return "Describe the property in at least 100 characters.";
+      if (description.length < 20) {
+        return "Please add a short description so renters know what to expect.";
       }
       if (description.length > 2000) {
-        return "Keep the description under 2,000 characters.";
+        return "Please make the description shorter (under 2,000 characters).";
       }
     }
     if (target === 8 && media.length < 5) {
@@ -328,11 +333,20 @@ export function PropertyWizard({
         if (!res.ok) {
           const payload = (await res.json().catch(() => null)) as {
             error?: string;
+            detail?: string;
           } | null;
           setError(
             payload?.error === "upload_not_configured"
               ? "Photo uploads are not configured yet. Contact support."
-              : "One photograph could not be uploaded.",
+              : payload?.error === "upload_failed" && payload?.detail
+                ? `Photo could not be uploaded: ${payload.detail}`
+                : payload?.error === "invalid_size"
+                  ? "Photo is too large or empty. Use an image up to 10 MB."
+                  : payload?.error === "invalid_type"
+                    ? "Use a JPEG, PNG, or WebP photo."
+                    : payload?.error === "verify_phone"
+                      ? "Please sign in again, then try uploading."
+                      : "One photograph could not be uploaded.",
           );
           break;
         }
@@ -355,7 +369,15 @@ export function PropertyWizard({
       body.set("file", file);
       const res = await fetch("/api/uploads", { method: "POST", body });
       if (!res.ok) {
-        setError("The replacement photograph could not be uploaded.");
+        const payload = (await res.json().catch(() => null)) as {
+          error?: string;
+          detail?: string;
+        } | null;
+        setError(
+          payload?.error === "upload_failed" && payload?.detail
+            ? `Photo could not be uploaded: ${payload.detail}`
+            : "The replacement photograph could not be uploaded.",
+        );
         return;
       }
       const photo = (await res.json()) as MediaItem;
@@ -415,18 +437,24 @@ export function PropertyWizard({
       if (!res.ok) {
         const payload = (await res.json().catch(() => null)) as {
           error?: string;
+          details?: string;
+          planName?: string;
+          limit?: number;
         } | null;
-        setError(
-          payload?.error === "invalid_input"
-            ? "Check the property details and required fields."
+          const details = payload?.details ? ` (${payload.details})` : "";
+          setError(
+            payload?.error === "invalid_input"
+              ? `Please check the required fields and try again.${details}`
               : payload?.error === "photos_required"
                 ? "Upload at least 5 photographs."
                 : payload?.error === "short_stay_details_required"
                   ? "Complete the short-stay nightly rate, maximum guests and amenities."
               : payload?.error === "forbidden"
-                ? "You do not have permission to create a listing here."
-                : "Could not submit the listing.",
-        );
+                ? "You do not have permission to submit a listing."
+                : payload?.error === "listing_limit_reached"
+                  ? `Your ${payload?.planName ?? "current"} plan allows ${typeof payload?.limit === "number" ? payload.limit : ""} active listing(s). Upgrade to add more.`
+                : `Could not submit the listing.${details || (payload?.error ? ` (${payload.error})` : "")}`,
+          );
         return;
       }
       const payload = (await res.json()) as { id?: string };
@@ -724,8 +752,9 @@ export function PropertyWizard({
 
         <section className={step === 7 ? "mt-5 space-y-3" : "hidden"}>
           <label className="block">
-            <span className={LABEL}>Property description (100–2,000 characters)</span>
-            <textarea name="publicDescription" rows={8} defaultValue={text(data, "publicDescription")} className={FIELD} />
+            <span className={LABEL}>Property description</span>
+            <p className="mt-1 text-xs text-[#78847F]">A few words is enough. Example: “2 rooms, water and electricity, near Remera bus stop.”</p>
+            <textarea name="publicDescription" rows={6} defaultValue={text(data, "publicDescription")} className={FIELD} placeholder="Tell renters about the place..." />
           </label>
           <label className="block">
             <span className={LABEL}>House rules</span>
