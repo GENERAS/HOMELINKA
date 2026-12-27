@@ -1,9 +1,10 @@
-import type { Metadata, Viewport } from "next";
+﻿import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PwaRegister } from "@/components/pwa-register";
+import { SystemHealthMonitor } from "@/components/system-health-monitor";
 import { getSiteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -73,7 +74,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MobileBottomNav />
         </Suspense>
         <PwaRegister />
+        <Suspense fallback={null}>
+          <SystemHealthMonitor />
+        </Suspense>
       </body>
     </html>
   );
 }
+

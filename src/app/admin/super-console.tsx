@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AccommodationBadge } from "@/components/accommodation-badge";
 import Image from "next/image";
@@ -1415,7 +1415,7 @@ function Overview({
                     { label: "Live", value: k.activeListings },
                     { label: "Pending review", value: k.pendingListings },
                     { label: "Flagged", value: flaggedListings },
-                    { label: "Expiring ≤7d", value: expiringSoon },
+                    { label: "Expiring â‰¤7d", value: expiringSoon },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -1450,7 +1450,7 @@ function Overview({
                             {row.title}
                           </span>
                           <span className="block truncate text-xs text-[#78847F]">
-                            {row.neighborhood} · {formatRwf(row.rentRwf)}
+                            {row.neighborhood} Â· {formatRwf(row.rentRwf)}
                           </span>
                         </span>
                         <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">
@@ -1496,7 +1496,7 @@ function Overview({
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-[#F1F4F2] pt-3 text-xs">
                 <span className="text-[#78847F]">
-                  {demandSearches} searches · {zeroRate}% zero-result
+                  {demandSearches} searches Â· {zeroRate}% zero-result
                 </span>
                 <button
                   type="button"
@@ -1540,7 +1540,7 @@ function Overview({
                     {row.action}
                   </p>
                   <p className="truncate text-xs text-[#78847F]">
-                    {row.actor} · {row.entityType}
+                    {row.actor} Â· {row.entityType}
                   </p>
                 </div>
                 <span className="shrink-0 text-xs text-[#9AA5A0]">
@@ -4138,7 +4138,7 @@ function GeographyModule({
                         {row.locationLevel} / {row.locationCode}
                       </p>
                       <p className="text-xs text-[#78847F]">
-                        {row.currentName ?? "Unknown"} → {row.proposedName}
+                        {row.currentName ?? "Unknown"} â†’ {row.proposedName}
                       </p>
                     </div>
                     <Badge label={row.status} />
@@ -4355,7 +4355,7 @@ function FinanceModule({
                     </td>
                     <td className={tdClass}>
                       <p className="truncate text-[#26332F]">
-                        {row.seekerPhone ?? (row.organizationId ? row.organizationId.slice(0, 8) : "—")}
+                        {row.seekerPhone ?? (row.organizationId ? row.organizationId.slice(0, 8) : "â€”")}
                       </p>
                     </td>
                     <td className={tdClass}>
@@ -5307,196 +5307,131 @@ function HealthModule({
   request: RequestFn;
 }) {
   const open = data.incidents.filter((row) => row.status !== "resolved").length;
-  const critical = data.incidents.filter(
-    (row) => row.severity === "critical" && row.status !== "resolved",
-  ).length;
+  const critical = data.incidents.filter((row) => row.severity === "critical" && row.status !== "resolved").length;
   const resolved = data.incidents.filter((row) => row.status === "resolved").length;
+  const errors = data.systemErrors ?? [];
+  const copyPrompt = async (row: (typeof errors)[number]) => {
+    const prompt = `Fix this HomeLinka system issue safely.
+Issue: ${row.title}
+Category: ${row.category}
+Severity: ${row.severity}
+What happened: ${row.whatHappened}
+Why it happened: ${row.whyItHappened}
+Where it happened: ${row.whereItHappened}
+How to resolve: ${row.howToResolve}
+Technical details: ${JSON.stringify(row.technicalDetails ?? {}, null, 2)}
+Do not break existing working modules. Preserve authentication and database flows. Add regression checks after fixing.`;
+    await navigator.clipboard?.writeText(prompt);
+  };
   return (
     <div className="space-y-4">
       <div className="border-b border-[#E5EAE7] pb-4">
-        <h1 className="text-xl font-black tracking-tight text-[#26332F] sm:text-2xl">
-          System health & incidents
-        </h1>
-        <p className="mt-0.5 text-xs text-[#78847F]">
-          Track outages, degraded services and platform operations.
-        </p>
+        <h1 className="text-xl font-black tracking-tight text-[#26332F] sm:text-2xl">System Health & Control Diagnostics</h1>
+        <p className="mt-0.5 text-xs text-[#78847F]">Monitor system errors, admin control failures, and user friction in plain language.</p>
       </div>
       <StatStrip
         items={[
-          { label: "Open incidents", value: open },
-          { label: "Critical", value: critical },
-          { label: "Resolved", value: resolved },
-          { label: "Open tickets", value: data.kpis.openTickets },
+          { label: "System status", value: data.systemErrorSummary?.status ?? "healthy" },
+          { label: "Active issues", value: data.systemErrorSummary?.activeIssues ?? 0 },
+          { label: "Admin control errors", value: data.systemErrorSummary?.adminControlErrors ?? 0 },
+          { label: "User friction", value: data.systemErrorSummary?.userFriction ?? 0 },
+          { label: "Affected users 24h", value: data.systemErrorSummary?.affectedUsers24h ?? 0 },
+          { label: "Manual incidents", value: open },
+          { label: "Critical incidents", value: critical },
+          { label: "Resolved incidents", value: resolved },
         ]}
       />
-      <div className="grid gap-3 lg:grid-cols-[340px_1fr]">
-        <Panel
-          title="Report incident"
-          description="Record an outage or degraded service."
-        >
-          <form
-            className="space-y-1.5"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              await request("incident_save", {
-                title: form.get("title"),
-                description: form.get("description"),
-                severity: form.get("severity"),
-                status: form.get("status"),
-                affectedArea: form.get("affectedArea"),
-                staffId: form.get("staffId"),
-              });
-              (event.target as HTMLFormElement).reset();
-            }}
-          >
-            <input
-              name="title"
-              required
-              placeholder="Incident title"
-              className={fieldClass + " w-full"}
-            />
-            <textarea
-              name="description"
-              required
-              placeholder="What happened?"
-              className={fieldClass + " min-h-20 w-full py-1.5"}
-            />
-            <div className="grid grid-cols-2 gap-1.5">
-              <select name="severity" className={fieldClass}>
-                <option value="minor">Minor</option>
-                <option value="major">Major</option>
-                <option value="critical">Critical</option>
-              </select>
-              <select name="status" className={fieldClass}>
-                <option value="open">Open</option>
-                <option value="investigating">Investigating</option>
-                <option value="monitoring">Monitoring</option>
-                <option value="resolved">Resolved</option>
-              </select>
-            </div>
-            <input
-              name="affectedArea"
-              placeholder="Affected area"
-              className={fieldClass + " w-full"}
-            />
-            <select name="staffId" className={fieldClass + " w-full"}>
-              <option value="">Unassigned</option>
-              {data.staffOptions.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
+      <Panel title="Error Intelligence Feed" description="Auto-captured issues. Mark fixed only after verification.">
+        <div className="max-h-[28rem] overflow-auto">
+          <table className="w-full min-w-[980px] border-collapse text-left">
+            <thead>
+              <tr>
+                {["Issue", "Where", "Severity", "Occurrences", "Last seen", "Status", "Action"].map((h) => (
+                  <th key={h} className="sticky top-0 border-b border-[#E5EAE7] bg-white px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#78847F]">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {errors.map((row) => (
+                <tr key={row.id} className="border-b border-[#EEF3F1] align-top hover:bg-[#FAFCFB]">
+                  <td className="px-2 py-2">
+                    <p className="text-xs font-bold text-[#26332F]">{row.title}{row.wasRegression ? " (Regression)" : ""}</p>
+                    <p className="mt-0.5 max-w-[320px] text-[10px] leading-4 text-[#78847F]">{row.whatHappened}</p>
+                    <p className="mt-1 text-[10px] text-[#4A5A56]"><span className="font-semibold">Fix:</span> {row.howToResolve}</p>
+                  </td>
+                  <td className="px-2 py-2 text-[11px] text-[#4A5A56]">{row.whereItHappened}<div className="mt-0.5 text-[10px] text-[#78847F]">{row.actorType} · {row.category.replaceAll("_", " ")}</div></td>
+                  <td className="px-2 py-2"><Badge label={row.severity} /></td>
+                  <td className="px-2 py-2 text-[11px] text-[#4A5A56]">{row.occurrenceCount} / {row.affectedUsersCount} users</td>
+                  <td className="px-2 py-2 text-[10px] text-[#78847F]">{formatDate(row.lastSeenAt)}</td>
+                  <td className="px-2 py-2"><Badge label={row.status} /></td>
+                  <td className="px-2 py-2">
+                    <div className="flex flex-wrap gap-1">
+                      <button type="button" className={secondaryButton} disabled={busy !== null} onClick={() => void copyPrompt(row)}>Copy fix prompt</button>
+                      <select className={fieldClass} defaultValue={row.status} onChange={(e) => void request("system_error_set_status", { id: row.id, status: e.target.value })}>
+                        <option value="open">Open</option>
+                        <option value="investigating">Investigating</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="ignored">Ignored</option>
+                      </select>
+                    </div>
+                  </td>
+                </tr>
               ))}
-            </select>
-            <button
-              type="submit"
-              disabled={busy !== null}
-              className={primaryButton + " w-full"}
-            >
-              Save incident
-            </button>
+              {errors.length === 0 ? <tr><td colSpan={7} className="px-2 py-8 text-center text-xs text-[#78847F]">No system errors captured.</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+      <div className="grid gap-3 lg:grid-cols-[340px_1fr]">
+        <Panel title="Report incident" description="Record an outage or degraded service.">
+          <form className="space-y-1.5" onSubmit={async (event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            await request("incident_save", { title: form.get("title"), description: form.get("description"), severity: form.get("severity"), status: form.get("status"), affectedArea: form.get("affectedArea"), staffId: form.get("staffId") });
+            (event.target as HTMLFormElement).reset();
+          }}>
+            <input name="title" required placeholder="Incident title" className={fieldClass + " w-full"} />
+            <textarea name="description" required placeholder="What happened?" className={fieldClass + " min-h-20 w-full py-1.5"} />
+            <div className="grid grid-cols-2 gap-1.5">
+              <select name="severity" className={fieldClass}><option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option></select>
+              <select name="status" className={fieldClass}><option value="open">Open</option><option value="investigating">Investigating</option><option value="monitoring">Monitoring</option><option value="resolved">Resolved</option></select>
+            </div>
+            <input name="affectedArea" placeholder="Affected area" className={fieldClass + " w-full"} />
+            <select name="staffId" className={fieldClass + " w-full"}><option value="">Unassigned</option>{data.staffOptions.map((member) => (<option key={member.id} value={member.id}>{member.name}</option>))}</select>
+            <button type="submit" disabled={busy !== null} className={primaryButton + " w-full"}>Save incident</button>
           </form>
         </Panel>
-        <Panel
-          title="Incident log"
-          description="Update severity and status as services recover."
-        >
-          <div className="max-h-[32rem] overflow-auto">
+        <Panel title="Incident log" description="Update severity and status as services recover.">
+          <div className="max-h-[24rem] overflow-auto">
             <table className="w-full min-w-[900px] border-collapse text-left">
               <thead className="sticky top-0 z-10 border-b border-[#E5EAE7] bg-[#FAFBFA]">
                 <tr>
-                  <th className={thClass}>Incident</th>
-                  <th className={thClass}>Severity</th>
-                  <th className={thClass}>Status</th>
-                  <th className={thClass}>Area</th>
-                  <th className={thClass}>Assignee</th>
-                  <th className={thClass}>Reported</th>
-                  <th className={thClass + " text-right"}>Update</th>
+                  <th className={thClass}>Incident</th><th className={thClass}>Severity</th><th className={thClass}>Status</th><th className={thClass}>Area</th><th className={thClass}>Assignee</th><th className={thClass}>Reported</th><th className={thClass + " text-right"}>Update</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F4F2]">
                 {data.incidents.map((row) => (
                   <tr key={row.id} className="hover:bg-[#FAFBFA]">
+                    <td className={tdClass}><p className="font-black text-[#26332F]">{row.title}</p><p className="line-clamp-2 max-w-[240px] text-xs text-[#9AA5A0]">{row.description}</p></td>
+                    <td className={tdClass}><Badge label={row.severity} /></td>
+                    <td className={tdClass}><Badge label={row.status} /></td>
+                    <td className={tdClass + " whitespace-nowrap"}>{row.affectedArea ?? "Platform wide"}</td>
+                    <td className={tdClass + " whitespace-nowrap"}>{row.assignedName ?? "Unassigned"}</td>
+                    <td className={tdClass + " whitespace-nowrap text-xs"}>{formatDate(row.createdAt)}</td>
                     <td className={tdClass}>
-                      <p className="font-black text-[#26332F]">{row.title}</p>
-                      <p className="line-clamp-2 max-w-[240px] text-xs text-[#9AA5A0]">
-                        {row.description}
-                      </p>
-                    </td>
-                    <td className={tdClass}>
-                      <Badge label={row.severity} />
-                    </td>
-                    <td className={tdClass}>
-                      <Badge label={row.status} />
-                    </td>
-                    <td className={tdClass + " whitespace-nowrap"}>
-                      {row.affectedArea ?? "Platform wide"}
-                    </td>
-                    <td className={tdClass + " whitespace-nowrap"}>
-                      {row.assignedName ?? "Unassigned"}
-                    </td>
-                    <td className={tdClass + " whitespace-nowrap text-xs"}>
-                      {formatDate(row.createdAt)}
-                    </td>
-                    <td className={tdClass}>
-                      <form
-                        className="flex items-center justify-end gap-1"
-                        onSubmit={async (event) => {
-                          event.preventDefault();
-                          const form = new FormData(event.currentTarget);
-                          await request(
-                            "incident_save",
-                            {
-                              incidentId: row.id,
-                              title: row.title,
-                              description: row.description,
-                              severity: form.get("severity"),
-                              status: form.get("status"),
-                              affectedArea: row.affectedArea,
-                            },
-                            `incident-${row.id}`,
-                          );
-                        }}
-                      >
-                        <select
-                          name="severity"
-                          defaultValue={row.severity}
-                          aria-label="Severity"
-                          className={fieldClass + " w-24"}
-                        >
-                          <option value="minor">Minor</option>
-                          <option value="major">Major</option>
-                          <option value="critical">Critical</option>
-                        </select>
-                        <select
-                          name="status"
-                          defaultValue={row.status}
-                          aria-label="Status"
-                          className={fieldClass + " w-28"}
-                        >
-                          <option value="open">Open</option>
-                          <option value="investigating">Investigating</option>
-                          <option value="monitoring">Monitoring</option>
-                          <option value="resolved">Resolved</option>
-                        </select>
-                        <button
-                          type="submit"
-                          disabled={busy !== null}
-                          className={secondaryButton}
-                        >
-                          Save
-                        </button>
+                      <form className="flex items-center justify-end gap-1" onSubmit={async (event) => {
+                        event.preventDefault();
+                        const form = new FormData(event.currentTarget);
+                        await request("incident_save", { incidentId: row.id, title: row.title, description: row.description, severity: form.get("severity"), status: form.get("status"), affectedArea: row.affectedArea }, `incident-${row.id}`);
+                      }}>
+                        <select name="severity" defaultValue={row.severity} aria-label="Severity" className={fieldClass + " w-24"}><option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option></select>
+                        <select name="status" defaultValue={row.status} aria-label="Status" className={fieldClass + " w-28"}><option value="open">Open</option><option value="investigating">Investigating</option><option value="monitoring">Monitoring</option><option value="resolved">Resolved</option></select>
+                        <button type="submit" disabled={busy !== null} className={secondaryButton}>Save</button>
                       </form>
                     </td>
                   </tr>
                 ))}
-                {data.incidents.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-3 py-6">
-                      <Empty text="No incidents recorded." />
-                    </td>
-                  </tr>
-                )}
+                {data.incidents.length === 0 && (<tr><td colSpan={7} className="px-3 py-6"><Empty text="No incidents recorded." /></td></tr>)}
               </tbody>
             </table>
           </div>
@@ -5732,3 +5667,11 @@ function SecurityModule({
     </div>
   );
 }
+
+
+
+
+
+
+
+

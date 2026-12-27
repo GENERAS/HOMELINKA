@@ -1,4 +1,4 @@
-export type AdminKpis = {
+﻿export type AdminKpis = {
   users: number;
   landlords: number;
   activeListings: number;
@@ -275,6 +275,27 @@ export type IncidentRow = {
   createdAt: string;
 };
 
+export type SystemErrorRow = {
+  id: string;
+  fingerprint: string;
+  actorType: "admin" | "user" | "guest" | "system";
+  title: string;
+  category: string;
+  severity: "critical" | "high" | "medium" | "low";
+  whatHappened: string;
+  whyItHappened: string;
+  whereItHappened: string;
+  howToResolve: string;
+  actorContext: Record<string, unknown>;
+  technicalDetails: Record<string, unknown>;
+  occurrenceCount: number;
+  affectedUsersCount: number;
+  status: "open" | "investigating" | "resolved" | "ignored";
+  wasRegression: boolean;
+  firstSeenAt: string;
+  lastSeenAt: string;
+};
+
 export type InvestigationRow = {
   id: string;
   caseNumber: string;
@@ -347,6 +368,14 @@ export type AdminData = {
   templates: TemplateRow[];
   incidents: IncidentRow[];
   investigations: InvestigationRow[];
+  systemErrors: SystemErrorRow[];
+  systemErrorSummary: {
+    status: "healthy" | "degraded" | "critical";
+    activeIssues: number;
+    adminControlErrors: number;
+    userFriction: number;
+    affectedUsers24h: number;
+  };
   notifications: NotificationRow[];
   demand: { districts: DemandRow[]; sectors: DemandRow[] };
   staffOptions: StaffOption[];
@@ -355,3 +384,5 @@ export type AdminData = {
   staffRoles: { value: string; label: string; department: string }[];
   adminLevels: { value: string; label: string }[];
 };
+
+

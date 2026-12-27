@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+﻿import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
@@ -28,6 +28,7 @@ import {
   supportMessages,
   supportTickets,
   systemIncidents,
+  systemErrors,
   unlocks,
   userRoles,
   users,
@@ -36,6 +37,7 @@ import {
 } from "@/db/schema";
 import { notifyMatchingAlerts } from "@/lib/alerts";
 import { writeAudit } from "@/lib/audit";
+import { reportSystemIssue } from "@/lib/system-health-server";
 import { LISTING_TTL_HOURS } from "@/lib/constants";
 import { resolveLocation } from "@/lib/locations-server";
 import { sendEmail, sendSms } from "@/lib/notify";
@@ -77,6 +79,7 @@ async function deliverStaffInvite(identifier: string, inviteUrl: string) {
 }
 
 export async function POST(req: Request) {
+  try {
   const session = await getStaffSession();
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -2035,9 +2038,38 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    case "system_error_set_status": {
+      if (!can("settings.view")) return forbidden();
+      const id = String(body.id ?? "");
+      const status = String(body.status ?? "");
+      if (!id || !["open", "investigating", "resolved", "ignored"].includes(status)) {
+        return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+      }
+      const existing = await db.query.systemErrors.findFirst({ where: eq(systemErrors.id, id), columns: { id: true, status: true, title: true } });
+      if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
+      await db.update(systemErrors).set({ status: status as "open" | "investigating" | "resolved" | "ignored", resolvedAt: status === "resolved" ? now : null, wasRegression: false }).where(eq(systemErrors.id, id));
+      await writeAudit({ actor, action: "system_error.status", entityType: "system_error", entityId: id, metadata: { from: existing.status, to: status, title: existing.title } });
+      return NextResponse.json({ ok: true });
+    }
+
     default:
       return NextResponse.json({ error: "unknown_action" }, { status: 400 });
   }
 
   return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+  } catch (error) {
+    reportSystemIssue(error, {
+      actorType: "admin",
+      category: "admin_control",
+      whatHappened: "An admin control action failed before it could complete.",
+      whyItHappened: "The server hit an unexpected error while processing an admin action.",
+      whereItHappened: "/api/admin/action",
+      routeOrFile: "/api/admin/action",
+      action: "run admin action",
+    });
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
+  }
 }
+
+
+

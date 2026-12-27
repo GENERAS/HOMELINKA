@@ -1607,6 +1607,73 @@ export const contactCreditLedgers = pgTable(
   },
   (table) => [index("contact_credit_ledgers_phone_idx").on(table.seekerPhone, table.createdAt)],
 );
+export const systemErrorSeverityEnum = pgEnum("system_error_severity", [
+  "critical",
+  "high",
+  "medium",
+  "low",
+]);
+
+export const systemErrorStatusEnum = pgEnum("system_error_status", [
+  "open",
+  "investigating",
+  "resolved",
+  "ignored",
+]);
+
+export const systemErrorActorEnum = pgEnum("system_error_actor", [
+  "admin",
+  "user",
+  "guest",
+  "system",
+]);
+
+export const systemErrorCategoryEnum = pgEnum("system_error_category", [
+  "admin_control",
+  "auth",
+  "navigation",
+  "validation_user_input",
+  "api_network",
+  "ui_frontend",
+  "database",
+  "payment_billing",
+  "third_party_integration",
+  "system_server",
+  "unknown",
+]);
+
+export const systemErrors = pgTable(
+  "system_errors",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fingerprint: text("fingerprint").notNull().unique(),
+    actorType: systemErrorActorEnum("actor_type").notNull().default("system"),
+    title: text("title").notNull(),
+    category: systemErrorCategoryEnum("category").notNull().default("unknown"),
+    severity: systemErrorSeverityEnum("severity").notNull().default("medium"),
+    whatHappened: text("what_happened").notNull(),
+    whyItHappened: text("why_it_happened").notNull(),
+    whereItHappened: text("where_it_happened").notNull(),
+    howToResolve: text("how_to_resolve").notNull(),
+    actorContext: jsonb("actor_context").$type<Record<string, unknown>>().notNull().default({}),
+    technicalDetails: jsonb("technical_details").$type<Record<string, unknown>>().notNull().default({}),
+    occurrenceCount: integer("occurrence_count").notNull().default(1),
+    affectedUsersCount: integer("affected_users_count").notNull().default(1),
+    affectedActorIds: jsonb("affected_actor_ids").$type<string[]>().notNull().default([]),
+    status: systemErrorStatusEnum("status").notNull().default("open"),
+    wasRegression: boolean("was_regression").notNull().default(false),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("system_errors_status_last_seen_idx").on(table.status, table.lastSeenAt),
+    index("system_errors_category_idx").on(table.category, table.lastSeenAt),
+    index("system_errors_actor_idx").on(table.actorType, table.lastSeenAt),
+    index("system_errors_severity_idx").on(table.severity, table.lastSeenAt),
+  ],
+);
+
 export const auditLogs = pgTable(
   "audit_logs",
   {

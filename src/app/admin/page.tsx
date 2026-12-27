@@ -1,4 +1,4 @@
-import {
+﻿import {
   and,
   asc,
   desc,
@@ -42,6 +42,7 @@ import {
   users,
   verificationCases,
   villages,
+  systemErrors,
 } from "@/db/schema";
 import { listPricingProducts } from "@/lib/billing/service";
 import {
@@ -117,6 +118,10 @@ async function loadData(session: StaffSession): Promise<AdminData> {
     [incidentCount],
     [investigationCount],
     [revenueToday],
+    [systemErrorCount],
+    [adminControlErrorCount],
+    [userFrictionCount],
+    [affectedUsers24h],
   ] = await Promise.all([
     canUsers
       ? db.select({ n: sql<number>`count(*)::int` }).from(users)
@@ -211,6 +216,16 @@ async function loadData(session: StaffSession): Promise<AdminData> {
             ),
           )
       : Promise.resolve([{ total: 0 }]),
+    canSettings
+      ? db.select({ n: sql<number>`count(*)::int` }).from(systemErrors).where(inArray(systemErrors.status, ["open", "investigating"]))
+      : Promise.resolve([{ n: 0 }]),
+    canSettings
+      ? db.select({ n: sql<number>`count(*)::int` }).from(systemErrors).where(and(inArray(systemErrors.status, ["open", "investigating"]), eq(systemErrors.category, "admin_control")))
+      : Promise.resolve([{ n: 0 }]),
+    canSettings
+      ? db.select({ n: sql<number>`count(*)::int` }).from(systemErrors).where(and(inArray(systemErrors.status, ["open", "investigating"]), inArray(systemErrors.category, ["auth", "navigation", "validation_user_input"])))
+      : Promise.resolve([{ n: 0 }]),
+    Promise.resolve([{ n: 0 }]),
   ]);
 
   const userRows = canUsers
@@ -622,6 +637,33 @@ async function loadData(session: StaffSession): Promise<AdminData> {
         .limit(100)
     : [];
 
+  const systemErrorRows = canSettings
+    ? await db
+        .select({
+          id: systemErrors.id,
+          fingerprint: systemErrors.fingerprint,
+          actorType: systemErrors.actorType,
+          title: systemErrors.title,
+          category: systemErrors.category,
+          severity: systemErrors.severity,
+          whatHappened: systemErrors.whatHappened,
+          whyItHappened: systemErrors.whyItHappened,
+          whereItHappened: systemErrors.whereItHappened,
+          howToResolve: systemErrors.howToResolve,
+          actorContext: systemErrors.actorContext,
+          technicalDetails: systemErrors.technicalDetails,
+          occurrenceCount: systemErrors.occurrenceCount,
+          affectedUsersCount: systemErrors.affectedUsersCount,
+          status: systemErrors.status,
+          wasRegression: systemErrors.wasRegression,
+          firstSeenAt: systemErrors.firstSeenAt,
+          lastSeenAt: systemErrors.lastSeenAt,
+        })
+        .from(systemErrors)
+        .orderBy(desc(systemErrors.lastSeenAt))
+        .limit(200)
+    : [];
+
   const investigationRows = canUsers || canProperties
     ? await db
         .select({
@@ -816,6 +858,20 @@ async function loadData(session: StaffSession): Promise<AdminData> {
       ...row,
       createdAt: iso(row.createdAt)!,
     })),
+    systemErrors: systemErrorRows.map((row) => ({
+      ...row,
+      actorContext: (row.actorContext as Record<string, unknown>) ?? {},
+      technicalDetails: (row.technicalDetails as Record<string, unknown>) ?? {},
+      firstSeenAt: iso(row.firstSeenAt)!,
+      lastSeenAt: iso(row.lastSeenAt)!,
+    })),
+    systemErrorSummary: {
+      status: (systemErrorCount?.n ?? 0) > 0 && (adminControlErrorCount?.n ?? 0) + (userFrictionCount?.n ?? 0) > 5 ? "critical" : (systemErrorCount?.n ?? 0) > 0 ? "degraded" : "healthy",
+      activeIssues: systemErrorCount?.n ?? 0,
+      adminControlErrors: adminControlErrorCount?.n ?? 0,
+      userFriction: userFrictionCount?.n ?? 0,
+      affectedUsers24h: affectedUsers24h?.n ?? 0,
+    },
     notifications: notificationRows.map((row) => ({
       ...row,
       readAt: iso(row.readAt),
@@ -855,3 +911,10 @@ export default function AdminPage() {
     </Suspense>
   );
 }
+
+
+
+
+
+
+
