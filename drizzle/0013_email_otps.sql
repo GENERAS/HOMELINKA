@@ -1,4 +1,4 @@
-﻿-- Email OTP support (additive)
+-- Email OTP support (additive)
 CREATE TABLE IF NOT EXISTS "email_otps" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "email" text NOT NULL,

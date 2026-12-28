@@ -1,4 +1,4 @@
-﻿-- Short-stay foundation (additive, non-breaking)
+-- Short-stay foundation (additive, non-breaking)
 DO $$ BEGIN
   CREATE TYPE "public"."accommodation_mode" AS ENUM('long_term', 'short_stay', 'both');
 EXCEPTION WHEN duplicate_object THEN null; END $$;

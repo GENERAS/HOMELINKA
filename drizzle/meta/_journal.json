@@ -85,6 +85,27 @@
       "when": 1797419459149,
       "tag": "0011_pricing_revenue_system",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0012_short_stay_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0013_email_otps",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0014_system_errors",
+      "breakpoints": true
     }
   ]
 }
