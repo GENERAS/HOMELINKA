@@ -20,13 +20,20 @@ Build dashboards in this order (see `docs/ROADMAP - Dashboards.md`):
 | 4 | Moderator | Review property listings | Covered |
 | 5 | Verification Officer | Verify landlords and properties | Covered |
 | 6 | Support Agent | Handle customer issues | Covered |
-| 7 | Finance Officer | Manage transactions and refunds | Next |
-| 8 | Operations Manager | Coordinate daily operations | Planned |
-| 9 | District Administrator | Manage district operations | Planned |
+| 7 | Finance Officer | Manage transactions and refunds | Covered |
+| 8 | Operations Manager | Coordinate daily operations | Covered |
+| 9 | District Administrator | Manage district operations | Next |
 | 10 | Province Administrator | Manage provincial operations | Planned |
 | 11 | National Administrator | Manage national operations | Planned |
 
-Current target is **Finance Officer**. Do not start later dashboards without a new request.
+Current target is **District Administrator**. Do not start later dashboards without a new request.
+
+## System health reporting rule
+
+- For new server/API failures, use `reportSystemIssue` / `reportSystemIssueAsync` from `src/lib/system-health-server.ts` (never block the user response on reporting).
+- For new client boundaries, use `reportClientIssue` from `src/lib/system-health-client.ts` or the existing `SystemHealthMonitor`/error boundaries.
+- Never log secrets, OTPs, tokens, passwords, raw cookies, or full sensitive payloads; use `sanitizeSystemHealthContext`.
+- When fixing an issue, include root cause, fix, and a regression check in the PR/commit notes.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

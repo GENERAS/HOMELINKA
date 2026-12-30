@@ -96,6 +96,9 @@ export const staffRoleEnum = pgEnum("staff_role", [
   "marketing",
   "content",
   "security",
+  "district_admin",
+  "province_admin",
+  "national_admin",
   "admin",
   "superadmin",
 ]);

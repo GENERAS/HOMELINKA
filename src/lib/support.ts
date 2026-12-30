@@ -728,7 +728,7 @@ export async function loadSupportStaff() {
     .where(
       and(
         eq(staff.isActive, true),
-        inArray(staff.role, ["support", "operations", "admin", "superadmin"]),
+        inArray(staff.role, ["support", "operations", "district_admin", "province_admin", "national_admin", "admin", "superadmin"]),
       ),
     )
     .orderBy(asc(staff.name))

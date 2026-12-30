@@ -2,8 +2,10 @@ import { eq, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { userRoles, users } from "@/db/schema";
+import { canAccessFinance } from "@/lib/finance";
 import { getLandlordContext } from "@/lib/landlord-auth";
 import { canAccessModerator } from "@/lib/moderator";
+import { canAccessOperations } from "@/lib/operations";
 import { getSeekerSession } from "@/lib/seeker-session";
 import {
   getStaffSession,
@@ -19,6 +21,8 @@ export type EntryWorkspaceKey =
   | "moderator"
   | "verification"
   | "support"
+  | "finance"
+  | "operations"
   | "admin";
 
 export type EntryWorkspace = {
@@ -81,11 +85,28 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
       section: "staff",
     });
   }
+  if (canAccessFinance(session)) {
+    workspaces.push({
+      key: "finance",
+      label: "Finance",
+      description: "Reconcile payments and review refunds.",
+      href: "/finance",
+      section: "staff",
+    });
+  }
+  if (canAccessOperations(session)) {
+    workspaces.push({
+      key: "operations",
+      label: "Operations",
+      description: "Coordinate daily queues, escalations, and incidents.",
+      href: "/operations",
+      section: "staff",
+    });
+  }
   if (
     sessionCan(session, "analytics.view") ||
     sessionCan(session, "settings.view") ||
     sessionCan(session, "staff.view") ||
-    sessionCan(session, "payments.view") ||
     sessionCan(session, "locations.manage")
   ) {
     workspaces.push({

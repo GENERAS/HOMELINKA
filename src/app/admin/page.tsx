@@ -121,7 +121,6 @@ async function loadData(session: StaffSession): Promise<AdminData> {
     [systemErrorCount],
     [adminControlErrorCount],
     [userFrictionCount],
-    [affectedUsers24h],
   ] = await Promise.all([
     canUsers
       ? db.select({ n: sql<number>`count(*)::int` }).from(users)
@@ -870,7 +869,9 @@ async function loadData(session: StaffSession): Promise<AdminData> {
       activeIssues: systemErrorCount?.n ?? 0,
       adminControlErrors: adminControlErrorCount?.n ?? 0,
       userFriction: userFrictionCount?.n ?? 0,
-      affectedUsers24h: affectedUsers24h?.n ?? 0,
+      affectedUsers24h: systemErrorRows
+        .filter((row) => row.lastSeenAt >= new Date(Date.now() - 24 * 60 * 60 * 1000))
+        .reduce((sum, row) => sum + (row.affectedUsersCount ?? 0), 0),
     },
     notifications: notificationRows.map((row) => ({
       ...row,

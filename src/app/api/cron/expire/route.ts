@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+﻿import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
@@ -30,7 +30,7 @@ function authorized(req: Request): boolean {
   return provided === secret;
 }
 
-async function run() {
+export async function runExpire() {
   const now = new Date();
   const rentedCutoff = new Date(
     now.getTime() - RENTED_VISIBLE_HOURS * 60 * 60 * 1000,
@@ -308,12 +308,13 @@ export async function GET(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return run();
+  return runExpire();
 }
 
 export async function POST(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return run();
+  return runExpire();
 }
+

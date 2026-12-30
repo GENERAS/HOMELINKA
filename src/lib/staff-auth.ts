@@ -23,6 +23,9 @@ export type StaffRole =
   | "marketing"
   | "content"
   | "security"
+  | "district_admin"
+  | "province_admin"
+  | "national_admin"
   | "admin"
   | "superadmin";
 
@@ -210,6 +213,36 @@ export const ROLE_PERMISSIONS: Record<StaffRole, Permission[]> = {
       permission !== "settings.configure" &&
       permission !== "refunds.approve",
   ),
+  district_admin: [
+    "properties.view",
+    "verification.view",
+    "support.view",
+    "staff.view",
+    "analytics.view",
+    "audit.view",
+  ],
+  province_admin: [
+    "properties.view",
+    "verification.view",
+    "support.view",
+    "support.assign",
+    "staff.view",
+    "staff.assign",
+    "analytics.view",
+    "audit.view",
+  ],
+  national_admin: [
+    "properties.view",
+    "verification.view",
+    "support.view",
+    "support.assign",
+    "staff.view",
+    "staff.assign",
+    "analytics.view",
+    "analytics.export",
+    "audit.view",
+    "settings.view",
+  ],
   superadmin: ALL_PERMISSIONS,
 };
 
@@ -222,6 +255,9 @@ export const STAFF_ROLES: { value: StaffRole; label: string; department: string 
   { value: "marketing", label: "Marketing and growth", department: "Marketing and growth" },
   { value: "content", label: "Content and location manager", department: "Content and location management" },
   { value: "security", label: "Security and fraud investigator", department: "Security and fraud investigation" },
+  { value: "district_admin", label: "District administrator", department: "District administration" },
+  { value: "province_admin", label: "Province administrator", department: "Provincial administration" },
+  { value: "national_admin", label: "National administrator", department: "National administration" },
   { value: "admin", label: "Administrator", department: "Administration" },
   { value: "superadmin", label: "Super administrator", department: "Administration" },
 ];
@@ -235,6 +271,9 @@ export const STAFF_DEPARTMENTS = [
   "Marketing and growth",
   "Content and location management",
   "Security and fraud investigation",
+  "District administration",
+  "Provincial administration",
+  "National administration",
   "Administration",
 ];
 

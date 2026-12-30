@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lt, or } from "drizzle-orm";
+﻿import { and, desc, eq, gte, isNull, lt, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
@@ -17,7 +17,7 @@ function authorized(req: Request): boolean {
   return provided === secret;
 }
 
-async function run() {
+export async function runRenterAlerts() {
   const now = new Date();
   const cutoff = new Date(now.getTime() - 20 * 60 * 60 * 1000);
 
@@ -69,7 +69,7 @@ async function run() {
           phoneNumber: search.seekerPhone,
           type: "saved_search_match",
           title: `New match for ${search.name}`,
-          body: `${listing.title} · ${listing.rentRwf.toLocaleString("en-RW")} RWF`,
+          body: `${listing.title} Â· ${listing.rentRwf.toLocaleString("en-RW")} RWF`,
           listingId: listing.id,
           href: `/listings/${listing.id}`,
         })),
@@ -90,12 +90,13 @@ export async function GET(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return run();
+  return runRenterAlerts();
 }
 
 export async function POST(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return run();
+  return runRenterAlerts();
 }
+
