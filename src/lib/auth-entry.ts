@@ -2,6 +2,7 @@ import { eq, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { userRoles, users } from "@/db/schema";
+import { canAccessDistrictAdmin } from "@/lib/district-admin";
 import { canAccessFinance } from "@/lib/finance";
 import { getLandlordContext } from "@/lib/landlord-auth";
 import { canAccessModerator } from "@/lib/moderator";
@@ -23,6 +24,7 @@ export type EntryWorkspaceKey =
   | "support"
   | "finance"
   | "operations"
+  | "district"
   | "admin";
 
 export type EntryWorkspace = {
@@ -100,6 +102,15 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
       label: "Operations",
       description: "Coordinate daily queues, escalations, and incidents.",
       href: "/operations",
+      section: "staff",
+    });
+  }
+  if (canAccessDistrictAdmin(session)) {
+    workspaces.push({
+      key: "district",
+      label: "District admin",
+      description: "Oversee district properties, complaints, and escalations.",
+      href: "/district",
       section: "staff",
     });
   }

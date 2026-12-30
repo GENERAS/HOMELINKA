@@ -22,11 +22,11 @@ Build dashboards in this order (see `docs/ROADMAP - Dashboards.md`):
 | 6 | Support Agent | Handle customer issues | Covered |
 | 7 | Finance Officer | Manage transactions and refunds | Covered |
 | 8 | Operations Manager | Coordinate daily operations | Covered |
-| 9 | District Administrator | Manage district operations | Next |
-| 10 | Province Administrator | Manage provincial operations | Planned |
+| 9 | District Administrator | Manage district operations | Covered |
+| 10 | Province Administrator | Manage provincial operations | Next |
 | 11 | National Administrator | Manage national operations | Planned |
 
-Current target is **District Administrator**. Do not start later dashboards without a new request.
+Current target is **Province Administrator**. Do not start later dashboards without a new request.
 
 ## System health reporting rule
 

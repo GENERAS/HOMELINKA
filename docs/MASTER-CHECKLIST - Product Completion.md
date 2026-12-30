@@ -557,16 +557,16 @@
 
 ### District Administrator
 
-- [ ] District overview.
-- [ ] Assigned properties.
-- [ ] Landlord activity.
-- [ ] Local complaints.
-- [ ] Local verification status.
-- [ ] District staff activity where authorized.
-- [ ] District reports.
-- [ ] Geographic content issues.
-- [ ] Escalations.
-- [ ] Notifications.
+- [x] District overview.
+- [x] Assigned properties.
+- [x] Landlord activity.
+- [x] Local complaints.
+- [x] Local verification status.
+- [x] District staff activity where authorized.
+- [x] District reports.
+- [x] Geographic content issues.
+- [x] Escalations.
+- [x] Notifications.
 
 ### Province Administrator
 

@@ -494,11 +494,15 @@ export async function getStaffSession(): Promise<StaffSession | null> {
     .from(staffGeographicScopes)
     .where(eq(staffGeographicScopes.staffId, member.id));
 
+  const roleDefaultLevel: Partial<Record<StaffRole, AdminLevel>> = {
+    superadmin: "superadmin",
+    national_admin: "national",
+    province_admin: "province",
+    district_admin: "district",
+  };
   const adminLevel = isAdminLevel(member.adminLevel)
     ? member.adminLevel
-    : member.role === "superadmin"
-      ? "superadmin"
-      : "national";
+    : roleDefaultLevel[member.role] ?? (member.role === "superadmin" ? "superadmin" : "national");
 
   const customRole = member.customRoleId
     ? await db.query.customRoles.findFirst({
