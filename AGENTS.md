@@ -23,10 +23,10 @@ Build dashboards in this order (see `docs/ROADMAP - Dashboards.md`):
 | 7 | Finance Officer | Manage transactions and refunds | Covered |
 | 8 | Operations Manager | Coordinate daily operations | Covered |
 | 9 | District Administrator | Manage district operations | Covered |
-| 10 | Province Administrator | Manage provincial operations | Next |
-| 11 | National Administrator | Manage national operations | Planned |
+| 10 | Province Administrator | Manage provincial operations | Covered |
+| 11 | National Administrator | Manage national operations | Next |
 
-Current target is **Province Administrator**. Do not start later dashboards without a new request.
+Current target is **National Administrator**. Do not start later dashboards without a new request.
 
 ## System health reporting rule
 

@@ -7,6 +7,7 @@ import { canAccessFinance } from "@/lib/finance";
 import { getLandlordContext } from "@/lib/landlord-auth";
 import { canAccessModerator } from "@/lib/moderator";
 import { canAccessOperations } from "@/lib/operations";
+import { canAccessProvinceAdmin } from "@/lib/province-admin";
 import { getSeekerSession } from "@/lib/seeker-session";
 import {
   getStaffSession,
@@ -25,6 +26,7 @@ export type EntryWorkspaceKey =
   | "finance"
   | "operations"
   | "district"
+  | "province"
   | "admin";
 
 export type EntryWorkspace = {
@@ -111,6 +113,15 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
       label: "District admin",
       description: "Oversee district properties, complaints, and escalations.",
       href: "/district",
+      section: "staff",
+    });
+  }
+  if (canAccessProvinceAdmin(session)) {
+    workspaces.push({
+      key: "province",
+      label: "Province admin",
+      description: "Compare districts and coordinate provincial operations.",
+      href: "/province",
       section: "staff",
     });
   }

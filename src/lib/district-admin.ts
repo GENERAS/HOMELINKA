@@ -104,10 +104,7 @@ function auditScopeCondition(session: StaffSession): SQL | undefined {
   );
 }
 
-async function locationScopeCodes(session: StaffSession): Promise<string[] | null> {
-  if (hasNationalScope(session)) return null;
-  const provinceCodes = session.scopes.filter((s) => s.level === "province").map((s) => s.provinceCode);
-  const districtCodes = session.scopes.filter((s) => s.level === "district" && s.districtCode != null).map((s) => s.districtCode as number);
+export async function locationCodesForScope(provinceCodes: number[], districtCodes: number[]): Promise<string[]> {
   const codes = new Set<string>();
   for (const code of provinceCodes) codes.add(String(code));
 
@@ -145,6 +142,13 @@ async function locationScopeCodes(session: StaffSession): Promise<string[] | nul
   for (const row of villageRows) codes.add(String(row.code));
 
   return [...codes];
+}
+
+async function locationScopeCodes(session: StaffSession): Promise<string[] | null> {
+  if (hasNationalScope(session)) return null;
+  const provinceCodes = session.scopes.filter((s) => s.level === "province").map((s) => s.provinceCode);
+  const districtCodes = session.scopes.filter((s) => s.level === "district" && s.districtCode != null).map((s) => s.districtCode as number);
+  return locationCodesForScope(provinceCodes, districtCodes);
 }
 
 function locationScopeCondition(codes: string[] | null): SQL | undefined {

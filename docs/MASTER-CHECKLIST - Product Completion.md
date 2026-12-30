@@ -570,15 +570,15 @@
 
 ### Province Administrator
 
-- [ ] Province overview.
-- [ ] District comparisons.
-- [ ] Regional property activity.
-- [ ] Regional landlord activity.
-- [ ] Regional complaints.
-- [ ] District administrator oversight.
-- [ ] Provincial reports.
-- [ ] Escalations.
-- [ ] Notifications.
+- [x] Province overview.
+- [x] District comparisons.
+- [x] Regional property activity.
+- [x] Regional landlord activity.
+- [x] Regional complaints.
+- [x] District administrator oversight.
+- [x] Provincial reports.
+- [x] Escalations.
+- [x] Notifications.
 
 ## 29. National Administrator dashboard
 
