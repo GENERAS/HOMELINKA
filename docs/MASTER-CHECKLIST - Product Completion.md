@@ -582,15 +582,15 @@
 
 ## 29. National Administrator dashboard
 
-- [ ] Nationwide overview.
-- [ ] Province performance.
-- [ ] District performance.
-- [ ] Nationwide marketplace activity.
-- [ ] National operational reports.
-- [ ] National escalations.
-- [ ] Staff and regional oversight within assigned authority.
-- [ ] Policy implementation monitoring.
-- [ ] Notifications.
+- [x] Nationwide overview.
+- [x] Province performance.
+- [x] District performance.
+- [x] Nationwide marketplace activity.
+- [x] National operational reports.
+- [x] National escalations.
+- [x] Staff and regional oversight within assigned authority.
+- [x] Policy implementation monitoring.
+- [x] Notifications.
 
 ## 30. Marketing/Growth dashboard
 

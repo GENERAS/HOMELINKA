@@ -14,7 +14,7 @@ Authoritative build order for the platform's role-based dashboards.
 | 8 | Operations Manager | Coordinate daily operations | Covered |
 | 9 | District Administrator | Manage district operations | Covered |
 | 10 | Province Administrator | Manage provincial operations | Covered |
-| 11 | National Administrator | Manage national operations | Next |
+| 11 | National Administrator | Manage national operations | Covered |
 
 ## Build notes
 
@@ -27,6 +27,6 @@ Authoritative build order for the platform's role-based dashboards.
 - **Operations Manager** (`/operations`) is complete; do not reopen it without a new request. It covers operations overview, attention required, staff workload, queue monitoring, escalations, department performance, marketplace health, service-level monitoring, regional performance, operational reports, staff coordination, incident management, audit history, playbook and staff profile/access.
 - **District Administrator** (`/district`) is complete; do not reopen it without a new request. It covers district overview, assigned properties, landlord activity, local complaints, verification status, authorized staff activity, district reports, geographic content issues, escalations, notifications, playbook and staff profile/access.
 - **Province Administrator** (`/province`) is complete; do not reopen it without a new request. It covers province overview, district comparisons, regional property and landlord activity, regional complaints, verification status, district administrator oversight, provincial reports, location issues, escalations, notifications, playbook and staff profile/access.
-- **National Administrator** is the current target.
+- **National Administrator** (`/national`) is complete; do not reopen it without a new request. It covers nationwide overview, province and district performance, marketplace activity, operational reports, escalations, staff and regional oversight, policy implementation monitoring, location issues, notifications, playbook and staff profile/access.
 - Build one dashboard at a time in this order. Backend permissions must be enforced server-side regardless of nav visibility.
 - Staff roles (Moderator, Verification Officer, Support Agent, Finance Officer, Operations Manager, District/Province/National Administrator) are planned under the staff/admin auth system.
