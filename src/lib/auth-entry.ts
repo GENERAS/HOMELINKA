@@ -5,6 +5,7 @@ import { userRoles, users } from "@/db/schema";
 import { canAccessDistrictAdmin } from "@/lib/district-admin";
 import { canAccessFinance } from "@/lib/finance";
 import { getLandlordContext } from "@/lib/landlord-auth";
+import { canAccessMarketing } from "@/lib/marketing";
 import { canAccessModerator } from "@/lib/moderator";
 import { canAccessNationalAdmin } from "@/lib/national-admin";
 import { canAccessOperations } from "@/lib/operations";
@@ -29,6 +30,7 @@ export type EntryWorkspaceKey =
   | "district"
   | "province"
   | "national"
+  | "marketing"
   | "admin";
 
 export type EntryWorkspace = {
@@ -133,6 +135,15 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
       label: "National admin",
       description: "Monitor nationwide activity, policy, and regional oversight.",
       href: "/national",
+      section: "staff",
+    });
+  }
+  if (canAccessMarketing(session)) {
+    workspaces.push({
+      key: "marketing",
+      label: "Marketing & growth",
+      description: "Review campaigns, acquisition, conversion, and consent.",
+      href: "/marketing",
       section: "staff",
     });
   }

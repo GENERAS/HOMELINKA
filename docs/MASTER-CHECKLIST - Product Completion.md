@@ -594,19 +594,19 @@
 
 ## 30. Marketing/Growth dashboard
 
-- [ ] Growth overview.
-- [ ] Campaign management.
-- [ ] Campaign performance.
-- [ ] Landlord acquisition.
-- [ ] Renter acquisition.
-- [ ] Referral programs.
-- [ ] Promotional content.
-- [ ] Conversion analytics.
-- [ ] Landing-page performance.
-- [ ] Marketing experiments.
-- [ ] Audience segmentation.
-- [ ] Campaign reporting.
-- [ ] Consent and communication compliance.
+- [x] Growth overview.
+- [x] Campaign management.
+- [x] Campaign performance.
+- [x] Landlord acquisition.
+- [x] Renter acquisition.
+- [x] Referral programs.
+- [x] Promotional content.
+- [x] Conversion analytics.
+- [x] Landing-page performance.
+- [x] Marketing experiments.
+- [x] Audience segmentation.
+- [x] Campaign reporting.
+- [x] Consent and communication compliance.
 
 ## 31. Content/Location Manager dashboard
 
