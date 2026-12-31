@@ -43,6 +43,14 @@ export default function NationalGuidelinesPage() {
           </Card>
         ))}
         <Card>
+          <h2 className="text-sm font-black text-[#26332F]">What you can and cannot do</h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-6 text-[#5C6964]">
+            <li>Allowed: nationwide overview, province and district performance, marketplace activity, reports, escalations, regional staff oversight, policy monitoring, and exportable analytics; view platform settings.</li>
+            <li>Not allowed: edit platform settings, pricing, or feature flags, approve or suspend listings or users, manage payments or refunds, invite staff, or approve geographic name corrections.</li>
+            <li>Only the SuperAdmin can change your role, account status, or administrator permissions in the admin staff directory.</li>
+          </ul>
+        </Card>
+        <Card>
           <h2 className="text-sm font-black text-[#26332F]">Related workspaces</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/national/provinces" className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73]">Province performance</Link>

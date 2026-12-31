@@ -3492,8 +3492,16 @@ function StaffModule({
       .toLowerCase()
       .includes(query),
   );
+  const [inviteRole, setInviteRole] = useState("moderator");
   const [adminLevel, setAdminLevel] = useState("national");
   const [provinceCode, setProvinceCode] = useState("");
+  const roleDefaultLevel: Record<string, string> = {
+    district_admin: "district",
+    province_admin: "province",
+    national_admin: "national",
+    admin: "superadmin",
+    superadmin: "superadmin",
+  };
   const districts = data.locations.districts.filter(
     (district) => String(district.provinceCode) === provinceCode,
   );
@@ -3599,13 +3607,23 @@ function StaffModule({
               setInviteCopied(false);
             }
             (event.target as HTMLFormElement).reset();
+            setInviteRole("moderator");
             setAdminLevel("national");
             setProvinceCode("");
           }}
         >
           <input name="name" required placeholder="Full name" className={fieldClass} />
           <input name="identifier" required placeholder="Email or phone" className={fieldClass} />
-          <select name="role" className={fieldClass}>
+          <select
+            name="role"
+            value={inviteRole}
+            onChange={(event) => {
+              const next = event.target.value;
+              setInviteRole(next);
+              setAdminLevel(roleDefaultLevel[next] ?? "national");
+            }}
+            className={fieldClass}
+          >
             {data.staffRoles.map((role) => (
               <option key={role.value} value={role.value}>
                 {role.label}
@@ -3707,8 +3725,19 @@ function StaffModule({
                     {row.department ? ` / ${row.department}` : ""}
                   </p>
                 </td>
-                <td className={tdClass + " whitespace-nowrap capitalize"}>
-                  {row.adminLevel}
+                <td className={tdClass}>
+                  <p className="capitalize">{row.adminLevel}</p>
+                  <p className="truncate text-xs text-[#9AA5A0]">
+                    {row.scopes.length === 0
+                      ? "No geographic scope"
+                      : row.scopes
+                          .map((s) =>
+                            s.level === "district"
+                              ? `${s.districtName ?? "District"} (${s.provinceName ?? s.provinceCode})`
+                              : `${s.provinceName ?? "Province"}`,
+                          )
+                          .join(", ")}
+                  </p>
                 </td>
                 <td className={tdClass}>
                   <div className="flex flex-col items-start gap-1">
@@ -3763,6 +3792,14 @@ function StaffModule({
   );
 }
 
+function staffWorkspacePath(row: StaffRow) {
+  if (row.role === "district_admin" || row.adminLevel === "district") return "/district";
+  if (row.role === "province_admin" || row.adminLevel === "province") return "/province";
+  if (row.role === "national_admin") return "/national";
+  if (row.role === "admin" || row.role === "superadmin") return "/admin";
+  return "/admin";
+}
+
 function StaffManage({
   row,
   data,
@@ -3782,25 +3819,30 @@ function StaffManage({
   setGeneratedPassword: (value: string | null) => void;
   setInviteCopied: (value: boolean) => void;
 }) {
+  const [scopeLevel, setScopeLevel] = useState(row.adminLevel === "district" ? "district" : row.adminLevel === "province" ? "province" : "national");
+  const [scopeProvince, setScopeProvince] = useState(String(row.scopes[0]?.provinceCode ?? ""));
+  const [scopeDistrict, setScopeDistrict] = useState(String(row.scopes[0]?.districtCode ?? ""));
+  const scopeDistricts = data.locations.districts.filter((d) => String(d.provinceCode) === scopeProvince);
+  const workspace = staffWorkspacePath(row);
+  const scopeLabel = row.scopes.length === 0
+    ? "No geographic scope"
+    : row.scopes.map((s) => (s.level === "district" ? `${s.districtName ?? "District"} (${s.provinceName ?? s.provinceCode})` : `${s.provinceName ?? "Province"}`)).join(", ");
+
   return (
     <section className="rounded-xl border border-[#E5EAE7] bg-white shadow-[0_1px_2px_rgba(38,51,47,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-[#F1F4F2] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">
-            Staff access
-          </p>
-          <h3 className="truncate text-sm font-black text-[#26332F]">
-            {row.name}
-          </h3>
-          <p className="truncate text-xs text-[#78847F]">
-            {row.identifier} / {row.role} / {row.adminLevel}
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9AA5A0]">Staff access</p>
+          <h3 className="truncate text-sm font-black text-[#26332F]">{row.name}</h3>
+          <p className="truncate text-xs text-[#78847F]">{row.identifier} / {row.role} / {row.adminLevel}</p>
+          <p className="mt-1 text-xs text-[#087E73]">Scope: {scopeLabel}</p>
         </div>
-        <button type="button" onClick={onClose} className={secondaryButton}>
-          Close
-        </button>
+        <div className="flex items-center gap-2">
+          <a href={workspace} target="_blank" rel="noreferrer" className={secondaryButton}>Open workspace</a>
+          <button type="button" onClick={onClose} className={secondaryButton}>Close</button>
+        </div>
       </div>
-      <div className="grid gap-4 p-4 md:grid-cols-2">
+      <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
         <form
           className="space-y-2"
           onSubmit={async (event) => {
@@ -3814,118 +3856,72 @@ function StaffManage({
             });
           }}
         >
-          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
-            Role & permissions
-          </p>
-          <select
-            name="role"
-            defaultValue={row.role}
-            className={fieldClass + " w-full"}
-          >
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">Role & access state</p>
+          <select name="role" defaultValue={row.role} className={fieldClass + " w-full"}>
             {data.staffRoles.map((role) => (
-              <option key={role.value} value={role.value}>
-                {role.label}
-              </option>
+              <option key={role.value} value={role.value}>{role.label}</option>
             ))}
           </select>
-          <select
-            name="customRoleId"
-            defaultValue={row.customRoleId ?? ""}
-            className={fieldClass + " w-full"}
-          >
+          <select name="customRoleId" defaultValue={row.customRoleId ?? ""} className={fieldClass + " w-full"}>
             <option value="">Base role permissions</option>
-            {data.roles
-              .filter(
-                (role) => role.isActive || role.id === row.customRoleId,
-              )
-              .map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
+            {data.roles.filter((role) => role.isActive || role.id === row.customRoleId).map((role) => (
+              <option key={role.id} value={role.id}>{role.name}</option>
+            ))}
           </select>
           <label className="flex items-center gap-2 text-xs font-semibold text-[#5C6964]">
-            <input type="checkbox" name="isActive" defaultChecked={row.isActive} />{" "}
-            Active account
+            <input type="checkbox" name="isActive" defaultChecked={row.isActive} /> Active account
           </label>
-          <button
-            type="submit"
-            disabled={busy !== null}
-            className={primaryButton + " w-full"}
-          >
-            Save access
-          </button>
-        </form>
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">
-            Account actions
-          </p>
           <div className="grid grid-cols-2 gap-1.5">
+            <button type="submit" disabled={busy !== null} className={primaryButton + " w-full"}>Save access</button>
             <button
               type="button"
               disabled={busy !== null}
-              onClick={async () => {
-                const result = await request(
-                  "staff_reset",
-                  { staffId: row.id },
-                  `reset-${row.id}`,
-                );
-                if (result?.password)
-                  setGeneratedPassword(String(result.password));
-              }}
-              className={secondaryButton}
+              onClick={() => void request("staff_update", { staffId: row.id, role: row.role, customRoleId: row.customRoleId ?? "", isActive: !row.isActive }, `toggle-${row.id}`)}
+              className={(row.isActive ? dangerButton : primaryButton) + " w-full"}
             >
-              Reset password
+              {row.isActive ? "Suspend now" : "Activate now"}
             </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() =>
-                void request(
-                  "staff_revoke_sessions",
-                  { staffId: row.id },
-                  `revoke-${row.id}`,
-                )
-              }
-              className={secondaryButton}
-            >
-              Revoke sessions
-            </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={async () => {
-                const result = await request(
-                  "staff_resend_invite",
-                  { staffId: row.id },
-                  `resend-${row.id}`,
-                );
-                if (result?.inviteUrl) {
-                  setGeneratedInvite({
-                    url: String(result.inviteUrl),
-                    identifier: String(result.identifier ?? row.identifier),
-                  });
-                  setInviteCopied(false);
-                }
-              }}
-              className={secondaryButton}
-            >
-              Resend invite
-            </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() =>
-                void request(
-                  "staff_cancel_invite",
-                  { staffId: row.id },
-                  `cancel-${row.id}`,
-                )
-              }
-              className={dangerButton}
-            >
-              Cancel invite
-            </button>
+          </div>
+          <p className="text-[11px] text-[#78847F]">Suspending/activating revokes existing sessions. Geographic admins need a scope before activation.</p>
+        </form>
+
+        <form
+          className="space-y-2"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            await request("staff_scopes_set", {
+              staffId: row.id,
+              level: scopeLevel,
+              provinceCode: scopeLevel === "national" ? undefined : scopeProvince,
+              districtCode: scopeLevel === "district" ? scopeDistrict : undefined,
+            }, `scope-${row.id}`);
+          }}
+        >
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">Geographic scope</p>
+          <select value={scopeLevel} onChange={(e) => setScopeLevel(e.target.value)} className={fieldClass + " w-full"}>
+            <option value="national">National (no geographic limit)</option>
+            <option value="province">Province</option>
+            <option value="district">District</option>
+          </select>
+          <select value={scopeProvince} onChange={(e) => { setScopeProvince(e.target.value); setScopeDistrict(""); }} disabled={scopeLevel === "national"} className={fieldClass + " w-full"}>
+            <option value="">Select province</option>
+            {data.locations.provinces.map((province) => <option key={province.code} value={province.code}>{province.name}</option>)}
+          </select>
+          <select value={scopeDistrict} onChange={(e) => setScopeDistrict(e.target.value)} disabled={scopeLevel !== "district"} className={fieldClass + " w-full"}>
+            <option value="">Select district</option>
+            {scopeDistricts.map((district) => <option key={district.code} value={district.code}>{district.name}</option>)}
+          </select>
+          <button type="submit" disabled={busy !== null} className={primaryButton + " w-full"}>Save scope</button>
+          <p className="text-[11px] text-[#78847F]">Scope controls what district/province data this admin can see. SuperAdmin can change this any time.</p>
+        </form>
+
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#9AA5A0]">Account actions</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button type="button" disabled={busy !== null} onClick={async () => { const result = await request("staff_reset", { staffId: row.id }, `reset-${row.id}`); if (result?.password) setGeneratedPassword(String(result.password)); }} className={secondaryButton}>Reset password</button>
+            <button type="button" disabled={busy !== null} onClick={() => void request("staff_revoke_sessions", { staffId: row.id }, `revoke-${row.id}`)} className={secondaryButton}>Revoke sessions</button>
+            <button type="button" disabled={busy !== null} onClick={async () => { const result = await request("staff_resend_invite", { staffId: row.id }, `resend-${row.id}`); if (result?.inviteUrl) { setGeneratedInvite({ url: String(result.inviteUrl), identifier: String(result.identifier ?? row.identifier) }); setInviteCopied(false); } }} className={secondaryButton}>Resend invite</button>
+            <button type="button" disabled={busy !== null} onClick={() => void request("staff_cancel_invite", { staffId: row.id }, `cancel-${row.id}`)} className={dangerButton}>Cancel invite</button>
           </div>
           <div className="mt-2 space-y-0.5 rounded-lg bg-[#F7F8F7] px-2.5 py-2 text-xs text-[#78847F]">
             <p>Department: {row.department ?? "None"}</p>
@@ -3933,6 +3929,7 @@ function StaffManage({
             <p>MFA: {row.mfaEnabled ? "Enabled" : "Not enabled"}</p>
             <p>Last login: {formatDate(row.lastLoginAt)}</p>
             <p>Joined: {formatDate(row.createdAt)}</p>
+            <p>Workspace: {workspace}</p>
           </div>
         </div>
       </div>

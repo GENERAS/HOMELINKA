@@ -43,6 +43,14 @@ export default function ProvinceGuidelinesPage() {
           </Card>
         ))}
         <Card>
+          <h2 className="text-sm font-black text-[#26332F]">What you can and cannot do</h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-6 text-[#5C6964]">
+            <li>Allowed: view province-wide properties, landlords, complaints, verification, district comparisons, district administrators, reports, location issues, and escalations; assign authorized support or staff work where permitted.</li>
+            <li>Not allowed: approve or suspend listings or users, change platform settings or pricing, manage payments or refunds, invite staff, or approve geographic name corrections.</li>
+            <li>Your SuperAdmin controls your role, geographic scope, and account status in the admin staff directory at any time.</li>
+          </ul>
+        </Card>
+        <Card>
           <h2 className="text-sm font-black text-[#26332F]">Related workspaces</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/province/districts" className="inline-flex min-h-9 items-center rounded-lg border border-[#D9E2DD] bg-white px-3 text-xs font-bold text-[#5C6964] hover:border-[#087E73]">District comparisons</Link>

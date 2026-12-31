@@ -148,6 +148,14 @@ export type RefundRow = {
   createdAt: string;
 };
 
+export type StaffScopeRow = {
+  level: string;
+  provinceCode: number | null;
+  provinceName: string | null;
+  districtCode: number | null;
+  districtName: string | null;
+};
+
 export type StaffRow = {
   id: string;
   name: string;
@@ -161,6 +169,7 @@ export type StaffRow = {
   lastLoginAt: string | null;
   customRoleId: string | null;
   customRoleName: string | null;
+  scopes: StaffScopeRow[];
   createdAt: string;
 };
 

@@ -56,7 +56,9 @@ import {
   normalizeIdentifier,
   sessionCan,
   verifyPasswordHash,
+  type AdminLevel,
   type Permission,
+  type StaffRole,
 } from "@/lib/staff-auth";
 import {
   decryptMfaSecret,
@@ -560,6 +562,18 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "forbidden" }, { status: 403 });
       }
 
+      const roleLevelMap: Partial<Record<StaffRole, AdminLevel>> = {
+        district_admin: "district",
+        province_admin: "province",
+        national_admin: "national",
+        admin: "superadmin",
+        superadmin: "superadmin",
+      };
+      const requiredLevel = roleLevelMap[role];
+      if (requiredLevel && adminLevel !== requiredLevel) {
+        return NextResponse.json({ error: "role_admin_level_mismatch" }, { status: 400 });
+      }
+
       if (adminLevel === "province" || adminLevel === "district") {
         if (!Number.isInteger(provinceCode) || provinceCode == null) {
           return NextResponse.json(
@@ -755,10 +769,28 @@ export async function POST(req: Request) {
           customRoleId = null;
         }
       }
+      const roleLevelMap: Partial<Record<StaffRole, "district" | "province" | "national" | "superadmin">> = {
+        district_admin: "district",
+        province_admin: "province",
+        national_admin: "national",
+        superadmin: "superadmin",
+        admin: "superadmin",
+      };
+      const nextAdminLevel = roleLevelMap[role] ?? target.adminLevel;
+      if (isActive && (role === "district_admin" || role === "province_admin")) {
+        const scope = await db.query.staffGeographicScopes.findFirst({
+          where: eq(staffGeographicScopes.staffId, staffId),
+          columns: { id: true },
+        });
+        if (!scope) {
+          return NextResponse.json({ error: "geographic_scope_required_before_activation" }, { status: 400 });
+        }
+      }
       const [updated] = await db
         .update(staff)
         .set({
           role,
+          adminLevel: nextAdminLevel,
           customRoleId,
           isActive,
           invitationStatus: isActive ? "active" : "suspended",
@@ -886,11 +918,26 @@ export async function POST(req: Request) {
       ) {
         return forbidden();
       }
+      if (target.role === "admin" || target.role === "superadmin") {
+        return NextResponse.json({ error: "superadmin_scope_managed_separately" }, { status: 400 });
+      }
       const level = String(body.level ?? "province");
       const provinceCode = body.provinceCode ? Number(body.provinceCode) : null;
       const districtCode = body.districtCode ? Number(body.districtCode) : null;
-      if (level !== "province" && level !== "district") {
+      if (level !== "province" && level !== "district" && level !== "national") {
         return NextResponse.json({ error: "invalid_level" }, { status: 400 });
+      }
+      if (level === "national") {
+        if (target.role === "district_admin" || target.role === "province_admin") {
+          return NextResponse.json({ error: "geographic_role_requires_scope" }, { status: 400 });
+        }
+        await db.delete(staffGeographicScopes).where(eq(staffGeographicScopes.staffId, staffId));
+        await db
+          .update(staff)
+          .set({ adminLevel: "national", sessionVersion: sql`${staff.sessionVersion} + 1`, updatedAt: new Date() })
+          .where(eq(staff.id, staffId));
+        await writeAudit({ actor, action: "staff.scope_set", entityType: "staff", entityId: staffId, metadata: { level: "national" } });
+        return NextResponse.json({ ok: true });
       }
       if (!Number.isInteger(provinceCode) || provinceCode == null) {
         return NextResponse.json({ error: "province_required" }, { status: 400 });

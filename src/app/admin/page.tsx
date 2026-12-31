@@ -35,6 +35,7 @@ import {
   searchEvents,
   sectors,
   staff,
+  staffGeographicScopes,
   supportTickets,
   systemIncidents,
   unlocks,
@@ -465,6 +466,28 @@ async function loadData(session: StaffSession): Promise<AdminData> {
         .orderBy(asc(staff.name))
     : [];
 
+  const staffScopeRows = canStaff && staffRows.length > 0
+    ? await db
+        .select({
+          staffId: staffGeographicScopes.staffId,
+          level: staffGeographicScopes.level,
+          provinceCode: staffGeographicScopes.provinceCode,
+          provinceName: provinces.name,
+          districtCode: staffGeographicScopes.districtCode,
+          districtName: districts.name,
+        })
+        .from(staffGeographicScopes)
+        .innerJoin(provinces, eq(staffGeographicScopes.provinceCode, provinces.code))
+        .leftJoin(districts, eq(staffGeographicScopes.districtCode, districts.code))
+        .where(inArray(staffGeographicScopes.staffId, staffRows.map((row) => row.id)))
+    : [];
+  const scopeByStaff = new Map<string, typeof staffScopeRows>();
+  for (const row of staffScopeRows) {
+    const list = scopeByStaff.get(row.staffId) ?? [];
+    list.push(row);
+    scopeByStaff.set(row.staffId, list);
+  }
+
   const roleRows = canRoles
     ? await db
         .select({
@@ -820,6 +843,13 @@ async function loadData(session: StaffSession): Promise<AdminData> {
     })),
     staff: staffRows.map((row) => ({
       ...row,
+      scopes: (scopeByStaff.get(row.id) ?? []).map((scope) => ({
+        level: scope.level,
+        provinceCode: scope.provinceCode,
+        provinceName: scope.provinceName,
+        districtCode: scope.districtCode,
+        districtName: scope.districtName,
+      })),
       lastLoginAt: iso(row.lastLoginAt),
       createdAt: iso(row.createdAt)!,
     })),
