@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { optimizedCloudinaryUrl } from "@/lib/property-details";
+
 export type GalleryImage = {
   id: string;
   secureUrl: string;
@@ -31,7 +33,7 @@ export function ListingGallery({
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-muted ">
         <Image
           key={current.id}
-          src={current.secureUrl}
+          src={optimizedCloudinaryUrl(current.secureUrl, { width: 1200 })}
           alt={title}
           fill
           sizes="(max-width: 1023px) 100vw, 760px"
@@ -61,7 +63,7 @@ export function ListingGallery({
               }
             >
               <Image
-                src={image.secureUrl}
+                src={optimizedCloudinaryUrl(image.secureUrl, { width: 240 })}
                 alt={`${title} photo ${index + 1}`}
                 fill
                 sizes="112px"

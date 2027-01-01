@@ -26,6 +26,7 @@ export const listingStatusEnum = pgEnum("listing_status", [
   "confirmation_required",
   "rented",
   "expired",
+  "archived",
 ]);
 
 export const accommodationModeEnum = pgEnum("accommodation_mode", [
@@ -327,6 +328,12 @@ export const listings = pgTable("listings", {
   villageCode: integer("village_code"),
   villageName: text("village_name"),
   propertyType: text("property_type").notNull(),
+  propertySubtype: text("property_subtype"),
+  currency: text("currency").notNull().default("RWF"),
+  paymentFrequency: text("payment_frequency").notNull().default("monthly"),
+  rooms: integer("rooms"),
+  advertiserRelationship: text("advertiser_relationship"),
+  authorizationEvidenceRef: text("authorization_evidence_ref"),
   rentRwf: integer("rent_rwf").notNull(),
   depositMonths: integer("deposit_months").notNull().default(1),
   waterType: text("water_type"),
@@ -393,6 +400,7 @@ export const listings = pgTable("listings", {
   }),
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   rentedAt: timestamp("rented_at", { withTimezone: true }),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
   accommodationMode: accommodationModeEnum("accommodation_mode")
     .notNull()
     .default("long_term"),

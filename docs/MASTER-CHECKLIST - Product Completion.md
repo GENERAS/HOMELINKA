@@ -653,7 +653,7 @@
 - [x] Property title.
 - [x] Property description.
 - [x] Property category.
-- [ ] Property subtype.
+- [x] Property subtype.
 - [x] Province.
 - [x] District.
 - [x] Sector.
@@ -663,19 +663,19 @@
 - [x] Popular area.
 - [x] Coordinates where available and appropriate.
 - [x] Rent.
-- [ ] Currency.
-- [ ] Payment frequency.
+- [x] Currency.
+- [x] Payment frequency.
 - [x] Deposit.
 - [x] Additional charges.
 - [x] Number of bedrooms.
 - [x] Bathrooms.
-- [ ] Rooms.
+- [x] Rooms.
 - [x] Furnishing.
 - [x] Amenities.
 - [x] Photos.
 - [x] Availability.
-- [ ] Advertiser relationship.
-- [ ] Ownership or authorization evidence reference.
+- [x] Advertiser relationship.
+- [x] Ownership or authorization evidence reference.
 - [x] Verification status.
 - [x] Moderation status.
 - [x] Creation date.
@@ -694,7 +694,7 @@
 - [x] Unavailable.
 - [x] Suspended.
 - [x] Rejected.
-- [ ] Archived.
+- [x] Archived.
 - [x] Reopened where authorized.
 - [x] Complete status history.
 
@@ -703,18 +703,18 @@
 - [x] Create property.
 - [x] Edit property.
 - [x] Upload photos.
-- [ ] Reorder photos.
+- [x] Reorder photos.
 - [x] Remove photos.
 - [x] Update rent.
 - [x] Update availability.
 - [x] Update description.
 - [x] Assign representative.
 - [ ] Add to property group.
-- [ ] Duplicate as draft.
-- [ ] Archive property.
+- [x] Duplicate as draft.
+- [x] Archive property.
 - [x] View public preview.
 - [x] View property history.
-- [ ] Bulk management with confirmation.
+- [x] Bulk management with confirmation.
 - [ ] Version comparison.
 - [ ] Availability confirmation reminders.
 - [x] Duplicate listing detection.
@@ -727,10 +727,10 @@
 - [x] Secure image upload.
 - [x] File type validation.
 - [x] File size limits.
-- [ ] Image compression.
-- [ ] Image resizing.
-- [ ] Thumbnail generation.
-- [ ] Cover image selection.
+- [x] Image compression.
+- [x] Image resizing.
+- [x] Thumbnail generation.
+- [x] Cover image selection.
 - [x] Upload progress.
 - [x] Upload retry.
 - [x] Failed upload recovery.
@@ -738,7 +738,7 @@
 - [x] Media removal.
 - [x] Unauthorized file access prevention.
 - [ ] Storage cleanup.
-- [ ] Duplicate image detection.
+- [x] Duplicate image detection.
 
 ---
 

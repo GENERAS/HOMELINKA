@@ -19,6 +19,13 @@ import { authorizeListingAction } from "@/lib/landlord-auth";
 import { resolveLocation } from "@/lib/locations-server";
 import { PROPERTY_TYPES } from "@/lib/listings";
 import {
+  dedupeMedia,
+  normalizeAdvertiserRelationship,
+  normalizeCurrency,
+  normalizePaymentFrequency,
+  normalizePropertySubtype,
+} from "@/lib/property-details";
+import {
   isLongTermMode,
   isShortStayMode,
   normalizeAccommodationMode,
@@ -67,7 +74,7 @@ function mediaItems(value: unknown): { publicId: string; secureUrl: string }[] {
       items.push({ publicId, secureUrl });
     }
   }
-  return items;
+  return dedupeMedia(items);
 }
 
 export async function PATCH(
@@ -170,6 +177,12 @@ export async function PATCH(
       villageCode: location.villageCode,
       villageName: location.villageName,
       propertyType,
+      propertySubtype: normalizePropertySubtype(input.propertySubtype),
+      currency: normalizeCurrency(input.currency),
+      paymentFrequency: normalizePaymentFrequency(input.paymentFrequency),
+      rooms: optionalInteger(input.rooms, 0, 100),
+      advertiserRelationship: normalizeAdvertiserRelationship(input.advertiserRelationship),
+      authorizationEvidenceRef: optionalText(input.authorizationEvidenceRef, 200),
       rentRwf,
       depositMonths: optionalInteger(input.depositMonths, 0, 24) ?? 1,
       advancePaymentMonths:
@@ -214,6 +227,7 @@ export async function PATCH(
       shortStayAmenities,
       shortStayEnabled: shortStay,
       status: "pending",
+      archivedAt: null,
       moderationNote: null,
       lastVerifiedAt: new Date(),
     })

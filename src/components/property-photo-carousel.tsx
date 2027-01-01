@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { optimizedCloudinaryUrl } from "@/lib/property-details";
+
 type Photo = {
   id: string;
   secureUrl: string;
@@ -44,7 +46,7 @@ export function PropertyPhotoCarousel({
         className="absolute inset-0 block focus-visible:outline-3 focus-visible:outline-brand-500 focus-visible:outline-offset-[-3px]"
       >
         <Image
-          src={cover.secureUrl}
+          src={optimizedCloudinaryUrl(cover.secureUrl, { width: 800 })}
           alt={area ? `${title} in ${area}` : title}
           fill
           priority={priority}

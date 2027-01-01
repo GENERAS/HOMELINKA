@@ -29,6 +29,13 @@ import {
 import { resolveLocation } from "@/lib/locations-server";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/listings";
 import {
+  dedupeMedia,
+  normalizeAdvertiserRelationship,
+  normalizeCurrency,
+  normalizePaymentFrequency,
+  normalizePropertySubtype,
+} from "@/lib/property-details";
+import {
   isLongTermMode,
   isShortStayMode,
   normalizeAccommodationMode,
@@ -84,7 +91,7 @@ function mediaItems(value: unknown): { publicId: string; secureUrl: string }[] {
       items.push({ publicId, secureUrl });
     }
   }
-  return items;
+  return dedupeMedia(items);
 }
 
 export async function POST(req: Request) {
@@ -238,6 +245,12 @@ export async function POST(req: Request) {
       villageCode: location.villageCode,
       villageName: location.villageName,
       propertyType,
+      propertySubtype: normalizePropertySubtype(input.propertySubtype),
+      currency: normalizeCurrency(input.currency),
+      paymentFrequency: normalizePaymentFrequency(input.paymentFrequency),
+      rooms: optionalInteger(input.rooms, 0, 100),
+      advertiserRelationship: normalizeAdvertiserRelationship(input.advertiserRelationship),
+      authorizationEvidenceRef: optionalText(input.authorizationEvidenceRef, 200),
       rentRwf,
       depositMonths: optionalInteger(input.depositMonths, 0, 24) ?? 1,
       advancePaymentMonths:

@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { getAccessibleListings } from "@/lib/landlord-auth";
 import { landlordStatusLabel } from "@/lib/landlord";
+import { optimizedCloudinaryUrl } from "@/lib/property-details";
 import { displayPrice } from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
@@ -262,7 +263,7 @@ async function Overview() {
   const covers = new Map<string, string>();
   for (const cover of coverRows) {
     if (!covers.has(cover.listingId)) {
-      covers.set(cover.listingId, cover.secureUrl);
+      covers.set(cover.listingId, optimizedCloudinaryUrl(cover.secureUrl, { width: 480 }));
     }
   }
 

@@ -46,7 +46,7 @@ export function statusTone(status: string): string {
   ) {
     return "border-red-200 bg-red-50 text-red-700";
   }
-  if (["rented", "expired", "temporarily_unavailable"].includes(value)) {
+  if (["rented", "expired", "temporarily_unavailable", "archived"].includes(value)) {
     return "border-slate-200 bg-slate-50 text-slate-600";
   }
   return "border-[#E5EAE7] bg-[#F7F8F7] text-[#5C6964]";

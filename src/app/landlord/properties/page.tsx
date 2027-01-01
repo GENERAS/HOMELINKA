@@ -26,6 +26,7 @@ import {
   listingReferencePrefix,
 } from "@/lib/landlord";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/listings";
+import { optimizedCloudinaryUrl } from "@/lib/property-details";
 import { displayPrice } from "@/lib/short-stay";
 import { getSeekerPhone } from "@/lib/seeker-session";
 
@@ -165,7 +166,7 @@ async function MyProperties({
   const photoCounts = new Map<string, number>();
   for (const cover of coverRows) {
     if (!covers.has(cover.listingId)) {
-      covers.set(cover.listingId, cover.secureUrl);
+      covers.set(cover.listingId, optimizedCloudinaryUrl(cover.secureUrl, { width: 480 }));
     }
     photoCounts.set(cover.listingId, (photoCounts.get(cover.listingId) ?? 0) + 1);
   }

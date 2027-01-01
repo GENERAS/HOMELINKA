@@ -6,6 +6,12 @@ import { useRef, useState } from "react";
 import { LocationPicker } from "@/components/location-picker";
 import { PROPERTY_TYPES } from "@/lib/listings";
 import {
+  ADVERTISER_RELATIONSHIPS,
+  PAYMENT_FREQUENCIES,
+  PROPERTY_CURRENCIES,
+  PROPERTY_SUBTYPES,
+} from "@/lib/property-details";
+import {
   SHORT_STAY_AMENITIES,
   isLongTermMode,
   isShortStayMode,
@@ -141,6 +147,12 @@ export function PropertyWizard({
       shortStayCancellationPolicy: str("shortStayCancellationPolicy"),
       title: str("title"),
       propertyType: str("propertyType"),
+      propertySubtype: str("propertySubtype"),
+      currency: str("currency") || "RWF",
+      paymentFrequency: str("paymentFrequency") || "monthly",
+      rooms: num("rooms"),
+      advertiserRelationship: str("advertiserRelationship"),
+      authorizationEvidenceRef: str("authorizationEvidenceRef"),
       provinceCode: num("provinceCode"),
       districtCode: num("districtCode"),
       sectorCode: str("sectorCode"),
@@ -351,7 +363,13 @@ export function PropertyWizard({
           break;
         }
         const photo = (await res.json()) as MediaItem;
-        setMedia((current) => [...current, photo].slice(0, 20));
+        setMedia((current) => {
+          if (current.some((item) => item.publicId === photo.publicId || item.secureUrl === photo.secureUrl)) {
+            setError("Duplicate photograph skipped. Choose a different photo.");
+            return current;
+          }
+          return [...current, photo].slice(0, 20);
+        });
       }
     } catch {
       setError("Network error while uploading.");
@@ -583,14 +601,39 @@ export function PropertyWizard({
             <span className={LABEL}>Property title</span>
             <input name="title" defaultValue={text(data, "title")} className={FIELD} placeholder="e.g. Quiet self-contained room in Kacyiru" />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className={LABEL}>Property subtype (optional)</span>
+              <select name="propertySubtype" defaultValue={text(data, "propertySubtype")} className={FIELD}>
+                <option value="">Select subtype</option>
+                {PROPERTY_SUBTYPES.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className={LABEL}>Advertiser relationship</span>
+              <select name="advertiserRelationship" defaultValue={text(data, "advertiserRelationship")} className={FIELD}>
+                <option value="">Select relationship</option>
+                {ADVERTISER_RELATIONSHIPS.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="block">
+            <span className={LABEL}>Ownership or authorization evidence reference (optional)</span>
+            <input name="authorizationEvidenceRef" defaultValue={text(data, "authorizationEvidenceRef")} className={FIELD} placeholder="e.g. signed owner authorization on file" />
+          </label>
         </section>
 
         <section className={step === 4 ? "mt-5 space-y-3" : "hidden"}>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-4">
             {[
               ["bedrooms", "Bedrooms"],
               ["bathrooms", "Bathrooms"],
               ["toilets", "Toilets"],
+              ["rooms", "Rooms"],
             ].map(([key, label]) => (
               <label key={key} className="block">
                 <span className={LABEL}>{label}</span>
@@ -663,6 +706,24 @@ export function PropertyWizard({
         </section>
 
         <section className={step === 6 ? "mt-5 space-y-3" : "hidden"}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className={LABEL}>Currency</span>
+              <select name="currency" defaultValue={text(data, "currency") || "RWF"} className={FIELD}>
+                {PROPERTY_CURRENCIES.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className={LABEL}>Payment frequency</span>
+              <select name="paymentFrequency" defaultValue={text(data, "paymentFrequency") || "monthly"} className={FIELD}>
+                {PAYMENT_FREQUENCIES.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           {isShortStayMode(selectedMode) && (
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wide text-amber-900">

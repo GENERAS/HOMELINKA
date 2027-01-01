@@ -36,6 +36,10 @@ export function BulkSelection({ children }: { children: ReactNode }) {
 
   async function apply(action: BulkAction) {
     if (selected.length === 0) return;
+    const label = action === "confirm" ? "confirm availability for" : "mark as rented";
+    if (!window.confirm(`Bulk update: ${label} ${selected.length} selected ${selected.length === 1 ? "property" : "properties"}?`)) {
+      return;
+    }
     setBusy(action);
     setMessage(null);
     let updated = 0;

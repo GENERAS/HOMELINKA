@@ -113,6 +113,13 @@
       "when": 1797900000000,
       "tag": "0015_geographic_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798821361722,
+      "tag": "0016_property_data_lifecycle",
+      "breakpoints": true
     }
   ]
 }

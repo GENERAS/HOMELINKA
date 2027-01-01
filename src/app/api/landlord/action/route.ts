@@ -16,7 +16,7 @@ const ACTIONS: Record<
   {
     permission: RepresentativePermission;
     allowedFrom: string[];
-    next: "available" | "rented" | "temporarily_unavailable";
+    next: "available" | "rented" | "temporarily_unavailable" | "archived" | "draft";
     event: string;
   }
 > = {
@@ -71,6 +71,25 @@ const ACTIONS: Record<
     next: "available",
     event: "renewed",
   },
+  archive: {
+    permission: "properties.edit",
+    allowedFrom: [
+      "available",
+      "expired",
+      "confirmation_required",
+      "temporarily_unavailable",
+      "rejected",
+      "draft",
+    ],
+    next: "archived",
+    event: "archived",
+  },
+  unarchive: {
+    permission: "properties.edit",
+    allowedFrom: ["archived"],
+    next: "draft",
+    event: "unarchived",
+  },
 };
 
 export async function POST(req: Request) {
@@ -79,7 +98,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let body: { listingId?: string; action?: string; note?: string };
+  let body: { listingId?: string; action?: string; note?: string; confirm?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -91,6 +110,10 @@ export async function POST(req: Request) {
   const definition = ACTIONS[action];
   if (!listingId || !definition) {
     return NextResponse.json({ error: "invalid_action" }, { status: 400 });
+  }
+
+  if (action === "archive" && body.confirm !== true) {
+    return NextResponse.json({ error: "confirmation_required" }, { status: 400 });
   }
 
   const auth = await authorizeListingAction(
@@ -149,6 +172,7 @@ export async function POST(req: Request) {
       status: nextStatus,
       ...(nextStatus === "rented" ? { rentedAt: now } : {}),
       ...(action === "vacant" ? { rentedAt: null } : {}),
+      ...(nextStatus === "archived" ? { archivedAt: now } : { archivedAt: null }),
       ...resetAvailability,
     })
     .where(eq(listings.id, listingId));

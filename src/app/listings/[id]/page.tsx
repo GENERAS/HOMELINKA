@@ -15,6 +15,12 @@ import { listingMedia, listings } from "@/db/schema";
 import { UNLOCK_PRICE_RWF } from "@/lib/constants";
 import { amenityLabel } from "@/lib/listings";
 import { getBrowsingMode } from "@/lib/market";
+import {
+  ADVERTISER_RELATIONSHIPS,
+  PAYMENT_FREQUENCIES,
+  PROPERTY_SUBTYPES,
+  labelFor,
+} from "@/lib/property-details";
 import { getNearbyListings } from "@/lib/recommendations";
 import {
   displayPrice,
@@ -179,6 +185,29 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       listing.walkToRoadMins != null ? `${listing.walkToRoadMins} min` : "—",
     ],
   ];
+  if (listing.propertySubtype) {
+    specs.push([
+      "Subtype",
+      labelFor(PROPERTY_SUBTYPES, listing.propertySubtype) ?? listing.propertySubtype,
+    ]);
+  }
+  if (listing.rooms != null) specs.push(["Rooms", String(listing.rooms)]);
+  if (listing.paymentFrequency && listing.paymentFrequency !== "monthly") {
+    specs.push([
+      "Payment frequency",
+      labelFor(PAYMENT_FREQUENCIES, listing.paymentFrequency) ?? listing.paymentFrequency,
+    ]);
+  }
+  if (listing.currency && listing.currency !== "RWF") {
+    specs.push(["Currency", listing.currency]);
+  }
+  if (listing.advertiserRelationship) {
+    specs.push([
+      "Listed by",
+      labelFor(ADVERTISER_RELATIONSHIPS, listing.advertiserRelationship) ??
+        listing.advertiserRelationship,
+    ]);
+  }
   if (listing.commonArea) specs.push(["Common area", listing.commonArea]);
   if (listing.landmark) specs.push(["Landmark", listing.landmark]);
   if (listing.popularArea) specs.push(["Popular area", listing.popularArea]);

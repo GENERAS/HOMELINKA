@@ -31,6 +31,8 @@ import {
 } from "@/components/landlord/ui";
 
 import { LandlordListingActions } from "../../landlord-listing-actions";
+import { DuplicateDraftButton } from "../../duplicate-draft-button";
+import { MediaOrderPanel } from "../../media-order-panel";
 
 const ACTION_LABELS: Record<string, string> = {
   "listing.submitted": "Submitted for review",
@@ -169,6 +171,9 @@ async function PropertyDetail({
               Edit property
             </Link>
           )}
+          {editAuthorization.allowed && (
+            <DuplicateDraftButton listingId={listing.id} />
+          )}
         </div>
       </div>
 
@@ -206,17 +211,13 @@ async function PropertyDetail({
       )}
 
       {media.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {media.map((photo) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={photo.id}
-              src={photo.secureUrl}
-              alt=""
-              className="h-40 w-56 shrink-0 rounded-xl border border-[#E5EAE7] object-cover"
-            />
-          ))}
-        </div>
+        <MediaOrderPanel
+          listingId={listing.id}
+          photos={media.map((photo) => ({
+            id: photo.id,
+            secureUrl: photo.secureUrl,
+          }))}
+        />
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">

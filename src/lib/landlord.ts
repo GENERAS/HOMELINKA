@@ -29,6 +29,7 @@ export const LANDLORD_STATUS_LABELS: Record<string, string> = {
   confirmation_required: "Needs confirmation",
   rented: "Rented",
   expired: "Expired",
+  archived: "Archived",
 };
 
 export const LANDLORD_STATUS_FILTERS = [
@@ -42,6 +43,7 @@ export const LANDLORD_STATUS_FILTERS = [
   { value: "draft", label: "Draft" },
   { value: "rejected", label: "Rejected" },
   { value: "suspended", label: "Suspended" },
+  { value: "archived", label: "Archived" },
 ] as const;
 
 export function landlordStatusLabel(status: string): string {

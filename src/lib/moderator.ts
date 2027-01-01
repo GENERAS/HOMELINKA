@@ -51,6 +51,7 @@ export const MODERATION_STATUS_LABELS: Record<string, string> = {
   confirmation_required: "Needs confirmation",
   rented: "Rented",
   expired: "Expired",
+  archived: "Archived",
 };
 
 export const REPORT_REASON_LABELS: Record<string, string> = {
@@ -84,7 +85,7 @@ export function moderationStatusTone(status: string): BadgeTone {
   if (["requires_correction", "rejected", "suspended"].includes(status)) {
     return "coral";
   }
-  if (["rented", "expired", "temporarily_unavailable", "draft"].includes(status)) {
+  if (["rented", "expired", "temporarily_unavailable", "draft", "archived"].includes(status)) {
     return "gray";
   }
   return "gray";
