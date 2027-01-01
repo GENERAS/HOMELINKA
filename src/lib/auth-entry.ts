@@ -5,7 +5,9 @@ import { userRoles, users } from "@/db/schema";
 import { canAccessDistrictAdmin } from "@/lib/district-admin";
 import { canAccessFinance } from "@/lib/finance";
 import { getLandlordContext } from "@/lib/landlord-auth";
+import { canAccessContent } from "@/lib/content-location";
 import { canAccessMarketing } from "@/lib/marketing";
+import { canAccessSecurity } from "@/lib/security-fraud";
 import { canAccessModerator } from "@/lib/moderator";
 import { canAccessNationalAdmin } from "@/lib/national-admin";
 import { canAccessOperations } from "@/lib/operations";
@@ -31,6 +33,8 @@ export type EntryWorkspaceKey =
   | "province"
   | "national"
   | "marketing"
+  | "content"
+  | "security"
   | "admin";
 
 export type EntryWorkspace = {
@@ -144,6 +148,24 @@ function staffWorkspaces(session: StaffSession): EntryWorkspace[] {
       label: "Marketing & growth",
       description: "Review campaigns, acquisition, conversion, and consent.",
       href: "/marketing",
+      section: "staff",
+    });
+  }
+  if (canAccessContent(session)) {
+    workspaces.push({
+      key: "content",
+      label: "Content & locations",
+      description: "Review location data, corrections, and content sources.",
+      href: "/content",
+      section: "staff",
+    });
+  }
+  if (canAccessSecurity(session)) {
+    workspaces.push({
+      key: "security",
+      label: "Security & fraud",
+      description: "Review suspicious activity, investigations, and restrictions.",
+      href: "/security",
       section: "staff",
     });
   }
