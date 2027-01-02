@@ -761,18 +761,18 @@
 - [x] Search history.
 - [x] Saved searches.
 - [x] Search result caching where appropriate.
-- [ ] Search relevance testing.
-- [ ] Search abuse protection.
+- [x] Search relevance testing. (`npm run test:search` relevance scoring script)
+- [x] Search abuse protection. (rate limits on search-events and location search/reverse; client dedupe/throttle)
 
 ## 38. Property discovery
 
 - [x] Property cards.
-- [ ] Grid and list views.
+- [x] Grid and list views.
 - [x] Map view.
 - [x] Property detail page.
 - [x] Similar properties.
 - [x] Recently viewed properties.
-- [ ] Featured listings.
+- [x] Featured listings. (featured filter/badge and featured-first ordering; admin toggle preserved)
 - [x] Saved properties.
 - [x] Property comparison.
 - [x] Property sharing.
@@ -787,15 +787,15 @@
 - [x] Sector data.
 - [x] Cell data.
 - [x] Village data.
-- [ ] Landmark data.
-- [ ] Popular-area data.
+- [x] Landmark data. (curated Rwanda landmarks + listing-derived landmarks)
+- [x] Popular-area data. (curated/listing-derived popular areas and search suggestions)
 - [x] Location validation.
 - [x] Coordinate validation.
 - [x] Map integration.
 - [x] Location privacy rules.
 - [x] Approximate public locations when required.
-- [ ] No fabricated coordinates.
-- [ ] Geographic search performance.
+- [x] No fabricated coordinates. (Rwanda bounds validation on search/map/reverse; invalid coordinates ignored)
+- [x] Geographic search performance. (geo/status/nightly/featured search indexes + rate-limited lookups)
 
 ---
 

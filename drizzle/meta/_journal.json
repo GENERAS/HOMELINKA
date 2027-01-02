@@ -5,99 +5,99 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1796385043156,
-      "tag": "0000_aberrant_talos",
+      "when": 1796500000000,
+      "tag": "0000_init",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1796388014776,
-      "tag": "0001_numerous_joseph",
+      "when": 1796500000001,
+      "tag": "0001_platform_foundation",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1796389776390,
-      "tag": "0002_bored_kate_bishop",
+      "when": 1796600000000,
+      "tag": "0002_location_and_moderation_workflow",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "7",
-      "when": 1796390901643,
-      "tag": "0003_low_war_machine",
+      "when": 1796700000000,
+      "tag": "0003_area_alerts_and_search_events",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1796392376378,
-      "tag": "0004_common_karma",
+      "when": 1796800000000,
+      "tag": "0004_moderation_provenance",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1796509643872,
-      "tag": "0005_smiling_blue_marvel",
+      "when": 1796900000000,
+      "tag": "0005_listing_drafts",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "7",
-      "when": 1796518053334,
-      "tag": "0006_superb_glorian",
+      "when": 1797000000000,
+      "tag": "0006_landlord_organizations",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "7",
-      "when": 1796761909218,
-      "tag": "0007_right_micromacro",
+      "when": 1797100000000,
+      "tag": "0007_superadmin_department_rbac",
       "breakpoints": true
     },
     {
       "idx": 8,
       "version": "7",
-      "when": 1796776152178,
-      "tag": "0008_eager_puff_adder",
+      "when": 1797200000000,
+      "tag": "0008_phone_otps",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
-      "when": 1796802131805,
-      "tag": "0009_spotty_moonstone",
+      "when": 1797300000000,
+      "tag": "0009_email_otps",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "7",
-      "when": 1796996615609,
-      "tag": "0010_glamorous_glorian",
+      "when": 1797400000000,
+      "tag": "0010_commercialization_primitives",
       "breakpoints": true
     },
     {
       "idx": 11,
       "version": "7",
-      "when": 1797419459149,
-      "tag": "0011_pricing_revenue_system",
+      "when": 1797500000000,
+      "tag": "0011_critical_architecture_gaps",
       "breakpoints": true
     },
     {
       "idx": 12,
       "version": "7",
       "when": 1797600000000,
-      "tag": "0012_short_stay_foundation",
+      "tag": "0012_listing_accommodation_mode",
       "breakpoints": true
     },
     {
       "idx": 13,
       "version": "7",
       "when": 1797700000000,
-      "tag": "0013_email_otps",
+      "tag": "0013_landmark_search",
       "breakpoints": true
     },
     {
@@ -119,6 +119,13 @@
       "version": "7",
       "when": 1798821361722,
       "tag": "0016_property_data_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798821400000,
+      "tag": "0017_search_geo_indexes",
       "breakpoints": true
     }
   ]

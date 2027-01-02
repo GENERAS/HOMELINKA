@@ -50,6 +50,8 @@ export type CurrentFilters = {
   furnished?: string;
   unfurnished?: string;
   verified?: string;
+  featured?: string;
+  view?: string;
   mode?: string;
 };
 
@@ -75,6 +77,8 @@ const KEYS = [
   "furnished",
   "unfurnished",
   "verified",
+  "featured",
+  "view",
   "mode",
 ] as const;
 

@@ -1,5 +1,8 @@
+import { Suspense } from "react";
+
 import { Filters, type CurrentFilters } from "@/app/filters";
 import { ListingCard } from "@/components/listing-card";
+import { PropertyViewToggle, type PropertyView } from "@/components/property-view-toggle";
 import { SearchTracker } from "@/components/search-tracker";
 import { countPublicListings, findPublicListings } from "@/lib/listing-queries";
 import {
@@ -40,6 +43,7 @@ const RAW_KEYS = [
   "furnished",
   "unfurnished",
   "verified",
+  "featured",
   "mode",
 ] as const;
 
@@ -53,6 +57,7 @@ export default async function FindPropertiesPage({
 
   const mode = await getBrowsingMode(firstParam(params.mode));
   const filters = parseRenterFilters(params, mode);
+  const view: PropertyView = firstParam(params.view) === "list" ? "list" : "grid";
   const conditions = buildRenterConditions(filters);
   const [listings, total] = await Promise.all([
     findPublicListings(conditions, 48, orderRenterListings(filters)),
@@ -111,9 +116,14 @@ export default async function FindPropertiesPage({
               </span>
             )}
           </p>
-          <p className="text-xs text-[#9AA5A0]">
-            Showing up to {listings.length} results
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs text-[#9AA5A0]">
+              Showing up to {listings.length} results
+            </p>
+            <Suspense fallback={null}>
+              <PropertyViewToggle view={view} featured={filters.featured} />
+            </Suspense>
+          </div>
         </div>
 
         {listings.length === 0 ? (
@@ -124,13 +134,14 @@ export default async function FindPropertiesPage({
             actionLabel="Clear filters"
           />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className={view === "list" ? "grid gap-3" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"}>
             {listings.map((listing, index) => (
               <ListingCard
                 key={listing.id}
                 listing={listing}
                 mode={mode}
                 priority={index < 3}
+                layout={view}
               />
             ))}
           </div>

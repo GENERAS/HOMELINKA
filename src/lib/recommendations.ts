@@ -1,9 +1,10 @@
-import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte, ne, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { listingMedia, listings } from "@/db/schema";
 import { marketFilter, priceColumn, type BrowsingMode } from "./market";
 import { findPublicListings } from "./listing-queries";
+import { RWANDA_BOUNDS, isValidRwandaCoordinates } from "./geo";
 
 type ListingLocation = {
   id: string;
@@ -102,11 +103,19 @@ export async function getRecommendedNearby(
   limit = 6,
   mode: BrowsingMode = "long_term",
 ): Promise<{ items: (PublicListing & { distanceKm: number })[]; radiusKm: number | null }> {
+  if (!isValidRwandaCoordinates(lat, lng)) {
+    return { items: [], radiusKm: null };
+  }
+
   const candidates = await findPublicListings(
     [
       marketFilter(mode),
       isNotNull(listings.latitude),
       isNotNull(listings.longitude),
+      gte(listings.latitude, RWANDA_BOUNDS.minLatitude),
+      lte(listings.latitude, RWANDA_BOUNDS.maxLatitude),
+      gte(listings.longitude, RWANDA_BOUNDS.minLongitude),
+      lte(listings.longitude, RWANDA_BOUNDS.maxLongitude),
       sql`abs(${listings.latitude} - ${lat}) <= 0.5`,
       sql`abs(${listings.longitude} - ${lng}) <= 0.5`,
     ],

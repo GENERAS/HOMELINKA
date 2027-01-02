@@ -8,6 +8,7 @@ import { MarketSwitcher } from "@/components/market-switcher";
 import { HomeSections } from "@/components/home-sections";
 import { ListingCard } from "@/components/listing-card";
 import { PropertyGrid } from "@/components/property-grid";
+import { PropertyViewToggle, type PropertyView } from "@/components/property-view-toggle";
 import { SearchTracker } from "@/components/search-tracker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -16,7 +17,9 @@ import { findPublicListings } from "@/lib/listing-queries";
 import { AMENITIES, SORT_OPTIONS, type SortOption } from "@/lib/listings";
 import { bandForMode, getBrowsingMode, marketFilter, priceColumn, type BrowsingMode } from "@/lib/market";
 import { browsingLabel } from "@/lib/short-stay";
+import { RWANDA_BOUNDS, isValidRwandaCoordinates } from "@/lib/geo";
 import { distanceKm } from "@/lib/recommendations";
+import { relevanceOrder } from "@/lib/search-relevance";
 
 import { Filters } from "./filters";
 
@@ -43,6 +46,8 @@ type ParsedFilters = {
   bathrooms?: number;
   furnished?: boolean;
   verified?: boolean;
+  featured: boolean;
+  view: PropertyView;
   mode: BrowsingMode;
 };
 
@@ -101,12 +106,14 @@ function parseFilters(params: SearchParams, mode: BrowsingMode): ParsedFilters {
     q: q || undefined,
     landmark: first(params.landmark)?.trim().slice(0, 100) || undefined,
     locality: first(params.locality)?.slice(0, 100) || undefined,
-    lat: Number.isFinite(lat) && lat >= -3.1 && lat <= -0.9 ? lat : undefined,
-    lng: Number.isFinite(lng) && lng >= 28.8 && lng <= 30.9 ? lng : undefined,
+    lat: isValidRwandaCoordinates(lat, lng) ? lat : undefined,
+    lng: isValidRwandaCoordinates(lat, lng) ? lng : undefined,
     bedrooms: Number.isInteger(bedrooms) && bedrooms >= 0 ? bedrooms : undefined,
     bathrooms: Number.isInteger(bathrooms) && bathrooms >= 0 ? bathrooms : undefined,
     furnished,
     verified: verifiedParam === "on" || verifiedParam === "1" ? true : undefined,
+    featured: first(params.featured) === "1" || first(params.featured) === "on",
+    view: first(params.view) === "list" ? "list" : "grid",
     mode,
   };
 }
@@ -130,6 +137,7 @@ function buildConditions(filters: ParsedFilters, levels: Levels): SQL[] {
   if (filters.bathrooms != null) conditions.push(gte(listings.bathrooms, filters.bathrooms));
   if (filters.furnished != null) conditions.push(eq(listings.furnished, filters.furnished));
   if (filters.verified) conditions.push(isNotNull(listings.lastVerifiedAt));
+  if (filters.featured) conditions.push(eq(listings.isFeatured, true));
   for (const amenity of filters.amenities) {
     const condition = AMENITY_COLUMNS[amenity];
     if (condition) conditions.push(condition);
@@ -157,7 +165,9 @@ function orderFor(filters: ParsedFilters, distance?: SQL<number>): SQL[] {
     case "confirmed":
       return [sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
     default:
-      return [sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
+      return filters.q
+        ? relevanceOrder(filters.q)
+        : [desc(listings.isFeatured), sql`${listings.lastVerifiedAt} desc nulls last`, desc(listings.createdAt)];
   }
 }
 function haversine(lat: number, lng: number): SQL<number> {
@@ -177,6 +187,10 @@ async function getListings(params: SearchParams, mode: BrowsingMode) {
         ...buildConditions(filters, levels),
         isNotNull(listings.latitude),
         isNotNull(listings.longitude),
+        gte(listings.latitude, RWANDA_BOUNDS.minLatitude),
+        lte(listings.latitude, RWANDA_BOUNDS.maxLatitude),
+        gte(listings.longitude, RWANDA_BOUNDS.minLongitude),
+        lte(listings.longitude, RWANDA_BOUNDS.maxLongitude),
         sql`abs(${listings.latitude} - ${lat}) <= 0.5`,
         sql`abs(${listings.longitude} - ${lng}) <= 0.5`,
         sql`${distance} <= ${radius}`,
@@ -210,6 +224,7 @@ async function ListingFeed({ params, mode }: { params: SearchParams; mode: Brows
     return (
       <div className="space-y-3">
         {tracker}
+        <div className="flex justify-end"><PropertyViewToggle view={filters.view} featured={filters.featured} /></div>
         {alertArea ? <AreaAlertForm area={alertArea} label="this area" /> : (
           <div className="rounded-2xl border border-dashed border-border-strong p-8 text-center">
             <h1 className="text-xl font-bold text-ink">No {browsingLabel(mode).toLowerCase()} found</h1>
@@ -227,15 +242,18 @@ async function ListingFeed({ params, mode }: { params: SearchParams; mode: Brows
   return (
     <div className="space-y-3">
       {tracker}
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-xl font-bold text-ink sm:text-2xl">{near ? `Recommended ${browsingLabel(mode).toLowerCase()} near you` : `Available ${browsingLabel(mode).toLowerCase()}`}</h1>
-        <p className="text-xs text-muted">{withDistance.length} {withDistance.length === 1 ? "listing" : "listings"}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-xl font-bold text-ink sm:text-2xl">{filters.featured ? `Featured ${browsingLabel(mode).toLowerCase()}` : near ? `Recommended ${browsingLabel(mode).toLowerCase()} near you` : `Available ${browsingLabel(mode).toLowerCase()}`}</h1>
+          <p className="text-xs text-muted">{withDistance.length} {withDistance.length === 1 ? "listing" : "listings"}</p>
+        </div>
+        <PropertyViewToggle view={filters.view} featured={filters.featured} />
       </div>
       {near && radiusUsed != null && <div className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">{filters.locality ? `Near ${filters.locality} - within ${radiusUsed} km` : `Within ${radiusUsed} km of your location`}. Distances are approximate.</div>}
       {near && radiusUsed == null && <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">No rooms with reliable coordinates within 30 km. Showing results from the wider area below.</div>}
       {fallback && <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">No exact matches in this {fallback}. Showing rooms in the wider {WIDER[fallback]}.</div>}
-      <PropertyGrid>
-        {withDistance.map((listing, index) => <ListingCard key={listing.id} listing={listing} mode={mode} priority={index < 3} />)}
+      <PropertyGrid view={filters.view}>
+        {withDistance.map((listing, index) => <ListingCard key={listing.id} listing={listing} mode={mode} priority={index < 3} layout={filters.view} />)}
       </PropertyGrid>
     </div>
   );
@@ -247,8 +265,8 @@ async function FeedContent({ searchParams }: { searchParams: Promise<SearchParam
   const initial = {
     province: first(params.province), district: first(params.district), sector: first(params.sector), cell: first(params.cell), village: first(params.village), landmark: first(params.landmark), type: first(params.type), rent: first(params.rent), min: first(params.min), max: first(params.max), amenities: first(params.amenities), sort: first(params.sort), q: first(params.q), lat: first(params.lat), lng: first(params.lng), locality: first(params.locality), bedrooms: first(params.bedrooms), bathrooms: first(params.bathrooms), furnished: first(params.furnished), unfurnished: first(params.unfurnished), verified: first(params.verified),
   };
-  const hasFilters = Boolean(initial.province || initial.district || initial.sector || initial.cell || initial.village || initial.landmark || initial.type || initial.rent || initial.min || initial.max || initial.amenities || initial.q || (initial.lat && initial.lng) || initial.bedrooms || initial.bathrooms || initial.furnished || initial.unfurnished || initial.verified);
-  const current = { ...initial, sort: initial.sort ?? "recommended" };
+  const current = { ...initial, featured: first(params.featured), view: first(params.view), sort: initial.sort ?? "recommended" };
+  const hasFilters = Boolean(initial.province || initial.district || initial.sector || initial.cell || initial.village || initial.landmark || initial.type || initial.rent || initial.min || initial.max || initial.amenities || initial.q || (initial.lat && initial.lng) || initial.bedrooms || initial.bathrooms || initial.furnished || initial.unfurnished || initial.verified || current.featured);
   return (
     <>
       <header className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 px-5 py-9 shadow-dropdown sm:px-8 sm:py-12">

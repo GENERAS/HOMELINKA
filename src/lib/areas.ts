@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { districts, listings, provinces, sectors } from "@/db/schema";
 import { marketFilter, type BrowsingMode } from "./market";
+import { CURATED_PLACES } from "./geography";
 import { countPublicListings, findPublicListings, PUBLIC_STATUSES } from "./listing-queries";
 
 function publicJoin(mode: BrowsingMode, base: SQL): SQL {
@@ -229,6 +230,72 @@ export async function getSectorStats(districtCode: number, mode: BrowsingMode = 
     .where(eq(sectors.districtCode, districtCode))
     .groupBy(sectors.code, sectors.name, sectors.slug)
     .orderBy(asc(sectors.name));
+}
+
+export type PopularPlaceStat = {
+  name: string;
+  kind: "landmark" | "popular_area";
+  districtName: string | null;
+  listingCount: number;
+  curated: boolean;
+};
+
+export async function getPopularPlaces(
+  mode: BrowsingMode = "long_term",
+  limit = 12,
+): Promise<PopularPlaceStat[]> {
+  const rows = await db
+    .select({
+      popularArea: listings.popularArea,
+      landmark: listings.landmark,
+      districtName: listings.districtName,
+    })
+    .from(listings)
+    .where(and(inArray(listings.status, [...PUBLIC_STATUSES]), marketFilter(mode)));
+
+  const counts = new Map<string, { count: number; districtName: string | null }>();
+  for (const row of rows) {
+    for (const [value, kind] of [
+      [row.popularArea, "popular_area"],
+      [row.landmark, "landmark"],
+    ] as const) {
+      const name = value?.trim();
+      if (!name || name.length < 2 || name.length > 60) continue;
+      const key = `${kind}:${name.toLowerCase()}`;
+      const current = counts.get(key);
+      counts.set(key, {
+        count: (current?.count ?? 0) + 1,
+        districtName: current?.districtName ?? row.districtName,
+      });
+    }
+  }
+
+  const derived: PopularPlaceStat[] = [...counts.entries()].map(([key, value]) => {
+    const [kind, name] = key.split(":");
+    return {
+      name,
+      kind: kind as "landmark" | "popular_area",
+      districtName: value.districtName,
+      listingCount: value.count,
+      curated: false,
+    };
+  });
+
+  const curatedNames = new Set(CURATED_PLACES.map((place) => place.name.toLowerCase()));
+  const curated: PopularPlaceStat[] = CURATED_PLACES.filter(
+    (place) => !counts.has(`${place.kind}:${place.name.toLowerCase()}`),
+  ).map((place) => ({
+    name: place.name,
+    kind: place.kind,
+    districtName: place.district,
+    listingCount: 0,
+    curated: true,
+  }));
+
+  return [...derived, ...curated]
+    .filter((place) => place.listingCount > 0 || curatedNames.has(place.name.toLowerCase()))
+    .sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name))
+    .slice(0, limit);
 }
 
 export async function getAreaListings(options: {

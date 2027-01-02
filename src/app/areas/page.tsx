@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { AreaExplorer } from "@/components/area-explorer";
@@ -12,6 +13,7 @@ import { browsingLabel } from "@/lib/short-stay";
 import {
   getAreaPreviews,
   getAllDistrictStats,
+  getPopularPlaces,
   getProvinceStats,
 } from "@/lib/areas";
 
@@ -24,10 +26,11 @@ export const metadata: Metadata = {
 
 async function AreasContent() {
   const mode = await getBrowsingMode();
-  const [provinces, districts, previews] = await Promise.all([
+  const [provinces, districts, previews, popularPlaces] = await Promise.all([
     getProvinceStats(mode),
     getAllDistrictStats(mode),
     getAreaPreviews(400, mode),
+    getPopularPlaces(mode),
   ]);
 
   return (
@@ -52,6 +55,31 @@ async function AreasContent() {
         districts={districts}
         previews={previews}
       />
+      {popularPlaces.length > 0 && (
+        <section className="space-y-2 rounded-2xl border border-border bg-white p-4 sm:p-5">
+          <div>
+            <h2 className="text-base font-bold text-ink sm:text-lg">Popular areas and landmarks</h2>
+            <p className="text-xs text-muted">
+              Names come from real listings and known Rwandan places. Counts reflect currently available homes.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {popularPlaces.map((place) => (
+              <Link
+                key={`${place.kind}-${place.name}`}
+                href={`/?q=${encodeURIComponent(place.name)}${mode === "short_stay" ? "&mode=short_stay" : ""}`}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border-strong bg-surface-muted px-3 text-xs font-semibold text-secondary transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+              >
+                <span>{place.name}</span>
+                {place.districtName && <span className="text-muted">· {place.districtName}</span>}
+                <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                  {place.listingCount > 0 ? place.listingCount : place.kind === "landmark" ? "landmark" : "area"}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

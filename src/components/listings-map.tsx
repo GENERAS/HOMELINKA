@@ -2,9 +2,10 @@
 
 import "leaflet/dist/leaflet.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 
+import { isValidRwandaCoordinates } from "@/lib/geo";
 import { displayPrice, type BrowsingMode } from "@/lib/short-stay";
 
 export type MapListing = {
@@ -31,6 +32,13 @@ export function ListingsMap({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const mappable = useMemo(
+    () =>
+      listings.filter((item) =>
+        isValidRwandaCoordinates(item.latitude, item.longitude),
+      ),
+    [listings],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +60,7 @@ export function ListingsMap({
         }).addTo(map);
         map.attributionControl.setPrefix(false);
 
-        const markers = listings.map((item) => {
+        const markers = mappable.map((item) => {
           const marker = L.circleMarker([item.latitude, item.longitude], {
             radius: 9,
             weight: 2,
@@ -99,7 +107,7 @@ export function ListingsMap({
       map?.remove();
       map = null;
     };
-  }, [listings, mode]);
+  }, [mappable, mode]);
 
   return (
     <div className="relative">
@@ -110,7 +118,7 @@ export function ListingsMap({
         className="h-[65vh] min-h-[340px] w-full rounded-2xl border border-border bg-surface-muted  "
       />
       <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-secondary shadow  ">
-        {listings.length} available {listings.length === 1 ? (mode === "short_stay" ? "stay" : "room") : (mode === "short_stay" ? "stays" : "rooms")}
+        {mappable.length} available {mappable.length === 1 ? (mode === "short_stay" ? "stay" : "room") : (mode === "short_stay" ? "stays" : "rooms")}
       </div>
       {failed && (
         <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800  ">

@@ -438,6 +438,23 @@ export const listings = pgTable("listings", {
       table.createdAt,
     ),
     index("listings_rent_idx").on(table.rentRwf),
+    index("listings_nightly_idx").on(table.status, table.nightlyRateRwf),
+    index("listings_public_search_idx").on(
+      table.status,
+      table.accommodationMode,
+      table.provinceCode,
+      table.districtCode,
+    ),
+    index("listings_geo_search_idx").on(
+      table.status,
+      table.latitude,
+      table.longitude,
+    ),
+    index("listings_featured_verified_idx").on(
+      table.status,
+      table.isFeatured,
+      table.lastVerifiedAt,
+    ),
     index("listings_mode_idx").on(table.accommodationMode, table.status),
     index("listings_landlord_phone_idx").on(table.landlordPhone),
     index("listings_landlord_user_idx").on(table.landlordUserId),

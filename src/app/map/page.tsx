@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { db } from "@/db";
 import { listings } from "@/db/schema";
+import { RWANDA_BOUNDS, isValidRwandaCoordinates } from "@/lib/geo";
 import { propertyTypeLabel } from "@/lib/listings";
 import { getBrowsingMode, marketFilter } from "@/lib/market";
 import { browsingLabel, displayPrice } from "@/lib/short-stay";
@@ -45,6 +46,10 @@ async function MapContent() {
         marketFilter(mode),
         isNotNull(listings.latitude),
         isNotNull(listings.longitude),
+        gte(listings.latitude, RWANDA_BOUNDS.minLatitude),
+        lte(listings.latitude, RWANDA_BOUNDS.maxLatitude),
+        gte(listings.longitude, RWANDA_BOUNDS.minLongitude),
+        lte(listings.longitude, RWANDA_BOUNDS.maxLongitude),
       ),
     )
     .orderBy(desc(listings.createdAt))
@@ -53,7 +58,7 @@ async function MapContent() {
   const items = rows.flatMap((row) => {
     const latitude = Number(row.latitude);
     const longitude = Number(row.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    if (!isValidRwandaCoordinates(latitude, longitude)) return [];
     return [
       {
         ...row,

@@ -18,6 +18,7 @@ import {
   type SortOption,
 } from "@/lib/listings";
 import { bandsForMode, bandForMode, marketFilter, priceColumn, type BrowsingMode } from "@/lib/market";
+import { relevanceOrder } from "@/lib/search-relevance";
 
 export type RenterSearchFilters = {
   q?: string;
@@ -37,6 +38,7 @@ export type RenterSearchFilters = {
   verified: boolean;
   amenities: string[];
   sort: SortOption;
+  featured: boolean;
   mode: BrowsingMode;
 };
 
@@ -109,6 +111,7 @@ export function parseRenterFilters(
       .map((value) => value.trim())
       .filter((value) => amenityValues.has(value)),
     sort,
+    featured: firstParam(params.featured) === "1" || firstParam(params.featured) === "on",
     mode,
   };
 }
@@ -168,6 +171,7 @@ export function buildRenterConditions(filters: RenterSearchFilters): SQL[] {
     const condition = AMENITY_COLUMNS[amenity];
     if (condition) conditions.push(condition);
   }
+  if (filters.featured) conditions.push(eq(listings.isFeatured, true));
   if (filters.q) {
     const term = `%${filters.q}%`;
     conditions.push(
@@ -202,10 +206,13 @@ export function orderRenterListings(filters: RenterSearchFilters): SQL[] {
         desc(listings.createdAt),
       ];
     default:
-      return [
-        sql`${listings.lastVerifiedAt} desc nulls last`,
-        desc(listings.createdAt),
-      ];
+      return filters.q
+        ? relevanceOrder(filters.q)
+        : [
+            desc(listings.isFeatured),
+            sql`${listings.lastVerifiedAt} desc nulls last`,
+            desc(listings.createdAt),
+          ];
   }
 }
 
@@ -232,6 +239,7 @@ export function searchFiltersToRecord(
     record.amenities = filters.amenities.join(",");
   }
   if (filters.sort !== "recommended") record.sort = filters.sort;
+  if (filters.featured) record.featured = "1";
   if (filters.mode === "short_stay") record.mode = "short_stay";
   return record;
 }

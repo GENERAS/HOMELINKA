@@ -2,18 +2,26 @@
 
 import { db } from "@/db";
 import { searchEvents } from "@/db/schema";
+import { checkSearchRateLimit } from "@/lib/search-rate-limit";
 import { getSeekerSession } from "@/lib/seeker-session";
 
 function optionalInt(value: unknown): number | null {
   if (value == null || value === "") return null;
   const parsed = Number(value);
-  return Number.isInteger(parsed) ? parsed : null;
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100000 ? parsed : null;
 }
 
 export async function POST(req: Request) {
+  const limited = checkSearchRateLimit(req, "search_events");
+  if (limited) return limited;
+
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const parsed = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }

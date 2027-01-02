@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { districts, provinces, sectors } from "@/db/schema";
+import { isValidRwandaCoordinates } from "@/lib/geo";
+import { checkSearchRateLimit } from "@/lib/search-rate-limit";
 
 type NominatimAddress = {
   suburb?: string;
@@ -27,17 +29,13 @@ function clean(value: string | undefined): string | undefined {
 }
 
 export async function GET(req: Request) {
+  const limited = checkSearchRateLimit(req, "location_reverse");
+  if (limited) return limited;
+
   const url = new URL(req.url);
   const lat = Number(url.searchParams.get("lat"));
   const lng = Number(url.searchParams.get("lng"));
-  if (
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -3.1 ||
-    lat > -0.9 ||
-    lng < 28.8 ||
-    lng > 30.9
-  ) {
+  if (!isValidRwandaCoordinates(lat, lng)) {
     return NextResponse.json({ error: "invalid_coordinates" }, { status: 400 });
   }
 

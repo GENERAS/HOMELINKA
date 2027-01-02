@@ -61,6 +61,20 @@ export function SearchTracker({
     if (!hasSearch) return;
 
     const timer = window.setTimeout(() => {
+      const key = "inzu_search_events_seen";
+      try {
+        const seen = JSON.parse(sessionStorage.getItem(key) ?? "{}") as Record<string, number>;
+        const now = Date.now();
+        const entries = Object.fromEntries(
+          Object.entries(seen).filter(([, at]) => now - at < 5 * 60_000),
+        ) as Record<string, number>;
+        const digest = bodyKey.length + ":" + bodyKey.slice(0, 160);
+        if (entries[digest]) return;
+        entries[digest] = now;
+        sessionStorage.setItem(key, JSON.stringify(entries));
+      } catch {
+        return;
+      }
       fetch("/api/search-events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

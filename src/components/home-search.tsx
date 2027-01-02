@@ -14,7 +14,7 @@ import type {
 import { bandsForMode, type BrowsingMode } from "@/lib/short-stay";
 
 type AreaSuggestion = {
-  kind: "sector" | "district";
+  kind: "sector" | "district" | "landmark" | "popular_area";
   label: string;
   provinceCode: number;
   districtCode: number;
@@ -102,6 +102,7 @@ export function HomeSearch({
 
   const timer = useRef<number | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const suggestionHits = useRef<number[]>([]);
 
   useEffect(() => {
     return () => {
@@ -203,6 +204,10 @@ export function HomeSearch({
       return;
     }
     timer.current = window.setTimeout(async () => {
+      const now = Date.now();
+      suggestionHits.current = suggestionHits.current.filter((at) => now - at < 60_000);
+      if (suggestionHits.current.length >= 20) return;
+      suggestionHits.current.push(now);
       const controller = new AbortController();
       abort.current = controller;
       try {
@@ -220,10 +225,15 @@ export function HomeSearch({
   }
 
   function chooseArea(item: AreaSuggestion) {
-    setQuery(item.label);
+    const isPlace = item.kind === "landmark" || item.kind === "popular_area";
+    setQuery(isPlace ? item.label.split(",")[0].trim() : item.label);
     setSuggestions([]);
     setShowSuggestions(false);
     setRecent(rememberArea(item));
+    if (isPlace) {
+      resetCascade();
+      return;
+    }
     setProvince(String(item.provinceCode));
     setDistrict(String(item.districtCode));
     setSector(item.sectorCode ?? "");
